@@ -35,3 +35,7 @@ UE 5.8.4 纯蓝图毕业游戏。方向是雨后庭园里的滚球探索，以�
 - 仓库：[GoalActionYes/GraduationProject](https://github.com/GoalActionYes/GraduationProject)。UE 资产使用 Git LFS。
 
 需要了解项目分工、旧版教训和完整制作路线时，读 [制作约定](Docs/ProjectGuide.md)。
+
+## 第一关试玩
+
+双击 [PlayRainCourt.cmd](PlayRainCourt.cmd) 进入雨庭试径。编辑器内打开 L_RainCourt 可重新布置。路线、材质参数、蓝图接线和实机回放见[第一关复搭教程](Docs/RainCourt.md)。
