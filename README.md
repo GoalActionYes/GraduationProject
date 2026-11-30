@@ -39,3 +39,7 @@ UE 5.8.4 纯蓝图毕业游戏。方向是雨后庭园里的滚球探索，以�
 ## 第一关试玩
 
 双击 [PlayRainCourt.cmd](PlayRainCourt.cmd) 进入雨庭试径。编辑器内打开 L_RainCourt 可重新布置。路线、材质参数、蓝图接线和实机回放见[第一关复搭教程](Docs/RainCourt.md)。
+
+## 月洞门前的雨后石路
+
+从 [PlayMoonGateRain.cmd](PlayMoonGateRain.cmd) 进入第一关的 4.84 m 美术样段。先沿右侧湿石慢滚，再转动镜头看球底和门后的光。独立试玩、前后截图、实录和逐步重做说明见[雨后石路复做笔记](Docs/MoonGateRain.md)。
