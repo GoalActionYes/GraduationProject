@@ -64,10 +64,12 @@ def sphere_envelope(surface, dx, dz, radius):
         return out
     return sweep(sweep(surface,True),False)
 
-def build(source, destination=None):
+def build(source, destination=None, radius_cm=50.0):
+    if not math.isfinite(radius_cm) or radius_cm <= 0:
+        raise ValueError("Ball radius must be a positive finite distance in centimetres")
     x=np.linspace(-3.55,3.55,357);z=np.linspace(-2.42,2.42,245)
     raw=rasterize(read_triangles(source),x,z)
-    h=sphere_envelope(raw,x[1]-x[0],z[1]-z[0],.50)
+    h=sphere_envelope(raw,x[1]-x[0],z[1]-z[0],radius_cm/100)
     # Straight movement depends on the graded central ridge. Keep it level sideways.
     shoulder=np.clip((abs(x)-.28)/.20,0,1)
     shoulder=shoulder**2*(3-2*shoulder)
@@ -83,5 +85,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source',type=Path,nargs='?',default=ROOT/'BalancedFlagstones.glb')
     parser.add_argument('--output',type=Path,help='Output GLB. Defaults to the input mesh directory.')
+    parser.add_argument('--radius-cm',type=float,default=50.0,help='Physical ball radius in centimetres.')
     args=parser.parse_args()
-    build(args.source, args.output)
+    build(args.source, args.output, args.radius_cm)
