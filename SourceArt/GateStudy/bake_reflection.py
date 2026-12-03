@@ -86,7 +86,7 @@ def bake(on_complete=None):
     capture.set_editor_property("texture_target", rt)
     for actor in scene_actors:
         label = actor.get_actor_label()
-        if actor.get_editor_property("hidden") or label in ("Pooled rain","Porcelain ball"):
+        if actor.get_editor_property("hidden") or isinstance(actor, ue.Pawn) or label == "Pooled rain":
             capture.hide_actor_components(actor)
     capture.capture_scene()
 
