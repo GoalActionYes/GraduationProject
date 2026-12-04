@@ -95,3 +95,11 @@
 - 在 M_GateSlateRainSheen 中用球心参数、PorcelainRadiusCm 和路面世界坐标计算接触遮罩。球接近路面时，遮罩只作用于球底一小块石面，同时压低漫反射、减少镜面光与环境补偿，并提高该处粗糙度。球离开路面时遮罩衰减；通过 BallContactOcclusion 在同一位置做开关实拍。
 - 右侧新增竹枝来自 [低矮竹枝建模脚本](../SourceArt/GateStudy/courtyard_apron_bamboo.py)。竹竿根部在路肩，向浅水方向斜伸，枝叶直接参加实际场景捕捉。编辑完成后重拍立方体和审片机位两层反射，斜侧试玩机位可看到靠近镜头的竹竿倒影。
 本轮慢滚实录为 8 秒、20 fps。160 个采样点的平均速度为 0.44 m/s，最高 0.65 m/s。连续采样的球心到石面距离约 25.0–25.8 cm。正常时钟下另从出生点复测至月门之后。
+
+## 路肩低洼的分布
+
+[1920 × 1080 游戏实拍](Evidence/RainGardenApronBasinUE.png) · [同机位前后](Evidence/RainGardenApronBasinBeforeAfter.jpg) · [侧边浅水近景](Evidence/RainGardenApronBasinDetail.jpg) · [目标图对照](Evidence/RainGardenApronBasinTarget.jpg)
+
+- [低洼重建脚本](../SourceArt/GateStudy/courtyard_apron_basins.py) 在同一套石板排布上制作局部浅洼。BASINS 定义每处的世界坐标中心、长短轴、转角和深度，浅洼轮廓加入小幅不规则变化。最宽的一处靠右，分散的小积水承担过渡。水面由相同的深度网格读取低洼，穿过相邻的窄砖缝。
+- 检查几何时，旧版和新版沿滚道中心的 3098 个顶点逐点一致，三角形索引也一致。最明显的石面变化在路肩，旧版与新版局部高度差最大约 5.3 cm。旧碰撞支撑保留给原有路段，最后用正常游戏镜头从出生点复跑月门。
+- 最后把底板也改为随洼地下降的连续网格。引擎中的主洼地射线在更换底板后由原来的 Z=0 cm 平面改为命中 Z≈−4.2 cm 的石面。用正常镜头单独从侧边滚过这处积水，球沿下降的石面运动。另一趟从正常出生点实测穿过月门。[侧边入水试玩画面](Evidence/RainGardenApronBasinSidePlay.jpg)

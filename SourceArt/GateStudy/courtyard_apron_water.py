@@ -61,13 +61,15 @@ def grid_alpha(stone, x, z):
     return wet_or_gap, np.clip(alpha * breakup * 1.18, 0., 1.)
 
 
-def main():
-    positions, triangles, _, _ = read_surface(ROOT / "CourtyardReflectingCourse.glb")
+def build_water(source, name, wet_region=None):
+    positions, triangles, _, _ = read_surface(source)
     # Local X is lateral to the right and local Z is the original road length.
     x_axis = np.arange(.56, 2.88, STEP)
     z_axis = np.arange(-4.66, 5.05, STEP)
     stone = stone_grid(positions, triangles, x_axis, z_axis)
     x, z = np.meshgrid(x_axis, z_axis)
+    if wet_region is not None:
+        stone[~wet_region(x, z)] = LEVEL + 1.
     wet, alpha = grid_alpha(stone, x, z)
     indexed, verts, texcoords, colors, faces = {}, [], [], [], []
 
@@ -87,9 +89,9 @@ def main():
                 a, b, c, d = vertex(i, j), vertex(i + 1, j), vertex(i + 1, j + 1), vertex(i, j + 1)
                 faces.extend(((a, b, c), (a, c, d)))
     assert len(faces) > 500
-    mesh("CourtyardApronPuddles", verts, faces, texcoords, colors)
-    print(f"Water mesh: {len(verts)} vertices, {len(faces)} triangles, no road edits")
+    mesh(name, verts, faces, texcoords, colors)
+    print(f"{name}: {len(verts)} vertices, {len(faces)} triangles")
 
 
 if __name__ == "__main__":
-    main()
+    build_water(ROOT / "CourtyardReflectingCourse.glb", "CourtyardApronPuddles")
