@@ -63,3 +63,11 @@
 - 收掉审片方向上横跨内院的旧棚架横梁，保留月门自带的瓦檐以及两侧构架。远处天空背景扩展到画幅外，再重烘焙环境立方体和浅水。透过月门和屋顶上方时，都须看不见天空卡片的边界。
 - 慢滚视频从 UE 里按固定仿真步长截取每三帧中的一帧，以 20 fps 编码。正常跟随相机由游戏驱动，自动输入用短推和反向制动控速。视频用于检查球纹转动、接地和石缝，通过月门另用正常时钟复测。
 视频覆盖约 3.49 m。160 个采样点的平均水平速度为 0.44 m/s，最高 0.65 m/s。球心向下射线测得与路面的距离约 25.0–25.8 cm，和 25 cm 的球体半径一致；多出的 0.8 cm 含路面起伏和物理接触余量。
+
+## 月洞门砌石与门后空气
+
+[1920 × 1080 游戏实拍](Evidence/RainGardenMoonGateUE.png) · [同机位前后](Evidence/RainGardenMoonGateBeforeAfter.jpg) · [石构近景](Evidence/RainGardenMoonGateDetail.jpg) · [目标图对照](Evidence/RainGardenMoonGateTarget.jpg)
+
+- [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardMoonGateMasonry.blend) 中，环形门由 28 块楔形灰石和后退的灰缝底层构成。外半径约 1.99 m，内半径约 1.60 m。门圈沿 X 轴有约 70 cm 的可见厚度。单块有小幅尺寸和倒角差，接缝宽度保留毫米级间隙。[建模脚本](../SourceArt/GateStudy/courtyard_moon_gate_masonry.py)
+- 在 Target frame/08 Moon gate masonry 找到石圈、内层和灰墙。可见灰墙按原门洞几何重建，正面和内壁按米展开 UV，材质里三张 PBR 贴图共同读 UV0。门脚的苔色和潮湿线由世界高度调节。原来的墙和门圈碰撞留在 Collision silhouette 子组。正常跟随镜头已从 X≈923 cm 滚过门槛，到 X≈2923 cm。
+- 林地局部雾径向密度从 0.72 降到 0.62，高度密度从 0.42 降到 0.34。林中补光后移、降强度，让开口里保留暗树干、地表植被和较浅的远层。室内外修改后都更新了水面与环境立方体反射。
