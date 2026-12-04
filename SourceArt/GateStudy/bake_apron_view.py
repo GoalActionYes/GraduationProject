@@ -1,0 +1,95 @@
+"""Refresh the rain-garden apron reflection from its saved review camera.
+
+Open L_RainGardenTarget in the editor with a rendering backend, then run this
+file from the Python console. The capture is transient and the map is not saved.
+"""
+from pathlib import Path
+
+import unreal as ue
+
+
+MAP_PREFIX = "/Game/Game/Maps/L_RainGardenTarget."
+TEXTURE = "/Game/Game/Maps/L_RainGardenTarget_Art/T_ApronReflectionView"
+WATER_PLANE_CM = .27
+CAPTURE_SIZE = (1920, 1080)
+
+
+def exclude_from_capture(actor):
+    if actor.get_editor_property("hidden") or isinstance(actor, ue.Pawn):
+        return True
+    if actor.actor_has_tag("RainReflectionExcluded") or actor.get_actor_label() == "Pooled rain":
+        return True
+    if not isinstance(actor, ue.StaticMeshActor):
+        return False
+
+    # Low court meshes would occlude the view from below the water.
+    origin, extent = actor.get_actor_bounds(False)
+    return origin.x < 2850 and origin.z + extent.z < 7 and extent.x + extent.y > 20
+
+
+def bake(on_complete=None):
+    editor = ue.get_editor_subsystem(ue.UnrealEditorSubsystem)
+    world = editor.get_editor_world()
+    if not world.get_path_name().startswith(MAP_PREFIX):
+        raise RuntimeError("Open L_RainGardenTarget before baking the apron reflection.")
+
+    actors = ue.get_editor_subsystem(ue.EditorActorSubsystem)
+    scene = actors.get_all_level_actors()
+    camera = next(a for a in scene if a.get_actor_label() == "Target frame review camera")
+    eye = camera.get_actor_location()
+    rotation = camera.get_actor_rotation()
+    lens = camera.get_component_by_class(ue.CameraComponent)
+    probe = actors.spawn_actor_from_class(
+        ue.SceneCapture2D, ue.Vector(eye.x, eye.y, 2 * WATER_PLANE_CM - eye.z),
+        ue.Rotator(0, -rotation.pitch, rotation.yaw), transient=True,
+    )
+    capture = probe.get_component_by_class(ue.SceneCaptureComponent2D)
+    capture.set_editor_property("capture_every_frame", False)
+    capture.set_editor_property("capture_on_movement", False)
+    capture.set_editor_property("always_persist_rendering_state", True)
+    capture.set_editor_property("fov_angle", lens.field_of_view)
+    capture.set_editor_property("capture_source", ue.SceneCaptureSource.SCS_FINAL_COLOR_LDR)
+    rendering = ue.RenderingLibrary
+    target = rendering.create_render_target2d(
+        world, *CAPTURE_SIZE, ue.TextureRenderTargetFormat.RTF_RGBA8
+    )
+    capture.set_editor_property("texture_target", target)
+    for actor in scene:
+        if exclude_from_capture(actor):
+            capture.hide_actor_components(actor)
+
+    texture = ue.EditorAssetLibrary.load_asset(TEXTURE)
+    if not isinstance(texture, ue.Texture2D):
+        actors.destroy_actor(probe)
+        raise RuntimeError("The apron reflection Texture2D is missing.")
+
+    ticks = 0
+
+    def update(_delta):
+        nonlocal ticks
+        ticks += 1
+        if ticks <= 28:
+            capture.capture_scene()
+        if ticks < 35:
+            return
+
+        ue.unregister_slate_post_tick_callback(handle)
+        try:
+            rendering.convert_render_target_to_texture2d_editor_only(world, target, texture)
+            texture.set_editor_property("srgb", True)
+            if not ue.EditorAssetLibrary.save_loaded_asset(texture, False):
+                raise RuntimeError("Could not save the apron reflection texture.")
+            directory = Path(ue.Paths.project_saved_dir()).resolve() / "GateStudy"
+            directory.mkdir(exist_ok=True)
+            rendering.export_render_target(world, target, str(directory), "ApronReflectionView.png")
+            ue.log("Updated apron reflection from the saved review camera.")
+        finally:
+            actors.destroy_actor(probe)
+        if on_complete:
+            on_complete()
+
+    handle = ue.register_slate_post_tick_callback(update)
+
+
+if __name__ == "__main__":
+    bake()

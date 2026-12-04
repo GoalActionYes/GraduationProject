@@ -29,3 +29,11 @@
 4. 新审片机位位于 (1330, 0, 162) cm，Pitch −2°，水平 FOV 59°。球放在 (2110, 0) cm，保持原碰撞体尺寸。新版构图的月门宽度已接近参考，球在图中仍偏大且偏高，屋檐也占了更多画面。用常规游戏镜头看片时，从本机试玩入口进入。
 
 正常时钟下用跟随镜头实测，W 从 X≈923 cm 滚过 X≈2583 cm 的门槛，采样结束时到达 X≈2898 cm。图中第二帧为到门槛时截取。[正常试玩画面](Evidence/RainGardenWoodlandPlaytest.jpg)
+
+## 浅水倒影对照
+
+[1920 × 1080 游戏实拍](Evidence/RainGardenReflectionUE.png) · [同机位水面 A/B](Evidence/RainGardenReflectionCompare.jpg) · [两处移位机位](Evidence/RainGardenReflectionAngles.jpg) · [目标图对照](Evidence/RainGardenReflectionTarget.jpg)
+
+- 镜像相机对着同一座庭园拍摄，眼点从 Z=162 cm 翻到 Z=−161.46 cm，俯仰反向。临时隐藏会从地底遮住视线的铺地、球和水面。打开目标地图后，从 UE Python 控制台运行 [倒影重烘焙脚本](../SourceArt/GateStudy/bake_apron_view.py)。它只保存倒影纹理，并把预览导出到 Saved/GateStudy。
+- 右侧水面使用 MI_ApronReflectionView。父材质把镜像图投到世界坐标上，再按相机位置与立方体反射混合，水深继续驱动原有透明度。相机离审片机位 40 cm 后开始淡出，270 cm 后只剩原立方体反射。镜头位置、朝向或 FOV 改过时，先同步父材质里记录的投影参数，再重拍纹理。
+- 固定机位下月门前右侧的积水现在有门圈、墙面和局部植被轮廓。两处移位机位检查了过渡两端。侧坑边缘和石缝偏规则，竹影的覆盖仍小。目标图前景铺路的连续湿光、左侧窗下花槽和球的画面比例仍待打磨。
