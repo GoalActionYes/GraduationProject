@@ -14,6 +14,7 @@
 ## 编辑和制作入口
 
 - [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardTarget.blend) 有 Walls、Paving、Woodland 三组。对应 [网格生成脚本](../SourceArt/GateStudy/courtyard_target.py) 与 [Blender 组装脚本](../SourceArt/GateStudy/courtyard_dcc.py)。源网格以米计。考虑 UE 方向和坐标，关卡里的可编辑演员已按同一套基点落位。
+- 门前石面使用 MI_GateSlateContact。跟随球心的近接触暗部只在球与地面接近时显现。调试时可比较普通石材实例与该实例在同一球位的效果。
 - 侧沟的池面来自同一份石铺地的三角形裁切，高度阈值约 0.22 cm。碰撞来自石铺，不来自水。浅边顶点 Alpha 按水深衰减。UE 的水材质实例与自己的立方体反射位于关卡的 Art 文件夹。
 - `Target frame/01 Open masonry` 管墙面与断石，`02 Rain and stone` 管右侧浅水，`03 Woodland beyond the gate` 管门后空间。只调一个组，回固定相机比较受影响范围。默认 `WASD` 滚动，鼠标转镜，`R` 复位。
 - Fab 调研中与目标接近的是 Quixel 的日式石墙纹理和有独立几何起伏的苔石墙。当前实拍用自制网格和项目现有扫描贴图。这两项为选型参考。[Stone Wall](https://www.fab.com/listings/34d480ad-182d-452b-a24f-9f71f5493c4f?lang=en) · [Mossy Stone Wall](https://www.fab.com/listings/2c7de1fc-7fe6-4598-90b4-eddf38c0507f)
