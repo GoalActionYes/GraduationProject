@@ -18,3 +18,14 @@
 - 侧沟的池面来自同一份石铺地的三角形裁切，高度阈值约 0.22 cm。碰撞来自石铺，不来自水。浅边顶点 Alpha 按水深衰减。UE 的水材质实例与自己的立方体反射位于关卡的 Art 文件夹。
 - `Target frame/01 Open masonry` 管墙面与断石，`02 Rain and stone` 管右侧浅水，`03 Woodland beyond the gate` 管门后空间。只调一个组，回固定相机比较受影响范围。默认 `WASD` 滚动，鼠标转镜，`R` 复位。
 - Fab 调研中与目标接近的是 Quixel 的日式石墙纹理和有独立几何起伏的苔石墙。当前实拍用自制网格和项目现有扫描贴图。这两项为选型参考。[Stone Wall](https://www.fab.com/listings/34d480ad-182d-452b-a24f-9f71f5493c4f?lang=en) · [Mossy Stone Wall](https://www.fab.com/listings/2c7de1fc-7fe6-4598-90b4-eddf38c0507f)
+
+## 小球构图与门后林地
+
+[小球版 AI 目标图](Evidence/RainGardenTargetConcept-SmallBall.png) · [新版构图与 UE 实拍](Evidence/RainGardenSmallBallComparison.jpg) · [旧审片机位的林地前后对照](Evidence/RainGardenWoodlandSameCamera.jpg)
+
+1. 先用旧机位比较开口里的轮廓。把近处两簇竹子往两侧移，留出能看见林中地面的缺口。近树、远树和叶冠需要各自占据深度，使用同一组模型时，树干与叶冠的缩放和旋转必须一致。远层从 X=4060 cm 起排，让石块和蕨类沿小径两侧落在地形上。
+2. 全局曝光固定，在 X=4540 cm、Z=195 cm 放局部雾球，缩放 2.45。径向密度 0.72，指数高度密度 0.42，从门前和穿门后各看一次。门口仍能辨认近树的暗边，远树附着的低对比度随相机移动仍成立。
+3. 在 Slate course 对应的 MI_GateSlateContact 打开父材质，顺着 Roughness 找 RainFilmAmount。它在原石材粗糙度基础上增加不均匀的湿润区，参数默认 0.72。回放时看掠射高光是否压住砖缝。当前门口高光过集中，右侧水坑还需要补可辨认的竹影。
+4. 新审片机位位于 (1330, 0, 162) cm，Pitch −2°，水平 FOV 59°。球放在 (2110, 0) cm，保持原碰撞体尺寸。新版构图的月门宽度已接近参考，球在图中仍偏大且偏高，屋檐也占了更多画面。用常规游戏镜头看片时，从本机试玩入口进入。
+
+正常时钟下用跟随镜头实测，W 从 X≈923 cm 滚过 X≈2583 cm 的门槛，采样结束时到达 X≈2898 cm。图中第二帧为到门槛时截取。[正常试玩画面](Evidence/RainGardenWoodlandPlaytest.jpg)
