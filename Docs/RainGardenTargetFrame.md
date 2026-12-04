@@ -1,0 +1,19 @@
+# 雨庭目标帧 · UE 复刻记录
+
+[定稿参考](Evidence/RainGardenTargetReference.png) · [UE 实拍](Evidence/RainGardenTargetUE.png) · [同画幅并排](Evidence/RainGardenTargetMatched.jpg) · [近远景实拍](Evidence/RainGardenTargetNearFar.jpg) · [本机试玩](../PlayRainGardenTarget.cmd)
+
+地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲里，`Target frame/04 Review` 有固定审片相机 `Target frame review camera`。世界位置为 (1200, 0, 147) cm，Pitch −9.6°，水平 FOV 77°。对应实拍将球放在 (1767, 0) cm 的铺地上，以 1920 × 1080 输出。普通试玩沿用原滚动相机与控制。
+
+| 目标里的关系 | 当前场景实现 | 美术评审 |
+| --- | --- | --- |
+| 左墙剥落，花槽下断石承重 | 灰浆背层、可见砌体和剥落灰泥为三个独立网格。两块断石靠在花槽和侧边铺地 | 能看出分层。石砌颜色和断石断面仍偏暗，粗糙度和局部结构可继续对照 |
+| 一层铺地，右侧几段浅水 | 连续石铺到门圈，侧槽按高度裁出透明水面，门边石脊将水分段 | 正常时钟下，已实测球沿中线滚过月门。右侧水形已分段，反射树影的清晰度和深浅过渡仍有差距 |
+| 月门后透出近竹、远树和湿地 | 林地分为地形、实体树干枝条、叶片、贴地蕨类和远端亮幕 | 镜头移动时有视差。开口近处能看出树干，但远层的空气透视还不及目标图 |
+| 暖木、灰白墙、偏冷湿石 | 左墙和门墙用两套世界轴向投影，近处阴影偏中性 | 竖向拉伸已修。墙体宏观斑驳与屋檐阴影的形状还可收敛 |
+
+## 编辑和制作入口
+
+- [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardTarget.blend) 有 Walls、Paving、Woodland 三组。对应 [网格生成脚本](../SourceArt/GateStudy/courtyard_target.py) 与 [Blender 组装脚本](../SourceArt/GateStudy/courtyard_dcc.py)。源网格以米计。考虑 UE 方向和坐标，关卡里的可编辑演员已按同一套基点落位。
+- 侧沟的池面来自同一份石铺地的三角形裁切，高度阈值约 0.22 cm。碰撞来自石铺，不来自水。浅边顶点 Alpha 按水深衰减。UE 的水材质实例与自己的立方体反射位于关卡的 Art 文件夹。
+- `Target frame/01 Open masonry` 管墙面与断石，`02 Rain and stone` 管右侧浅水，`03 Woodland beyond the gate` 管门后空间。只调一个组，回固定相机比较受影响范围。默认 `WASD` 滚动，鼠标转镜，`R` 复位。
+- Fab 调研中与目标接近的是 Quixel 的日式石墙纹理和有独立几何起伏的苔石墙。当前实拍用自制网格和项目现有扫描贴图。这两项为选型参考。[Stone Wall](https://www.fab.com/listings/34d480ad-182d-452b-a24f-9f71f5493c4f?lang=en) · [Mossy Stone Wall](https://www.fab.com/listings/2c7de1fc-7fe6-4598-90b4-eddf38c0507f)
