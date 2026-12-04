@@ -71,3 +71,11 @@
 - [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardMoonGateMasonry.blend) 中，环形门由 28 块楔形灰石和后退的灰缝底层构成。外半径约 1.99 m，内半径约 1.60 m。门圈沿 X 轴有约 70 cm 的可见厚度。单块有小幅尺寸和倒角差，接缝宽度保留毫米级间隙。[建模脚本](../SourceArt/GateStudy/courtyard_moon_gate_masonry.py)
 - 在 Target frame/08 Moon gate masonry 找到石圈、内层和灰墙。可见灰墙按原门洞几何重建，正面和内壁按米展开 UV，材质里三张 PBR 贴图共同读 UV0。门脚的苔色和潮湿线由世界高度调节。原来的墙和门圈碰撞留在 Collision silhouette 子组。正常跟随镜头已从 X≈923 cm 滚过门槛，到 X≈2923 cm。
 - 林地局部雾径向密度从 0.72 降到 0.62，高度密度从 0.42 降到 0.34。林中补光后移、降强度，让开口里保留暗树干、地表植被和较浅的远层。室内外修改后都更新了水面与环境立方体反射。
+
+## 灰瓦檐、屋脊与连续天空
+
+[1920 × 1080 游戏实拍](Evidence/RainGardenTileCanopyUE.png) · [同机位前后](Evidence/RainGardenTileCanopyBeforeAfter.jpg) · [仰视瓦檐](Evidence/RainGardenTileCanopyDetail.jpg) · [目标图对照](Evidence/RainGardenTileCanopyTarget.jpg)
+
+- [瓦顶 Blender 原件](../SourceArt/GateStudy/DCC/CourtyardGateTileRoof.blend) 中，前后两坡与脊瓦各自可编辑。下层瓦槽承接重叠的盖瓦，整排采用带厚度的弧截面。UV 按实际长度展开，灰瓦色差来自顶点色和同一份扫描纹理。UE 在 Target frame/09 Tile roof 中保留了底板，并关闭原来突出的瓦楞和装饰碰撞。[瓦顶脚本](../SourceArt/GateStudy/courtyard_gate_roof.py)
+- 沿原有树枝位置调整两层冠叶，加入小幅弯折、颜色起伏和双面透光。打开门前与门后机位核对树冠是否连在树干上，尤其留意屋脊外的剪影。[冠叶脚本](../SourceArt/GateStudy/courtyard_canopy.py)
+- 用阴天天空穹顶接替远端平板，仰视瓦檐时可看到连续的天色。可以调材质的地平线色和高空色。修改屋顶、树冠或天空后，更新立方体和审片水面两套反射，复拍原机位。地面湿光和右侧积水还须继续对照目标图。
