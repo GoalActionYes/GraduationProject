@@ -79,3 +79,11 @@
 - [瓦顶 Blender 原件](../SourceArt/GateStudy/DCC/CourtyardGateTileRoof.blend) 中，前后两坡与脊瓦各自可编辑。下层瓦槽承接重叠的盖瓦，整排采用带厚度的弧截面。UV 按实际长度展开，灰瓦色差来自顶点色和同一份扫描纹理。UE 在 Target frame/09 Tile roof 中保留了底板，并关闭原来突出的瓦楞和装饰碰撞。[瓦顶脚本](../SourceArt/GateStudy/courtyard_gate_roof.py)
 - 沿原有树枝位置调整两层冠叶，加入小幅弯折、颜色起伏和双面透光。打开门前与门后机位核对树冠是否连在树干上，尤其留意屋脊外的剪影。[冠叶脚本](../SourceArt/GateStudy/courtyard_canopy.py)
 - 用阴天天空穹顶接替远端平板，仰视瓦檐时可看到连续的天色。可以调材质的地平线色和高空色。修改屋顶、树冠或天空后，更新立方体和审片水面两套反射，复拍原机位。地面湿光和右侧积水还须继续对照目标图。
+
+## 湿石掠射高光与重新铺出的浅水
+
+[1920 × 1080 游戏实拍](Evidence/RainGardenApronFilmUE.png) · [同机位前后](Evidence/RainGardenApronFilmBeforeAfter.jpg) · [浅水近景](Evidence/RainGardenApronFilmDetail.jpg) · [目标图对照](Evidence/RainGardenApronFilmTarget.jpg)
+
+- [浅水生成脚本](../SourceArt/GateStudy/courtyard_apron_water.py) 读取现有石路的三角形，用 2.2 cm 间距重建水深网格。只连接没有石面几何、且紧邻湿区的窄砖缝，保留凸起石脊把水分开的关系。水沿平面连过去，石缝可以从浅处看见。道路碰撞继续由原铺地承担。
+- 浅水材质的顶点 Alpha 驱动深浅。打开 M_ApronReflectionView 的 Opacity，顺着球体反射覆盖层往上找带 D、F 的深度分支。D 来自水深遮罩，F 为掠射角权重。调深浅时保住两端：水边能透出石面，深处仍能辨认出倒影。
+- 先用同机位比较强、中、弱三档镜面光。门后 (2870, 0, 314) cm 的大矩形光源保留 35 cd，Diffuse Scale 为 .07，主要让湿石表面显出大面积柔和反光。强档在实拍里会盖住石纹。控制湿润区的面积和亮度后，再校准水坑与薄水光之间的反差。
