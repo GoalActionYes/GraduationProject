@@ -37,3 +37,12 @@
 - 镜像相机对着同一座庭园拍摄，眼点从 Z=162 cm 翻到 Z=−161.46 cm，俯仰反向。临时隐藏会从地底遮住视线的铺地、球和水面。打开目标地图后，从 UE Python 控制台运行 [倒影重烘焙脚本](../SourceArt/GateStudy/bake_apron_view.py)。它只保存倒影纹理，并把预览导出到 Saved/GateStudy。
 - 右侧水面使用 MI_ApronReflectionView。父材质把镜像图投到世界坐标上，再按相机位置与立方体反射混合，水深继续驱动原有透明度。相机离审片机位 40 cm 后开始淡出，270 cm 后只剩原立方体反射。镜头位置、朝向或 FOV 改过时，先同步父材质里记录的投影参数，再重拍纹理。
 - 固定机位下月门前右侧的积水现在有门圈、墙面和局部植被轮廓。两处移位机位检查了过渡两端。侧坑边缘和石缝偏规则，竹影的覆盖仍小。目标图前景铺路的连续湿光、左侧窗下花槽和球的画面比例仍待打磨。
+
+## 左侧木格窗与石花槽
+
+[1920 × 1080 游戏实拍](Evidence/RainGardenNearArchitectureUE.png) · [同机位改造前后](Evidence/RainGardenNearArchitectureBeforeAfter.jpg) · [目标图对照](Evidence/RainGardenNearArchitectureTarget.jpg)
+
+1. 用 [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardNearArchitecture.blend) 分别检查木窗、花槽和阔叶三个集合。窗格、窗台、侧墙和压顶石均有体积，花槽土面略低于压顶。可逐块改动，也可从 [建模脚本](../SourceArt/GateStudy/courtyard_near_architecture.py) 重建 GLB。
+2. 在 UE 展开 Target frame/05 Left courtyard architecture。窗组原点在 (1980, −409, −4) cm，花槽原点在 (1680, −262, −1) cm。花槽朝向滚道的边大约在 Y=−256 cm，实体碰撞沿砌体。重排时从正常镜头看窗台、花槽边和石路是否连得上。
+3. 石材 UV 按面和实际尺寸展开，顶部、侧面分别取各自平面，避免压顶出现细长拉伸。花槽用现有扫描纹理，底部叠加潮湿暗色和苔色。阔叶的叶片和茎共用顶点色，蕨类沿土面校正落点。近景完成后，重新烘焙审片水面并在同一位置截图验收。
+正常放行复测，球从 X≈923 cm 越过 X≈2583 cm 的月门门槛，运行到 X≈2908 cm 结束采样。[窗台和花槽近景实拍](Evidence/RainGardenNearArchitectureDetail.jpg)
