@@ -46,3 +46,11 @@
 2. 在 UE 展开 Target frame/05 Left courtyard architecture。窗组原点在 (1980, −409, −4) cm，花槽原点在 (1680, −262, −1) cm。花槽朝向滚道的边大约在 Y=−256 cm，实体碰撞沿砌体。重排时从正常镜头看窗台、花槽边和石路是否连得上。
 3. 石材 UV 按面和实际尺寸展开，顶部、侧面分别取各自平面，避免压顶出现细长拉伸。花槽用现有扫描纹理，底部叠加潮湿暗色和苔色。阔叶的叶片和茎共用顶点色，蕨类沿土面校正落点。近景完成后，重新烘焙审片水面并在同一位置截图验收。
 正常放行复测，球从 X≈923 cm 越过 X≈2583 cm 的月门门槛，运行到 X≈2908 cm 结束采样。[窗台和花槽近景实拍](Evidence/RainGardenNearArchitectureDetail.jpg)
+
+## 路边竹石和潮湿石路
+
+[1920 × 1080 游戏实拍](Evidence/RainGardenBambooVergeUE.png) · [同机位前后对比](Evidence/RainGardenBambooVergeBeforeAfter.jpg) · [路边实拍近景](Evidence/RainGardenBambooVergeDetail.jpg) · [目标图对照](Evidence/RainGardenBambooVergeTarget.jpg)
+
+1. 展开 Target frame/06 Right bamboo verge。隐藏旧盆体、土芯和垫层，同时关掉旧盆碰撞。贴地土坡从 (1490, 290, 1) cm 起，沿竹根缓慢起伏。可在 [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardBambooVerge.blend) 改坡面，也可运行 [地形生成脚本](../SourceArt/GateStudy/courtyard_bamboo_verge.py) 重建。右侧用已有扫描苔石、竹和蕨类。按模型包围盒将石脚和根部放到土面，靠滚道的小石块留在两侧。
+2. Slate course 使用 MI_GateSlateRainSheen。对照父材质的共享湿润遮罩，它同时调暗 Base Color、降低 Roughness、略微平滑 Normal，并调节 Specular。掠射角只叠加一层很弱的庭园立方体反射。池水继续由独立的浅水材质控制。
+3. 用 [立方体烘焙](../SourceArt/GateStudy/bake_reflection.py) 和 [审片水面烘焙](../SourceArt/GateStudy/bake_apron_view.py) 更新环境反射，再检查门前正常跟随视野。当前同机位可看出竹石从盆体变为贴地景观，扫描石偏棕。路面的湿润轮廓有了变化，亮面范围和连续性仍低于目标图。
