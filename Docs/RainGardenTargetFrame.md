@@ -54,3 +54,12 @@
 1. 展开 Target frame/06 Right bamboo verge。隐藏旧盆体、土芯和垫层，同时关掉旧盆碰撞。贴地土坡从 (1490, 290, 1) cm 起，沿竹根缓慢起伏。可在 [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardBambooVerge.blend) 改坡面，也可运行 [地形生成脚本](../SourceArt/GateStudy/courtyard_bamboo_verge.py) 重建。右侧用已有扫描苔石、竹和蕨类。按模型包围盒将石脚和根部放到土面，靠滚道的小石块留在两侧。
 2. Slate course 使用 MI_GateSlateRainSheen。对照父材质的共享湿润遮罩，它同时调暗 Base Color、降低 Roughness、略微平滑 Normal，并调节 Specular。掠射角只叠加一层很弱的庭园立方体反射。池水继续由独立的浅水材质控制。
 3. 用 [立方体烘焙](../SourceArt/GateStudy/bake_reflection.py) 和 [审片水面烘焙](../SourceArt/GateStudy/bake_apron_view.py) 更新环境反射，再检查门前正常跟随视野。当前同机位可看出竹石从盆体变为贴地景观，扫描石偏棕。路面的湿润轮廓有了变化，亮面范围和连续性仍低于目标图。
+
+## 瓷球比例、开敞庭院与慢滚
+
+[1920 × 1080 游戏实拍](Evidence/RainGardenPorcelain50UE.png) · [同机位前后对比](Evidence/RainGardenPorcelain50BeforeAfter.jpg) · [目标图对照](Evidence/RainGardenPorcelain50Target.jpg) · [720p 慢滚实录](Evidence/RainGardenPorcelainSlowRoll.mp4)
+
+- 目标关卡里的 BP_PorcelainRoll 实例由统一缩放 0.64 改为 0.50，出生球心设为 Z=26 cm。缩放同时影响网格和物理球体。审片时固定同一机位，把球放在 X=2080 cm。需要改尺寸时，同步检查湿石材的 PorcelainRadiusCm 和两种水材质实例的 BallRadiusCm，单位都是 cm。
+- 收掉审片方向上横跨内院的旧棚架横梁，保留月门自带的瓦檐以及两侧构架。远处天空背景扩展到画幅外，再重烘焙环境立方体和浅水。透过月门和屋顶上方时，都须看不见天空卡片的边界。
+- 慢滚视频从 UE 里按固定仿真步长截取每三帧中的一帧，以 20 fps 编码。正常跟随相机由游戏驱动，自动输入用短推和反向制动控速。视频用于检查球纹转动、接地和石缝，通过月门另用正常时钟复测。
+视频覆盖约 3.49 m。160 个采样点的平均水平速度为 0.44 m/s，最高 0.65 m/s。球心向下射线测得与路面的距离约 25.0–25.8 cm，和 25 cm 的球体半径一致；多出的 0.8 cm 含路面起伏和物理接触余量。
