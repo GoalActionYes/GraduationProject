@@ -87,3 +87,11 @@
 - [浅水生成脚本](../SourceArt/GateStudy/courtyard_apron_water.py) 读取现有石路的三角形，用 2.2 cm 间距重建水深网格。只连接没有石面几何、且紧邻湿区的窄砖缝，保留凸起石脊把水分开的关系。水沿平面连过去，石缝可以从浅处看见。道路碰撞继续由原铺地承担。
 - 浅水材质的顶点 Alpha 驱动深浅。打开 M_ApronReflectionView 的 Opacity，顺着球体反射覆盖层往上找带 D、F 的深度分支。D 来自水深遮罩，F 为掠射角权重。调深浅时保住两端：水边能透出石面，深处仍能辨认出倒影。
 - 先用同机位比较强、中、弱三档镜面光。门后 (2870, 0, 314) cm 的大矩形光源保留 35 cd，Diffuse Scale 为 .07，主要让湿石表面显出大面积柔和反光。强档在实拍里会盖住石纹。控制湿润区的面积和亮度后，再校准水坑与薄水光之间的反差。
+
+## 球底接触遮蔽与竹枝倒影
+
+[1920 × 1080 游戏实拍](Evidence/RainGardenWetContactUE.png) · [接触遮蔽开关对照](Evidence/RainGardenWetContactCompare.jpg) · [竹枝倒影实拍](Evidence/RainGardenApronBambooReflection.jpg) · [新版慢滚实录](Evidence/RainGardenWetApronSlowRoll.mp4)
+
+- 在 M_GateSlateRainSheen 中用球心参数、PorcelainRadiusCm 和路面世界坐标计算接触遮罩。球接近路面时，遮罩只作用于球底一小块石面，同时压低漫反射、减少镜面光与环境补偿，并提高该处粗糙度。球离开路面时遮罩衰减；通过 BallContactOcclusion 在同一位置做开关实拍。
+- 右侧新增竹枝来自 [低矮竹枝建模脚本](../SourceArt/GateStudy/courtyard_apron_bamboo.py)。竹竿根部在路肩，向浅水方向斜伸，枝叶直接参加实际场景捕捉。编辑完成后重拍立方体和审片机位两层反射，斜侧试玩机位可看到靠近镜头的竹竿倒影。
+本轮慢滚实录为 8 秒、20 fps。160 个采样点的平均速度为 0.44 m/s，最高 0.65 m/s。连续采样的球心到石面距离约 25.0–25.8 cm。正常时钟下另从出生点复测至月门之后。
