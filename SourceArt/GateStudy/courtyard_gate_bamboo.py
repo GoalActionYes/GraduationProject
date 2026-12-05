@@ -21,10 +21,10 @@ CULMS = (
 )
 
 
-def build():
+def build(culms=CULMS, stem_name="CourtyardGateSideCulms", foliage_name="CourtyardGateSideSprays"):
     rng = Random(270498)
     stem, foliage = Surface(), Surface()
-    for x,z,height,lean_x,lean_z,radius in CULMS:
+    for x,z,height,lean_x,lean_z,radius in culms:
         root = np.array((x,-.21,z))
         drift = np.array((lean_x,0,lean_z))
         green = rng.uniform(.77,1.05)
@@ -62,8 +62,8 @@ def build():
                     lance(foliage,place,spread+(-1)**blade*rng.uniform(.35,.86),
                           rng.uniform(.159,.283),rng.uniform(.023,.042),rng.uniform(-.06,.018),tint)
 
-    stem.export("CourtyardGateSideCulms")
-    foliage.export("CourtyardGateSideSprays")
+    stem.export(stem_name)
+    foliage.export(foliage_name)
 
 
 if __name__ == "__main__":

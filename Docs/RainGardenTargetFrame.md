@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenThresholdDaylightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestBambooUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -357,3 +357,12 @@
 3. 球前的 `MI_WornSlateRain` 将 `SlateRunoffStrength` 调为 4.05，`SlateRunoffWidth` 调为 54 cm。保留原接触暗部控制。灯光和湿石修改完成后，用同一套审片机位重拍平面与立方体反射。
 4. 门槛选区的屏幕亮度第 90 百分位从 127 升至 153，AI 目标约 177。球前湿石选区同一指标从 121 升至 126，AI 目标约 154。新版门槛的亮部更容易指向月门，前景高光和目标图里横跨石缝的清晰枝影还有差距。
 5. 正常跟随镜头从出生点越过月门，在林径制动，最远到 X≈46.19 m，结束时前向速度为 0。另从入口慢滚约 3.50 m，160 次地面接触查询均命中，固定步长的坐标与速度和此前宽石板测试逐项一致。实录按连续的 160 张 UE 游戏截图在 20 帧每秒导出。
+
+## 灰泥墙上的实体竹影
+
+[目标图与同机位前后](Evidence/RainGardenWestBambooCompare.jpg) · [斜侧投影开关](Evidence/RainGardenWestBambooShadow.jpg) · [左肩与过门试玩](Evidence/RainGardenWestBambooPlay.jpg)
+
+1. 运行[墙边竹子脚本](../SourceArt/GateStudy/courtyard_west_wall_bamboo.py)，用四组根位、高度、倾斜和杆径生成竹干与叶片两份 GLB。两份网格可分别导入 Blender 检查枝叶和杆节。UE 中在 `Target frame/05 Left courtyard architecture/Wall bamboo` 把两者放在 (1684, −384, 17) cm，偏航 18°，缩放 (0.87, 0.87, 0.95)，关闭碰撞，开启投影。
+2. 保留原 `Gate plaster graze` 作为庭院补光。另加 `Canopy light on the west plaster`，位置 (1795, 104, 446) cm，照向 (1885, −424, 178) cm，矩形光源 28 × 21 cm，强度 1150，衰减距离 1060 cm。关闭镜面响应，开启投影。该灯仅启用光照通道 2。剥落灰泥、露石、后方灰浆和墙边参加投影的竹子同时启用原通道和通道 2。
+3. 灯位测试里，高位的强光会照白整段墙。把原灯改成墙面专用光时，球和花槽在整帧里明显发暗。用单独的墙面灯加光后，从正常机位再次检查球、石板和花槽。固定斜侧机位按开、关、开切换新竹网格的投影，最后重烘焙两套反射。
+4. 同机位左侧灰泥固定选区的屏幕亮度中位值由 54 升到 83，AI 目标约 97。亮部局部偏白，墙影主要在靠近新竹的区域读得清楚，主机位里的叶影还比参考集中。左肩固定步长测试从 X≈14.53 m 至 X≈21.11 m，78 次向下查询均命中，运动记录与旧版逐项一致。正常跟随镜头另从出生点滚过月门，在林道制动。
