@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSaplingGroveUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCleanApronUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -338,3 +338,12 @@
 2. 在 UE 的 `Target frame/03 Woodland beyond the gate/Sapling grove` 下，把枝干和叶冠两组放到 (4390, 0, 3) cm，枝干沿用林中杆材质，叶冠沿用原双面叶材质。两组关闭碰撞。门外低机位先看剪影，过门后再看根部与道路边线。
 3. 把 `Distant woodland air` 移到 (4925, 0, 117) cm，均匀缩放 2.48，径向和高度消光取 0.215 和 0.176，自发光线性 RGB 取 (1.07, 1.12, 1.01)。给后排叶冠加一盏低强度矩形面光 `Soft canopy bounce on the far saplings`。位置 (4190, −36, 495) cm，目标 (4920, 11, 155) cm，宽高 720 × 390 cm，衰减距离 1260 cm，强度 375，镜面系数 0。更新两套水面捕捉。
 4. 主机位门洞固定选区亮度中位值从 139 降至 101，AI 目标约 114。门洞上部能看到后排叶冠，下半部的远树仍弱于目标。记录同机位的湿石中位值由 92 变为 93。正常跟随镜头从入口穿门，进入新树列后到达 X≈50.36 m。沿林道左、中、右三条线做 48 次向下查询，全部命中地面。
+
+## 右侧浅水的镜像遮挡与采样
+
+[目标图与同机位前后](Evidence/RainGardenCleanApronCompare.jpg) · [镜像源图前后对比](Evidence/RainGardenApronMirrorSource.jpg) · [斜侧、低机位与浅水边试玩](Evidence/RainGardenCleanApronPlay.jpg)
+
+1. 先打开 `Saved/GateStudy/ApronReflectionView.png` 看镜像源图。原图有穿过月门、竹竿和墙面的横黑线。镜像相机在水面下方，原先仅以包围盒最高处低于 7 cm 判定地面，部分石板的倒角高于这条界线，镜像相机拍进了它们的底面和接缝。
+2. 在目标关卡运行[镜像捕捉脚本](../SourceArt/GateStudy/bake_apron_view.py)。把连续的铺石、缝底、路基与林地地表加入镜像相机的排除集合。只改捕捉的隐藏项，游戏里道路仍可见、可滚。看新导出的源图确认横线消失，同时检查墙体、檐口和竹竿仍在。
+3. 在 `M_ApronReflectionView` 的捕捉混合节点里，用 `ApronPlanarMip` 控制平面反射的基础采样级别，默认值 0.8。在 `MI_ApronReflectionView` 取 0.37，`ApronCaptureDetail` 取 0.72，`ApronCaptureLift` 取 0.44，`PlanarReflectionWeight` 取 0.64，`ApronSkyOpeningGain` 取 20，`RunoffCubeGain` 取 5.45。曾试把立方体探针移到浅水边。斜侧更亮，但竹影更弱，因此使用原有的移动视角立方体。
+4. 主机位右侧浅水和周围石面的固定选区，屏幕亮度第 90 百分位从 51 升到 55，AI 目标为 108，范围 0–255。效果改善主要在镜像源图，游戏里的竹影仍偏暗、偏软。侧线在 X≈14.20–19.40 m 记录 62 次向下查询，全部命中，运动数据与此前浅水侧线一致。正常镜头另从出生点滚过月门并在林径制动。

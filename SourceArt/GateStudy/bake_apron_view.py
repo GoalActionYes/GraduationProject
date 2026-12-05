@@ -14,6 +14,15 @@ TEXTURE = "/Game/Game/Maps/L_RainGardenTarget_Art/T_ApronReflectionView"
 INSTANCE = "/Game/Game/Maps/L_RainGardenTarget_Art/MI_ApronReflectionView"
 WATER_PLANE_CM = .27
 CAPTURE_SIZE = (1920, 1080)
+MIRROR_GROUND_ACTORS = {
+    "Worn slate flags from entry to moon gate",
+    "Recessed mineral joints under the slate",
+    "Path foundation follows the apron basins",
+    "Woodland wet slate",
+    "Woodland stone joint bed",
+    "Undulating ground beyond moon gate",
+    "Loam between the sill and the forest bank",
+}
 
 
 def exclude_from_capture(actor):
@@ -23,6 +32,11 @@ def exclude_from_capture(actor):
         return True
     if not isinstance(actor, ue.StaticMeshActor):
         return False
+
+    # The mirrored eye is below the path. Keep its walls and plants, and
+    # exclude continuous terrain even when a bevel rises over the height test.
+    if actor.get_actor_label() in MIRROR_GROUND_ACTORS:
+        return True
 
     # Low court meshes would occlude the view from below the water.
     origin, extent = actor.get_actor_bounds(False)
