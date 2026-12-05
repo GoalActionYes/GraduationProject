@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCeladonFiringUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateWallBalanceUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -671,3 +671,12 @@
 2. 在 M_CourtyardCeladon 的 Base Color Custom 节点，用[青灰釉片段](../SourceArt/GateStudy/celadon_kiln_body.hlsl)接续原底色，收窄饱和度并适度压低蓝通道。用原遮罩 B 通道区分主开片和细片，不改模型和材质 UV。M_CourtyardCeladon 的粗糙度分支仍通过 CeladonPolish 控制。MI_CourtyardCeladon 的 CeladonKilnMatte、CeladonFiredValue、CrazeStrength、CeladonPolish 分别取 0.88、0.54、0.59、0.69。
 3. 把原球面矩形光源改为 226 × 137 cm、强度 195，使用原位置和原照明通道。重烘平面和立方体反射后，比较固定主机位的球面选区和林径阴影。8 位亮度中位值从 144 降至 104，目标约 78。第 98 百分位从 207 降至 147，目标约 139。球侧开片更清楚，目标的主要高光更靠球顶，新版仍略偏左前。
 4. 实际跟随镜头慢滚约 1.43 m，60 条接触记录与前版逐项相同。全路线从出生点 X≈9.23 m 滚过月门到林中 X≈48.96 m，432 个接触采样与前版一致。3 秒实录由本次游戏的 60 个连续画面编码并解码核对。
+
+## 月门灰泥立面的明暗平衡
+
+[AI 目标与同机位前后对比](Evidence/RainGardenGateWallBalanceCompare.jpg) · [接近月门时的近景对比](Evidence/RainGardenGateWallBalanceApproach.jpg) · [玩家镜头慢滚](Evidence/RainGardenGateWallBalanceRoll.mp4)
+
+1. 固定审片相机和门前近机位。先比较原位置增亮、正面高位和宽面回光。正面增亮使右半墙和檐梁偏亮。随后比较三组偏西灯位，离西墙最近的一组在墙角出现明显过亮区域。最终让灯退回庭院中线附近，把亮区中心留在月门左侧。
+2. 在 L_RainGardenTarget 选中 Plaster bounce。将位置设为 (2050, −92, 315) cm，朝向 (2770, −190, 214) cm。矩形光宽高取 485 × 178 cm，衰减半径 970 cm，强度 900。使用原颜色、投影和镜面系数。更新庭院立方体反射、浅水立方体反射和主、侧两张浅水平面镜像。
+3. 在同一 1920 × 1080 机位取固定选区，比较 8 位亮度中位值。左灰泥 (x450–689, y300–431) 由 41 到 94，目标为 93。右灰泥由 80 到 87，目标为 92。门圈左缘由 53 到 123，目标为 110，仍稍亮。球前主要湿石选区由 86 到 80，目标为 95。右侧浅水的树影和太阳方向上的长影仍较弱。
+4. 实际跟随镜头从出生点 X≈9.23 m 滚过月门到林中 X≈48.96 m，432 次地面接触与上一版逐项一致。球前约 1.43 m 的慢滚也复核了 60 次地面接触。3 秒实录由 60 张真实运行帧编码并解码核对。
