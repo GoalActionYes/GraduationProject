@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenNearSlateUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandCrownUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -219,3 +219,12 @@
 3. 重拍相同球位与镜头，再从普通跟随镜头慢滚。此轮固定步长下行进约 3.50 m，绕主要滚动轴约 2.38 圈，160 次向下采样均命中碰撞面。相邻采样球心最大高差约 1.89 mm，记录与上次铺石版逐项一致。慢滚结束后继续向前越过月门。
 
 目标图里的石板还更宽长，近处湿光也更连续。当前画面仍能看到较密的横缝和偏斜向的扫描纹理。
+
+## 月门后的树冠与林中石径
+
+[整帧与同机位门洞局部](Evidence/RainGardenWoodlandCrownCompare.jpg) · [林地同机位前后与穿门实拍](Evidence/RainGardenWoodlandCrownPlay.jpg)
+
+1. 在固定机位先分清三个深度。近处门边竹竿构成边框，中间留出石径，远层再补枝叶。[宽叶林建模脚本](../SourceArt/GateStudy/courtyard_woodland_crowns.py) 输出枝干与叶片两个 GLB，可在 Blender 里分别查看。12 棵树与 12 组低灌木分布在道路两侧和尽端，根部从共享基点 X=36.00 m 布置。UE 在 `Target frame/03 Woodland beyond the gate/Broadleaf crowns` 下分开挂载两份网格。两份网格的碰撞均关闭。
+2. 给 `Woodland wet slate` 使用专用实例 `MI_WoodlandStone`。调整 `WoodlandSkySheen` 0.32、`WoodlandRoughnessFloor` 0.46、`WoodlandDirectSpecular` 0.30 和 `WoodlandStoneTone` 0.79。缝底和石面分开看。`Woodland stone joint bed` 的新实例对应取 0.11、0.68、0.11 和 0.64，缝底碰撞保持开启。关掉树冠单独验证石板，避免把材质变化误认成新增树影。
+3. 在 `Distant woodland air` 对比五档雾光后，保留径向消光 0.27、高度消光 0.16、雾自发光线性 RGB (0.72, 0.75, 0.6825)。保存地图后重烘焙浅水平面和立方体反射。用原机位、林中机位和普通跟随镜头复拍。门洞内局部采样的石径中位亮度由 167 降到 140，远层背景由 138 降到 90，范围 0–255。
+4. 用正常时钟从出生点滚过月门，最远到 X≈46.16 m，最终采样速度约 −4.5 cm/s。穿门和林中截图里，路缘、瓷球与前进方向均可辨认。门洞左侧斜竹仍比目标更粗、更突出，近处草土交界也比目标生硬。
