@@ -1,0 +1,67 @@
+"""Build broadleaf trunks along the banks visible through the moon gate."""
+from pathlib import Path
+from random import Random
+
+import numpy as np
+
+from build import mesh
+from courtyard_sky_pruning import project
+from settled_litter import surface_lookup
+
+from courtyard_target import Surface
+from courtyard_woodland_crowns import tree
+
+# Distances from world X=30.50 m. Keep all roots outside the walk.
+TREES = (
+    (.52, -1.34, 4.94, 1.08, .148),
+    (1.21, 1.68, 5.23, 1.12, .164),
+    (2.72, -1.59, 5.39, 1.18, .107),
+    (4.36, 1.36, 4.65, .92, .112),
+    (6.10, -1.34, 5.26, 1.13, .122),
+    (7.49, 1.74, 5.52, 1.14, .125),
+    (9.18, -1.51, 4.64, .98, .105),
+)
+
+
+def keep_sky_open(leaves):
+    points = np.asarray(leaves.pos)
+    groups = points.reshape(-1, 5, 3)
+    columns, rows = project(groups.mean(axis=1), 30.5, 0., 1.)
+    center = np.interp(rows, (166, 221, 284, 337, 403), (964, 968, 970, 983, 977))
+    width = np.interp(rows, (166, 221, 284, 337, 403), (22, 57, 74, 58, 19))
+    side_fade = np.clip((width + 25 - abs(columns - center)) / 30, 0., 1.)
+    top_fade = np.clip((rows - 161) / 25, 0., 1.)
+    bottom_fade = np.clip((403 - rows) / 42, 0., 1.)
+    keep = np.random.default_rng(306195).random(len(groups)) >= side_fade * top_fade * bottom_fade
+    active = np.repeat(keep, 5)
+    new_index = np.cumsum(active) - 1
+    triangles = np.asarray(leaves.tris).reshape(-1, 4, 3)
+    colors = np.asarray(leaves.color)[active].copy()
+    colors[:, :3] *= (0.62, 0.59, 0.53)
+    mesh("CourtyardWindowBroadleafCanopies", points[active],
+         new_index[triangles[keep].reshape(-1, 3)], np.asarray(leaves.uv)[active], colors)
+
+
+def build():
+    random = Random(306144)
+    branches, leaves = Surface(), Surface()
+    root_dir = Path(__file__).resolve().parent
+    ground = surface_lookup(root_dir / "CourtyardWoodlandBank.glb")
+    for dimensions in TREES:
+        x, lateral = dimensions[:2]
+        height = ground(x + 2.60, lateral)
+        tree_branches, tree_leaves = Surface(), Surface()
+        tree(tree_branches, tree_leaves, random, *dimensions)
+        offset = max(-.10, min(.27, height + .15)) if height is not None else 0.
+        for dest, part in ((branches, tree_branches), (leaves, tree_leaves)):
+            i = len(dest.pos)
+            dest.pos.extend((x0, y0 + offset, z0) for x0, y0, z0 in part.pos)
+            dest.uv.extend(part.uv)
+            dest.color.extend(part.color)
+            dest.tris.extend(tuple(v+i for v in face) for face in part.tris)
+    branches.export("CourtyardWindowBroadleafTrunks")
+    keep_sky_open(leaves)
+
+
+if __name__ == "__main__":
+    build()

@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateSpraysUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWindowBroadleafUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -634,3 +634,13 @@
 2. 运行[竹枝生成脚本](../SourceArt/GateStudy/courtyard_gate_light_sprays.py)。从现有两根门边斜竹的杆面伸出两枝，枝头分成少量窄叶，中间留出光隙。枝、叶分网格导入，沿用现有竹竿的原点与材质。启用投影和叶片双面投影，关闭碰撞。按同一机位比较投影开关，再靠近看枝条与竹竿的接合。
 3. 主机位球前到门槛的固定石面选区，亮度中位值从 130 收到 113，目标图约 98。靠门槛看，亮区跨过多块石板，中远处树影还没有目标里的横向长影，球前也缺少几个更集中的掠射高光。
 4. 在门前以跟随镜头录 1.43 m 慢滚，60 次地面接触均命中，3 秒实录由本次运行画面导出并解码核对。独立穿门测试从 X≈23.70 m 到 X≈34.00 m，114 条地面采样与上一份相同起点的过门记录逐项一致。
+
+## 月门后的阔叶林缘和后排雾光
+
+[目标及同机位前后对比](Evidence/RainGardenWindowBroadleafCompare.jpg) · [林径近景与跟随镜头](Evidence/RainGardenWindowBroadleafPlay.jpg) · [林中滚动实录](Evidence/RainGardenWindowBroadleafRoll.mp4) · [Blender 林缘原件](../SourceArt/GateStudy/DCC/CourtyardWindowBroadleaf.blend)
+
+1. 用固定主机位和门后林径机位，分别临时关掉局部雾、远处背景、灌木和地形来定位灰层。隐藏局部雾时后排树干的对比增加，门洞中段也更暗，因此保留局部雾并调整它的纵深和密度。
+2. 运行[林缘树脚本](../SourceArt/GateStudy/courtyard_woodland_window_trees.py)。七株阔叶树根落在两侧，基于地形采样调整根部高度。枝干和树冠共享 X=3050 cm 的原点。把完整叶片投影到审片机位，稀疏裁掉压住天空开口的叶组，保留侧边冠层。两份网格分别沿用现有枝干和叶片材质，无碰撞。
+3. 将近门四簇竹子横向分别向外乘 1.28、1.28、1.14、1.14，连续竹林的杆和叶横向扩大 12%。将 Distant woodland air 放到 (5250, 0, 122) cm，均匀缩放 2.44，径向消光 0.194、高度消光 0.151、衰减 2.90，自发光线性 RGB (1.25, 1.36, 1.46)。将 Glade rear skylight 放到 (5790, −54, 412) cm，照向 (4980, 29, 18) cm，尺寸 620 × 350 cm，强度 1120。重烘焙立方体和平面反射。
+4. 最终版固定主机位能看到两侧较完整的阔叶树干，后排亮斑从林径机位也能读到。门洞中下部固定选区的亮度中位值由 95 降至 84，目标约 109，此处仍偏暗。近处竹叶的大片水平形状也比目标更明显。
+5. 从门前正常跟随镜头滚到林中，X≈23.70–48.98 m 的 275 次地面接触查询均命中。林中实录包含 57 个实际运行帧，以 20 帧每秒编码并复核，共 2.85 秒。
