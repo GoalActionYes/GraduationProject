@@ -3,18 +3,24 @@ from math import ceil, cos, hypot, sin
 from random import Random
 
 from build import mesh
-from courtyard_leaning_slate import OUTLINE, height
+from courtyard_leaning_slate import OUTLINE, face, height
 from courtyard_left_forecourt import solid
 from courtyard_target import Surface
 
 CENTER = (.36,.17)
 
 
+def fracture_offset(x,z):
+    return x-.49-.41*z-.012*sin(13*z)
+
+
 def relief(x,z):
-    ridge = .008*sin(29*x+17*z+.81*sin(13*z))
-    ridge += .006*cos(57*x-38*z)+.003*sin(122*x+81*z)
-    split = - .018*max(0.,1.-abs(x-.55+.24*z)/.078)
-    return height(x,z)+.057*(.54-z)/.88+ridge+split
+    cut = fracture_offset(x,z)
+    raised_face = .043*max(0.,1.-abs(cut+.12)/.42)
+    broken_lip = -.027*max(0.,1.-abs(cut-.024)/.040)
+    lower_face = -.064*min(1.,max(0.,cut/.34))
+    grain = .005*sin(31*x+21*z+sin(14*z))+.003*cos(86*x-51*z)
+    return height(x,z)+.047*(.54-z)/.88+raised_face+broken_lip+lower_face+grain
 
 
 def slate():
@@ -25,7 +31,9 @@ def slate():
         steps=max(2,ceil(length/.052))
         for n in range(steps):
             t=n/steps
-            chip=.018*sin(i*5.1+n*1.9)*sin(t*3.14159)
+            chip=(.017*sin(i*5.1+n*1.9)+.020*cos(i*2.7+n*.73))*sin(t*3.14159)
+            if i in (4,6,9):
+                chip-=.023*max(0.,1.-abs(t-.46)/.26)
             outline.append((x+(a-x)*t+(b-z)*chip/length,
                             z+(b-z)*t-(a-x)*chip/length))
     count=len(outline)
@@ -40,8 +48,10 @@ def slate():
             y=relief(x,z)-drop+jitter*cut
             points.append((x,max(-.026,y),z))
             uv.append((x*1.41+.19,z*1.41+.43))
-            tone=.81+.095*sin(x*17+z*7)+.052*cos(x*44-z*19)
-            colors.append((tone*(1.-.16*cut),.82-.48*cut,1.,1.))
+            cleft = fracture_offset(x,z)
+            exposed = max(0.,1.-abs(cleft+.04)/.23)
+            tone=.79+.13*exposed+.040*sin(x*21+z*8)+.034*cos(x*44-z*19)
+            colors.append((tone*(1.-.14*cut),.82-.48*cut,1.,1.))
         return start
 
     def bridge(inner,outer):
@@ -59,7 +69,7 @@ def slate():
         bridge(a,b)
     # Separate the fractured sides from the top normals at the chipped lip.
     sides=[ring(scale,drop,cut) for scale,drop,cut in (
-        (.936,0.,.22),(1.00,.038,.72),(.977,.073,1.),
+        (.936,0.,0.),(1.00,.038,.72),(.977,.073,1.),
         (1.008,.104,.92),(.95,.177,1.),
     )]
     for a,b in zip(sides,sides[1:]):
@@ -75,11 +85,25 @@ def slate():
 def support():
     rng=Random(80321)
     shards=Surface()
+    # A wedge touches the underside of the slab on its high edge and
+    # breaks down toward the paving. Keep the footprint near the old chip.
+    rim=(
+        (-.15,.092,.50),(.04,.173,.407),(.268,.167,.468),
+        (.287,.120,.57),(.211,.100,.682),(.097,.059,.82),(-.098,.076,.78),
+    )
+    base=[(x,-.017,z) for x,_,z in rim]
+    bevel=[(.068+(x-.068)*.82,y,.61+(z-.61)*.88) for x,y,z in rim]
+    shoulder=[(x,max(.019,y-.047),z) for x,y,z in rim]
+    crown=(.048,.131,.586)
+    for i in range(len(rim)):
+        j=(i+1)%len(rim)
+        face(shards,[base[i],shoulder[i],shoulder[j],base[j]],rng.uniform(.66,.81),True)
+        face(shards,[shoulder[i],bevel[i],bevel[j],shoulder[j]],rng.uniform(.77,.94),True)
+        face(shards,[bevel[i],crown,bevel[j]],rng.uniform(.83,.98))
+    face(shards,base,.60,True)
     for shape,bottom,top,tone,tilt in (
-        (((-.14,.48),(.06,.41),(.29,.50),(.27,.70),(.11,.82),(-.088,.74)),
-         -.017,.178,.77,(.08,-.14)),
-        (((.19,.70),(.33,.64),(.49,.69),(.55,.80),(.39,.865),(.22,.825)),
-         -.019,.076,.72,(-.12,.05)),
+        (((.19,.716),(.342,.64),(.503,.674),(.497,.75),(.557,.795),(.396,.889),(.25,.844)),
+         -.019,.082,.77,(-.17,.085)),
         (((.79,.523),(.91,.49),(1.00,.536),(1.025,.623),(.90,.677)),
          -.022,.044,.79,(-.13,-.045)),
         (((.54,.894),(.59,.87),(.657,.900),(.622,.962),(.548,.956)),
