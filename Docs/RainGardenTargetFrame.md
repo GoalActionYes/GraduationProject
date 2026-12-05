@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestWallUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenBroadPavingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -269,3 +269,13 @@
 3. 左侧近景重复拍摄时，竹影关掉后灰泥上的枝叶轮廓退去，再开启后重新出现。固定主机位的竹影仍靠画面左缘。更新两套倒影后从出生点滚过门洞，最远到 X≈46.17 m，并在林中制动。
 
 改后露石区域比上一版更低，灰泥外沿的厚度更容易读到。距目标仍有两处明显差异。砖石正面的颗粒和色差偏弱，主机位下竹影仍比目标更窄，近处竹叶也偏亮。
+
+## 近段宽板与细颗粒
+
+[目标图与同机位前后](Evidence/RainGardenBroadPavingCompare.jpg) · [斜侧、慢滚与浅水侧线](Evidence/RainGardenBroadPavingPlay.jpg) · [慢滚实录](Evidence/RainGardenBroadPavingSlowRoll.mp4)
+
+1. 在[铺石脚本](../SourceArt/GateStudy/courtyard_worn_paving.py) 用 `course_scale` 从前景到门槛渐变板块尺寸。近段普通石板的宽度范围为 0.79–1.58 m、进深范围为 0.67–1.02 m，门槛前逐渐回到原尺寸。轻转每块近景板的 UV，让扫描纹理的条痕方向有变化。按板面重新生成积水和落叶。两份碰撞源网格重建前后的哈希一致。
+2. 近地斜看时，先降低扫描法线中方向性过强的条纹，再比较两级细颗粒。`MI_WornSlateRain` 的 `SlateScanRidgeWeight` 取 0.56，`SlateFineGrain` 取 0.23。宽板、浅水和落叶重导入 `RightForecourt`，重烘焙两套倒影。积水网格的水平面积从约 7.76 m² 变为约 7.73 m²。
+3. 中线慢滚约 3.50 m，160 次接触查询均命中，固定步长下的运动记录与上一版本逐项一致，随后继续穿过月门。浅水侧线从 X≈14.20 m 到约 19.40 m，62 次向下查询均命中，球心最低约 20.9 cm。
+
+新板块在截图中更接近目标尺度。正常跟随镜头下，细颗粒在局部掠光里仍略显均匀。右侧池面有倒影，亮度和竹枝反射的清晰度仍低于目标参考。

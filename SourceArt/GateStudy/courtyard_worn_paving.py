@@ -3,7 +3,7 @@
 All distances are in metres. Export in the apron actor's (lateral, up,
 reversed longitudinal) axes so both existing water planes stay registered.
 """
-from math import sin
+from math import cos, sin
 from pathlib import Path
 from random import Random
 
@@ -74,17 +74,23 @@ def close_joint_weight(x, y):
     return float(smooth((20.1-x)/2.1)*smooth((.76-y)/.66))
 
 
+def course_scale(distance):
+    """Use larger foreground slabs and taper to shorter courses at the gate."""
+    return float(smooth((23.25-distance)/7.30))
+
+
 def stones(grade):
     rng = Random(512614)
     vertices, triangles, uv, colors = [], [], [], []
     row = START
     while row < END-.002:
-        depth = min(rng.uniform(.41,.68), END-row)
+        scale = course_scale(row)
+        depth = min(rng.uniform(.41+.26*scale,.68+.34*scale), END-row)
         if END-row-depth < .23:
             depth = END-row
         left = -HALF_WIDTH
         while left < HALF_WIDTH-.002:
-            width = min(rng.uniform(.46,1.14), HALF_WIDTH-left)
+            width = min(rng.uniform(.46+.33*scale,1.14+.44*scale), HALF_WIDTH-left)
             if HALF_WIDTH-left-width < .24:
                 width = HALF_WIDTH-left
             longitudinal_gap = rng.uniform(.0025,.005)
@@ -93,6 +99,8 @@ def stones(grade):
             shade = rng.uniform(.77,1.)
             phase = rng.uniform(0,6.28)
             u0,v0 = rng.random(),rng.random()
+            rotation = .52*scale*sin(phase)
+            c,sr = cos(rotation),sin(rotation)
             row_samples, column_samples = sample_edge(depth), sample_edge(width)
             rows, cols = len(row_samples),len(column_samples)
             origin = len(vertices)
@@ -112,7 +120,8 @@ def stones(grade):
                     relief = .0017*sin(9*x+3*y+phase) + .0010*sin(16*x-8*y)
                     z = grade(x,y) + relief - rim*rng.uniform(.0025,.005)*(1.-.63*close)
                     vertices.append((y,z,MESH_ORIGIN_X-x))
-                    uv.append((u0+y*.93,v0+x*.93))
+                    across, along = (y-left)*.93,(x-row)*.93
+                    uv.append((u0+across*c-along*sr,v0+across*sr+along*c))
                     wet = min(.98,max(.22,.60+6*float(east_drainage(x,y))+.18*sin(2.2*x-.7*y+phase)))
                     colors.append((shade,wet,min(1.,edge/.025),1.))
             for j in range(rows-1):
