@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWetStonePocketsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCalmCeladonUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -378,3 +378,15 @@
 固定球前选区的最亮部分上升，第 98 百分位由 144 到 155，目标约 183。中位值由 97 降到 84，目标约 94。新版更容易看到干湿交界，大片暗区略深，右侧竹影仍偏暗。参数先用固定视角选，再回实际慢滚观察石纹和球底暗部。
 
 本版从入口慢滚约 3.50 m，160 次向下查询均命中。固定步长运动记录与之前的宽石板测试逐项一致。录像按 20 帧每秒导出连续 160 张 UE 游戏截图。正常跟随镜头另从出生点滚过月门进入林道，最远到 X≈46.15 m，结束时前向速度为 0。
+
+## 青灰釉面的局部高光
+
+[目标图与同机位前后](Evidence/RainGardenCalmCeladonCompare.jpg) · [球面近拍对照](Evidence/RainGardenCalmCeladonDetail.jpg) · [本版慢滚实录](Evidence/RainGardenCalmCeladonSlowRoll.mp4)
+
+1. 在 `M_CourtyardCeladon` 保留球面 UV 及原窑斑、釉厚、开片遮罩。在 Base Color 的 Custom 节点里，用 `CeladonBodyBlend` 把原体色向青灰釉的两端颜色 (0.122, 0.175, 0.153) 和 (0.232, 0.307, 0.257) 过渡。两端由釉厚遮罩混合。压小开片和窑斑的对比，让近看有制作纹理，远看仍是一颗连续的瓷球。
+2. 在 Roughness 节点加 `CeladonPolish`，把原粗糙度与一条更光滑的釉面曲线混合。后者由釉厚决定，开片处只加少量粗糙度。在 `MI_CourtyardCeladon` 取 `CeladonBodyBlend` 0.91、`CeladonPolish` 0.78、`CrazeStrength` 0.31、`CourtyardBounce` 0.19、`BrushDensity` 0.38、`GlazeWarmth` 0.10。
+3. 用独立的矩形光 `Courtyard sky seen in the celadon glaze` 表示近处开口在釉上的映光。它位于 (1900, −177, 465) cm，照向 (1760, 0, 31) cm，宽高 159 × 86 cm，衰减距离 610 cm，强度 290。球体保留原通道并接收通道 1，该灯只启用通道 1，漫反射比例 0，镜面比例 1。用固定低机位比较关灯、弱光和强光，避免球上出现刺眼白点。
+
+主机位取球体内部同一选区，球面亮度中位值从 122 降至 99，目标图约 78。新版与石面分开，同时保留可读的球底暗部。目标图的最亮反射面积更宽，新版还有一点偏集中的亮斑。更新间接反射后，用随球镜头再看球在暗处、湿石上和穿门时的辨识度。
+
+正常跟随镜头由出生点滚过月门进入竹径，最远到 X≈46.19 m。另用固定步长慢滚 3.50 m，160 次地面接触查询全部命中，坐标、速度和宽石板版本逐项一致。录像以 20 帧每秒导出 160 张连续的 UE 游戏截图。
