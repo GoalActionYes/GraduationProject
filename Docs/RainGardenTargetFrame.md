@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSkyGapUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateCloudsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -464,3 +464,14 @@
 4. 比较整帧和门洞放大图，再从正常跟随镜头驶入林径。UE 的天空开口已经可见，色调仍偏暖。目标图中天空更冷，近树的树干更粗，林道远端更像自然林缘。
 
 实测球从出生点滚过月门，最远到 X≈50.36 m。林道 48 次接触查询、东侧 8 次横向查询及贴水 62 次采样均与上一版逐项一致。
+
+## 门洞天空的云层与冷色远雾
+
+[目标与同机位实拍](Evidence/RainGardenGateCloudsCompare.jpg) · [穿门和林径实拍](Evidence/RainGardenGateCloudsPlay.jpg)
+
+1. 固定主机位和穿门后的林径机位。用动态材质实例和局部雾参数分别比较原场景、只改天空与两者同改。第一版直接把天空颜色混入背景，门洞中的亮度明显降低。第二版把云层明暗变化乘到原有天空上，保留调整前的天空作亮度基线。
+2. 在 `M_CourtyardOvercastSky` 自发光 Custom 节点，把原输出存为 `prior`，接上[云层片段](../SourceArt/GateStudy/woodland_sky_clouds.hlsl)。它按世界视线方向叠加三层波形，并用平滑遮罩限在树林方向的低仰角。屋檐上方拍摄时另有更高角度的原天空。将 `MI_WoodlandSkyClouds` 的 WoodlandCloudMix 与 WoodlandSkyCool 都设为 0.98，应用到天空演员。
+3. 在 `Distant woodland air` 把自发光线性 RGB 调为约 (1.016, 1.183, 1.373)。径向和高度消光分别取 0.197、0.167。低机位检查球、路边植被和远树之间的明暗，旧版偏黄白的远雾过渡为较冷的灰色。随后重新烘焙立方体和两张平面水面倒影。
+4. 门洞上缘的天空与左右叶片之间有了更清楚的色差。参考帧的天空还更亮，云层的亮暗尺度也更大。当前林中对着雾看会偏蓝，离参考的自然林缘还差一层近树和地表细节。
+
+主机位同一块天空选区的屏幕 RGB 中位值由 (206, 204, 192) 变为 (200, 204, 201)，目标图为 (213, 218, 223)。正常跟随镜头越门后最远到 X≈50.35 m。林道 48 次地面查询、东墙 8 次横向查询和贴水侧线 62 次采样均与上一版逐项一致。
