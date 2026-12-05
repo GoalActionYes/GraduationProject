@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlatePatchGlintsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCeladonFiringUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -662,3 +662,12 @@
 2. 在 M_WornSlateRain 的自发光 Custom 节点，找到计算 rainStrip 的分支，在原弱化反光之后、乘球底接触暗部之前接入[分块高光片段](../SourceArt/GateStudy/slate_patch_glints.hlsl)。以石板顶点色红通道做板间差异，蓝通道做石缝衰减。将现有世界位置湿度遮罩和反射向量结合，压低大范围的白色基底，把最亮响应留给较小的湿区。
 3. 在 MI_WornSlateRain 将 SlatePatchGlints、SlatePatchAccent、SlateRunoffStrength、SlateRunoffWidth 分别设为 0.96、8.3、5.2、59 cm。重新烘焙反射。在 1920 × 1080 主机位，取 x=845–1199、y=760–1069 的球前石面，亮度中位值从 109 到 90，目标约 88。第 98 百分位从 152 到 180，目标约 184。第 90 百分位由 135 降至 116，目标约 138，说明新版仍缺一些不刺眼的中亮过渡。窄高光在斜看时衰减，右侧浅水和细树影仍有独立差距。
 4. 慢滚从 X≈14.50 到 15.93 m，60 次地面接触均命中。3 秒影像以 20 帧每秒编码并解码确认。另在正常跟随镜头下从出生点连续滚过月门进林中，从 X≈9.23 到 48.96 m 的 432 次地面接触均命中，该次独立运行正常退出。
+
+## 瓷球的青灰底色和可读开片
+
+[目标和同机位对比](Evidence/RainGardenCeladonFiringCompare.jpg) · [釉面近拍及林径暗处](Evidence/RainGardenCeladonFiringDetail.jpg) · [玩家镜头慢滚](Evidence/RainGardenCeladonFiringRoll.mp4)
+
+1. 在主机位和球面近机位固定球的转角。分别调青灰底色、开片强度和釉面镜面光源。开片强度过高时近看像深刻线，降低高光强度又容易把球压成一整团暗影。保留原球体 UV 和三通道釉面遮罩。
+2. 在 M_CourtyardCeladon 的 Base Color Custom 节点，用[青灰釉片段](../SourceArt/GateStudy/celadon_kiln_body.hlsl)接续原底色，收窄饱和度并适度压低蓝通道。用原遮罩 B 通道区分主开片和细片，不改模型和材质 UV。M_CourtyardCeladon 的粗糙度分支仍通过 CeladonPolish 控制。MI_CourtyardCeladon 的 CeladonKilnMatte、CeladonFiredValue、CrazeStrength、CeladonPolish 分别取 0.88、0.54、0.59、0.69。
+3. 把原球面矩形光源改为 226 × 137 cm、强度 195，使用原位置和原照明通道。重烘平面和立方体反射后，比较固定主机位的球面选区和林径阴影。8 位亮度中位值从 144 降至 104，目标约 78。第 98 百分位从 207 降至 147，目标约 139。球侧开片更清楚，目标的主要高光更靠球顶，新版仍略偏左前。
+4. 实际跟随镜头慢滚约 1.43 m，60 条接触记录与前版逐项相同。全路线从出生点 X≈9.23 m 滚过月门到林中 X≈48.96 m，432 个接触采样与前版一致。3 秒实录由本次游戏的 60 个连续画面编码并解码核对。
