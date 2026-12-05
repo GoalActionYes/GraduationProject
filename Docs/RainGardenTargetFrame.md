@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestBambooUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWetStonePocketsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -366,3 +366,15 @@
 2. 保留原 `Gate plaster graze` 作为庭院补光。另加 `Canopy light on the west plaster`，位置 (1795, 104, 446) cm，照向 (1885, −424, 178) cm，矩形光源 28 × 21 cm，强度 1150，衰减距离 1060 cm。关闭镜面响应，开启投影。该灯仅启用光照通道 2。剥落灰泥、露石、后方灰浆和墙边参加投影的竹子同时启用原通道和通道 2。
 3. 灯位测试里，高位的强光会照白整段墙。把原灯改成墙面专用光时，球和花槽在整帧里明显发暗。用单独的墙面灯加光后，从正常机位再次检查球、石板和花槽。固定斜侧机位按开、关、开切换新竹网格的投影，最后重烘焙两套反射。
 4. 同机位左侧灰泥固定选区的屏幕亮度中位值由 54 升到 83，AI 目标约 97。亮部局部偏白，墙影主要在靠近新竹的区域读得清楚，主机位里的叶影还比参考集中。左肩固定步长测试从 X≈14.53 m 至 X≈21.11 m，78 次向下查询均命中，运动记录与旧版逐项一致。正常跟随镜头另从出生点滚过月门，在林道制动。
+
+## 球前石面的湿膜与粗糙度
+
+[目标图与同机位前后](Evidence/RainGardenWetStonePocketsCompare.jpg) · [近地与斜侧机位](Evidence/RainGardenWetStonePocketsDetail.jpg) · [本版慢滚实录](Evidence/RainGardenWetStonePocketsSlowRoll.mp4)
+
+1. 在 `M_WornSlateRain` 找到共享的雨水遮罩 Custom 节点。它用世界位置生成三档噪声，分别决定湿区的大形、斑边和细颗粒。把石板顶点色 G 中的潮湿量混入湿区判断，再按位置从球前近段过渡到门槛。细颗粒在远距离按屏幕采样密度淡出。设置 `SlatePatchResponse` 为 0 可在同一机位对照上一版响应。
+2. 在 Roughness 分支以同一遮罩混合干区和湿区。干区在原粗糙度上加 0.055，起伏较低的湿区减 0.115，分别限制到 0.76 和 0.23。Base Color 分支仅将近段石面轻微调整为冷灰，水膜较足的位置略深。Emissive 的原有湿膜亮带乘上同一遮罩，让亮斑集中到局部，并沿用球底接触暗部。
+3. `MI_WornSlateRain` 最终取 `SlatePatchResponse` 0.73、`SlateRunoffStrength` 4.40、`SlateScanRidgeWeight` 0.52、`SlateFineGrain` 0.25。强档在主机位会出现硬亮斑，斜看也容易显出程序纹理。锁主机位、斜机位和低机位复拍，再重烘焙两套水面反射。
+
+固定球前选区的最亮部分上升，第 98 百分位由 144 到 155，目标约 183。中位值由 97 降到 84，目标约 94。新版更容易看到干湿交界，大片暗区略深，右侧竹影仍偏暗。参数先用固定视角选，再回实际慢滚观察石纹和球底暗部。
+
+本版从入口慢滚约 3.50 m，160 次向下查询均命中。固定步长运动记录与之前的宽石板测试逐项一致。录像按 20 帧每秒导出连续 160 张 UE 游戏截图。正常跟随镜头另从出生点滚过月门进入林道，最远到 X≈46.15 m，结束时前向速度为 0。
