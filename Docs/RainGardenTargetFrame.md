@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestLayoutUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenStonePocketsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -583,3 +583,14 @@
 3. 用原机位截取同一球位，然后录取贴左和贴水采样。六条固定左向探测的首次碰撞距离增加约 20–77 cm。贴左 78 个、贴水 62 个接触采样和穿门后的 48 个支撑查询均与上一版一致。正常随球镜头穿过月门，最远到 X≈50.38 m。
 
 主机位可见的石路向左延伸，断石底部也比原来更靠近目标图的位置。花槽近端仍偏直、压顶线仍在画面里向前延伸，右侧浅水暗边仍比参考连续。
+
+## 右侧浅水的分段与露石
+
+[目标与同机位前后对比](Evidence/RainGardenStonePocketsCompare.jpg) · [关闭水面检查](Evidence/RainGardenStonePocketsSide.jpg) · [贴水滚动实录](Evidence/RainGardenStonePocketsRoll.mp4) · [Blender 石板与水面](../SourceArt/GateStudy/DCC/CourtyardStonePockets.blend)
+
+1. 用主机位和贴水机位比较原网格、临时隐藏水面、新网格和加重平面反射四种状态。关掉水面后，连续的亮边消失，仍能看见深色石板。断口要在水面可见范围上做，石面的深浅也要单独检查。
+2. 运行[水面生成脚本](../SourceArt/GateStudy/courtyard_stone_runnel.py)的 --pockets 选项。沿既有排水低处设四道略带斜度的断口，中心切线保留约 19–30 cm 的间隔，用短过渡软化两端。水面仍按实际石板高度裁出，网格面积从 3.56 m² 收到 3.26 m²。
+3. 运行[湿边遮罩脚本](../SourceArt/GateStudy/courtyard_runnel_damp_mask.py)的 --pockets 选项。将新遮罩绑定到石面材质的原遮罩输入，在 UE 替换水网格，保留无碰撞及原反射强度。重新烘焙反射。主机位最靠近镜头的两段水之间能看到露出的石板，贴水看仍保留水边细反光。
+4. 用玩家跟随镜头贴水录制。62 次接触采样和穿门后的 48 次支撑查询各自与前版一致，正常跟随镜头最远到 X≈50.38 m。实录从实际游戏截取 62 帧，以 20 帧每秒编码并解码核对，共 3.1 秒。
+
+主机位近水仍有清晰的斜向檐影，远处水迹也以亮块为主。目标图的倒影能读出更亮、更细的树干与天光间隙，右侧石面仍需收窄暗部。

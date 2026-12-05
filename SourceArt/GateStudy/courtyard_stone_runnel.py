@@ -36,10 +36,32 @@ def shore(y, z, width_scale):
     return edge*breaks
 
 
+def separated_shore(y, z):
+    """Place several standing pools between stone crowns in the east runnel."""
+    x = MESH_ORIGIN_X-z
+    mask = shore(y, z, 1.12)
+    for center, half_gap, skew in (
+        (15.76, .13, -.31), (17.20, .15, .36),
+        (19.40, .14, -.26), (21.70, .095, .38),
+    ):
+        along = x-center+skew*(y-1.75)+.019*np.sin(42*y+11*x)
+        mask *= smooth((abs(along)-half_gap)/.095)
+    return mask
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--trial", action="store_true", help="Export a narrower trial alongside the production mesh.")
+    parser.add_argument("--pockets", action="store_true", help="Export the separated pool variant.")
     args = parser.parse_args()
+    if args.pockets:
+        build_water(
+            ART/"CourtyardWornPaving.glb", "CourtyardStonePockets",
+            near_length=5.69,
+            wet_region=lambda y,z: east_drainage(MESH_ORIGIN_X-z,y)>.004,
+            shore_weight=separated_shore,
+        )
+        return
     builds = [("CourtyardStoneRunnel", 1.12)]
     if args.trial:
         builds.append(("CourtyardStoneRunnelNarrow", .84))

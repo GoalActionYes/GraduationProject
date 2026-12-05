@@ -1,4 +1,5 @@
 """Bake dry-to-wet stone masks around the exact visible runnel mesh."""
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -15,13 +16,13 @@ SIZE = (512,128)
 BOUNDS = (14.20,24.80,.48,3.10)
 
 
-def build():
+def build(source="CourtyardStoneRunnel", destination="CourtyardRunnelDampMask"):
     width, height = SIZE
     x0,x1,y0,y1 = BOUNDS
     dx,dy = (x1-x0)/width,(y1-y0)/height
     x=x0+(np.arange(width)+.5)*dx
     y=y0+(np.arange(height)+.5)*dy
-    points, faces, _, colors = read_surface(ROOT/"CourtyardStoneRunnel.glb")
+    points, faces, _, colors = read_surface(ROOT/f"{source}.glb")
     # Use the same rasteriser as the water builder, with alpha as sample height.
     source=points.copy()
     source[:,1]=colors[:,3]
@@ -44,8 +45,13 @@ def build():
     exposed=damp*(1.-smooth((alpha-.20)/.48))
     seam=exposed*smooth((.18-distance)/.14)
     image=np.rint(np.clip(np.stack((exposed,seam,alpha),axis=-1),0,1)*255).astype(np.uint8)
-    Image.fromarray(image).save(ROOT/"CourtyardRunnelDampMask.png")
+    Image.fromarray(image).save(ROOT/f"{destination}.png")
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pockets", action="store_true", help="Build the damp margin for the separated pools.")
+    if parser.parse_args().pockets:
+        build("CourtyardStonePockets", "CourtyardStonePocketsDampMask")
+    else:
+        build()
