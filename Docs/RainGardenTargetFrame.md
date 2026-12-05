@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenTroughAgingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEaveUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -309,3 +309,13 @@
 3. 用 77° 主机位和左侧低机位拍前后，再从正常跟随镜头跑左肩和过门路线。左肩 78 次向下查询均命中，固定步长记录与上一版逐项一致。贴地落叶和苔藓在斜侧更清楚，主机位里主要读到槽脚边缘的细暗线。
 
 目标图的断石表面仍更破碎，槽脚植被也更细密。当前苔藓在近拍可辨，局部还能看到独立的几何边缘。
+
+## 月门灰瓦与檐上天光
+
+[目标图与同机位前后](Evidence/RainGardenEaveCompare.jpg) · [UE 主机位原图](Evidence/RainGardenEaveUE.png) · [正常跟随镜头过门](Evidence/RainGardenEavePlay.jpg)
+
+1. 在 `L_RainGardenTarget` 的世界大纲里找到 `Target frame/09 Tile roof`。保留 X = 2320 cm 的一道横梁，把高度由 444 cm 调到 434 cm，隐藏 X = 2470 cm 的第二道。月门瓦组 `Layered clay tiles and ridge caps` 的 Z 缩放取 1.26，Z 位移取 −95.16 cm，以屋面低檐约 366 cm 为支点抬起屋脊。整组往上移会露出低檐下方原先被盖住的暗面，可先用侧机位验证瓦组与木檩是否接上。
+2. 在灰瓦网格上启用光照通道 0 和 1。把矩形灯 `Overcast sky grazing the grey clay tiles` 放在 (2210, −64, 585) cm，朝向 (2580, 0, 385) cm，只勾选通道 1。光源宽高取 650 × 225 cm，衰减距离 570 cm，镜面系数 0.35。先用同一张游戏机位比较 0、720、1440、2500 四档，最终随面光的尺寸与位置一并调整，强度取 860。验收时看瓦沟是否保留暗部，也看月门内部与前景石面是否出现新的亮斑。
+3. 在天空材质 `M_CourtyardOvercastSky` 的自发光 Custom 节点中，给树林方向额外的天光乘上 `1. - .945 * smoothstep(.111, .164, d.z) * (1. - smoothstep(.195, .242, d.z))`。这个渐变收住屋脊仰角处原有的亮度峰值。修改后重新烘焙环境立方体与平面水面捕捉，再从主机位、池侧和正常跟随镜头拍摄。
+
+同一机位下，檐缝选区的屏幕亮度第 90 百分位从 229 降至 105，瓦面选区从 46 升至 96，AI 目标对应值为 73 和 95。门洞选区的亮度中位值仍约 66，目标约 151。中线石路的中位值由约 89 降至 85，反射还需在前景独立打磨。正常跟随镜头下从出生点滚过月门，在 X≈45.96 m 反向制动，释放后继续记录 6 秒，最后仍有约 0.17 m/s 的前向缓移。
