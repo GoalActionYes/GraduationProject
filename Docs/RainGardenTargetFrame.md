@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenGateLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenCeladonUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
@@ -181,3 +181,11 @@
 3. 保存灯光后重拍平面和立方体倒影。比较门洞上缘、门槛处石纹、球底附近与右侧浅水这四处，再从出生点滚过门洞，确认光照变化时球仍然好辨认。
 
 同机位 PNG 的门洞上方采样中位亮度从约 124 升到 218，目标约 232。门洞中部由约 64 升到 137，目标约 159。数值为屏幕 RGB 加权值，范围 0–255。正常时钟下从出生点滚过门槛，最远到 X≈46.15 m，最终停在林中石径上。
+
+## 瓷球的开片与暗面
+
+[同机位釉面前后对比](Evidence/RainGardenCeladonCompare.jpg) · [开片和暗部对照](Evidence/RainGardenCeladonDetail.jpg) · [慢滚实录](Evidence/RainGardenCeladonSlowRoll.mp4)
+
+1. [开片烘焙脚本](../SourceArt/GateStudy/courtyard_celadon_masks.py) 用三维球面采样生成两级细裂纹。导入为线性 RGB 遮罩。R 存局部窑斑，G 存釉厚的起伏，B 存开片强度。通过 50 cm 瓷球的 UV 显示，开片随网格转动。跨 U 首尾列的差值与普通相邻列相近。
+2. 在地图专用的 `MI_CourtyardCeladon` 调 `CrazeStrength`，最终取 0.60。暗部轻微提亮由 `CourtyardBounce` 控制，最终取 0.29，实际接到 `Make Material Attributes` 的 Emissive 输入。球体侧面的反照稍强，朝下的球底随法线衰减。对照暗面开关时固定灯光、球位和方向，先看能否读到釉色，再看球底接触阴影是否仍完整。
+3. 用固定步长录制慢滚，实测约 3.50 m，累计转动约 2.38 圈，跨缝时相邻采样的球心高差约 1.24 mm。正常跟随镜头另验证从出生点穿过月门并制动。固定截图中，球的暗面采样中位亮度由约 23 升到 40，范围 0–255。
