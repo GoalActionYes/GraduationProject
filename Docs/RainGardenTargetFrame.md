@@ -404,7 +404,7 @@
 
 [目标图与主机位前后](Evidence/RainGardenApronFollowCompare.jpg) · [水边机位三档对照](Evidence/RainGardenApronFollowDetail.jpg) · [沿浅水滚球实录](Evidence/RainGardenApronFollowRoll.mp4)
 
-1. 先在正常跟随镜头记录水边侧线的眼点与方向。球滚到 X≈17.53 m 时，眼点约 (1115, 180, 164) cm，俯角 12°，水平朝向 0°。把 `Target frame/04 Review` 的 `Apron reflection side review camera` 放在 (1115, 181, 164) cm，水平视野 77°。第一次把侧相机摆在河岸另一边，它离这条实际眼点路线过远，玩家经过水边时几乎用不到捕捉图。
+1. 先在正常跟随镜头记录水边侧线的眼点与方向。球滚到 X≈17.53 m 时，眼点约 (1115, 180, 164) cm，俯角 12°，水平朝向 0°。把 `Target frame/04 Review` 的 `Apron reflection side review camera` 放在 (1115, 181, 164) cm，水平视野 77°。第一次把侧相机摆在石路的另一侧，它离这条实际眼点路线过远，玩家经过水边时几乎用不到捕捉图。
 2. 在 [镜像捕捉脚本](../SourceArt/GateStudy/bake_apron_view.py) 运行 `bake()`，依次更新主视角和侧视角的镜像图片及投影参数。地面排除规则沿用已复测的列表。两套捕捉仍使用水面高度 0.27 cm。
 3. 在 `M_ApronReflectionView` 的投影混合节点中，以画幅可用范围和距离决定两张图的贡献，远离捕捉范围则逐渐回到原立方体反射。侧相机的距离计算把横向离位的权重加到 1.50，沿路方向为 0.81，垂直为 1.22。距离从 29 cm 到 238 cm 渐退。在 `MI_ApronReflectionView` 选择 `ApronSideMix` 0.84、`ApronSideGain` 1.11，保留水深遮罩和球体倒影，在浅水亮斑采用 0.87 的亮度压缩拐点。
 4. 水边固定机位的近水选区，屏幕亮度第 90 百分位从 62 升至 74。侧线 62 次地面查询全部命中，坐标与此前完全相同。其中 50 个取样的眼点进入侧捕捉的加权距离范围。用同一趟 62 帧、20 帧每秒的实录检查随球视角，另用正常镜头滚过月门并在林径制动。倒影在主机位仍比目标偏暗，玩家离开捕捉范围后由立方体反射继续提供水面的环境轮廓。
