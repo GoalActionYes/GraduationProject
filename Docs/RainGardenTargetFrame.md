@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronOverscanUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastBambooUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -616,3 +616,12 @@
 4. 跟随镜头贴水滚动的 62 次地面接触查询与前版逐项一致。实录来自这次实际游戏截图，以 20 帧每秒编码并解码核对，共 3.1 秒。
 
 新版增加了外缘捕捉余量，主机位水面观感变化较小。当前镜像中主要可见檐梁和墙面，目标里的细树影与天光纵深仍待从反射内容本身解决。
+
+## 东侧浅水反射的竹枝与天空亮面
+
+[目标和同机位前后对比](Evidence/RainGardenEastBambooCompare.jpg) · [贴水近拍与镜像源图](Evidence/RainGardenEastBambooCapture.jpg) · [贴水滚动实录](Evidence/RainGardenEastBambooRoll.mp4)
+
+1. 从镜像审片相机向前景水面取射线。用现有网格位置核对，近水的一条射线在东檐内边抵达约 (2139, 519, 427) cm，落在檐梁的上缘附近。另两条射线在墙前约 3 m 高处掠过，能映到竹叶。分别试拍旧捕捉、仅排除东檐梁、加入竹子和背景后的版本。
+2. 沿东墙内外放置三小簇实体竹，复用 Courtyard bamboo 11 的网格及材质，坐标分别为 (2100, 498, 1)、(2443, 602, 1) 和 (2830, 595, 2) cm。三个簇采用不同的旋转和竖向缩放，关闭碰撞和投影。烘焙时从两张浅水平面镜像里排除东檐梁，游戏场景里仍使用原檐梁。
+3. 在[平面镜像脚本](../SourceArt/GateStudy/bake_apron_view.py)中，在竹枝后临时生成一块带羽化边的自发光背景。用 M_ApronDiffuseSkySlot，中心 (2880, 715, 572) cm，宽高 2100 × 440 cm。材质使用线性 RGB (3.50, 3.65, 3.80)，横向和竖向透明度各由 UV 边缘渐隐。两张平面镜像烘焙后各自销毁临时面片，玩家镜头里看到的是正常庭院。保持现有镜像与立方体的混合比例。
+4. 同机位对照，前景浅水里原先最明显的一段斜梁倒影变淡，捕捉源图中右侧浅色背景能衬出细竹枝。浅水里的效果比源图弱，中远水面尚缺目标图里断续的亮反射。实际贴水滚动的 62 次地面接触与前版一致，实录来自连续 62 帧实拍，以 20 帧每秒编码并解码核对。

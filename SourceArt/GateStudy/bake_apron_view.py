@@ -12,6 +12,7 @@ import unreal as ue
 MAP_PREFIX = "/Game/Game/Maps/L_RainGardenTarget."
 TEXTURE = "/Game/Game/Maps/L_RainGardenTarget_Art/T_ApronReflectionView"
 INSTANCE = "/Game/Game/Maps/L_RainGardenTarget_Art/MI_ApronReflectionView"
+DIFFUSE_SKY_SLOT = "/Game/Game/Maps/L_RainGardenTarget_Art/M_ApronDiffuseSkySlot"
 SIDE_TEXTURE = "/Game/Game/Maps/L_RainGardenTarget_Art/T_ApronReflectionSide"
 MAIN_CAMERA = "Target frame review camera"
 SIDE_CAMERA = "Apron reflection side review camera"
@@ -33,6 +34,8 @@ def exclude_from_capture(actor):
     if actor.get_editor_property("hidden") or isinstance(actor, ue.Pawn):
         return True
     if actor.actor_has_tag("RainReflectionExcluded") or actor.get_actor_label() == "Pooled rain":
+        return True
+    if actor.get_actor_label() == "Eave beam" and actor.get_actor_location().y > 400.:
         return True
     if not isinstance(actor, ue.StaticMeshActor):
         return False
@@ -61,6 +64,24 @@ def set_projection(instance, eye, pitch, yaw, fov, prefix="Projection"):
     for key, value in values.items():
         materials.set_material_instance_vector_parameter_value(instance, key.replace("Projection", prefix, 1), ue.LinearColor(*value))
 
+
+def spawn_diffuse_sky_slot(actors):
+    """Light backdrop behind the east foliage, only present during planar capture."""
+    material = ue.EditorAssetLibrary.load_asset(DIFFUSE_SKY_SLOT)
+    if not isinstance(material, ue.MaterialInterface):
+        raise RuntimeError("The diffuse sky reflection material is missing.")
+    panel = actors.spawn_actor_from_class(
+        ue.StaticMeshActor, ue.Vector(2880., 715., 572.),
+        ue.Rotator(90., 0., 0.), transient=True,
+    )
+    panel.set_actor_label("Transient diffuse sky behind the east bamboo")
+    panel.set_actor_scale3d(ue.Vector(21., 4.4, 1.))
+    panel.set_actor_enable_collision(False)
+    component = panel.static_mesh_component
+    component.set_static_mesh(ue.load_asset("/Engine/BasicShapes/Plane.Plane"))
+    component.set_material(0, material)
+    component.set_cast_shadow(False)
+    return panel
 
 def bake_view(camera_label, texture_path, prefix, on_complete=None):
     editor = ue.get_editor_subsystem(ue.UnrealEditorSubsystem)
@@ -104,6 +125,11 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
         actors.destroy_actor(probe)
         raise RuntimeError("The apron reflection material instance is missing.")
 
+    try:
+        sky_slot = spawn_diffuse_sky_slot(actors)
+    except Exception:
+        actors.destroy_actor(probe)
+        raise
     ticks = 0
 
     def update(_delta):
