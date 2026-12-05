@@ -79,20 +79,22 @@ def course_scale(distance):
     return float(smooth((23.25-distance)/7.30))
 
 
-def stones(grade):
-    rng = Random(512614)
+def stones(grade, *, name="CourtyardWornPaving", start=START, end=END,
+           inside=-HALF_WIDTH, outside=lambda x: HALF_WIDTH, seed=512614):
+    rng = Random(seed)
     vertices, triangles, uv, colors = [], [], [], []
-    row = START
-    while row < END-.002:
+    row = start
+    while row < end-.002:
         scale = course_scale(row)
-        depth = min(rng.uniform(.41+.26*scale,.68+.34*scale), END-row)
-        if END-row-depth < .23:
-            depth = END-row
-        left = -HALF_WIDTH
-        while left < HALF_WIDTH-.002:
-            width = min(rng.uniform(.46+.33*scale,1.14+.44*scale), HALF_WIDTH-left)
-            if HALF_WIDTH-left-width < .24:
-                width = HALF_WIDTH-left
+        depth = min(rng.uniform(.41+.26*scale,.68+.34*scale), end-row)
+        if end-row-depth < .23:
+            depth = end-row
+        row_right = outside(row+depth*.5)
+        left = inside
+        while left < row_right-.002:
+            width = min(rng.uniform(.46+.33*scale,1.14+.44*scale), row_right-left)
+            if row_right-left-width < .24:
+                width = row_right-left
             longitudinal_gap = rng.uniform(.0025,.005)
             lateral_gap = rng.uniform(.003,.006)
             worn = rng.uniform(.006,.020)
@@ -113,8 +115,8 @@ def stones(grade):
                     x += (1-2*s)*(corner*worn*.62*(1.-.60*close)-longitudinal_gap*.48*close)
                     y += (1-2*t)*(corner*worn*(1.-.60*close)-lateral_gap*.48*close)
                     x,y = outline(x,y)
-                    x = min(END-.001,max(START+.001,x))
-                    y = min(HALF_WIDTH,max(-HALF_WIDTH,y))
+                    x = min(end-.001,max(start+.001,x))
+                    y = min(row_right,max(inside,y))
                     edge = min(s*depth,(1-s)*depth,t*width,(1-t)*width)
                     rim = max(0.,1-edge/.019)
                     relief = .0017*sin(9*x+3*y+phase) + .0010*sin(16*x-8*y)
@@ -148,7 +150,7 @@ def stones(grade):
                 triangles.extend(((a,bottom+i,bottom+following),(a,bottom+following,b)))
             left += width
         row += depth
-    mesh("CourtyardWornPaving",vertices,triangles,uv,colors)
+    mesh(name,vertices,triangles,uv,colors)
 
 
 def joints(grade):

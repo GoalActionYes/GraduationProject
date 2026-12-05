@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastFootingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastPavingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -418,3 +418,14 @@
 4. 比较打开新旧模型时的同机位实拍，再看水边和正常跟随镜头。东侧 8 条横向射线命中和改造前一致，贴水路线 62 次向下查询均命中且位置逐项一致。正常跟随镜头滚过月门至 X≈46.18 m，在林径制动。
 
 这次改动能看到木柱与墙脚的承接。对比局部放大，目标图里的墙脚更亮，苔痕沿低处更连续，石路也更靠近墙脚。UE 当前的宽土带仍把两者分开。收窄土带前，用侧线试玩检查会不会把薄水、竹影和瓷球挤在同一块区域。
+
+## 东侧石铺收边与竹根土带
+
+[目标图与同机位前后](Evidence/RainGardenEastPavingCompare.jpg) · [墙脚近拍和跟随镜头](Evidence/RainGardenEastPavingDetail.jpg)
+
+1. 先锁定主镜头和墙脚近镜头。用这两个视角对比主路 Y=355 cm 的石边和约 Y=521 cm 的石基内沿，确认原先两者之间露出过宽的土带。
+2. 运行 [东侧石铺脚本](../SourceArt/GateStudy/courtyard_east_paving.py)，复用 [主路石板生成逻辑](../SourceArt/GateStudy/courtyard_worn_paving.py)。加铺从 X=1490 cm 开始，宽度沿路由约 32 cm 渐增至 1.3–1.47 m，边缘高度与旧铺面几乎齐平。原主路网格重新生成后与改动前逐字节一致。
+3. 导入两组网格，取主路演员的变换。石板沿用主路的湿石材实例，窄土带沿用东墙湿土材质。在世界大纲 `Target frame/06 Right bamboo verge/Slate shoulder` 下分别调整两者。第一版在铺石外侧露出了灰色地基。终版把土带靠石边的过渡压到约 15 cm 内，并把露出的土面抬到基底以上。两簇散竹贴到窄土带。新网格关闭碰撞，旧基础继续承托球。更新水面的立方体和两张镜像捕捉。
+4. 在新石铺区域和两侧交接处做 30 次向下查询，全部命中现有地面，命中高度为 0–1.16 cm。8 条横向查询结果与东墙石基版本一致。贴水跟随镜头的 62 个采样点及命中结果也逐项一致。从出生点穿过月门进林径时，球最远滚到 X≈46.15 m，末次记录的前向速度约 0.43 cm/s。
+
+目标图中，湿石的细反光更广，竹影分成更细的枝叶，远处林道比 UE 当前版本更透亮。对比图保留这些差异，供下一轮按近景湿石和远景光层分别调试。
