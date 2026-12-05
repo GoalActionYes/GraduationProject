@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenBroadPavingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenBrokenSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -279,3 +279,13 @@
 3. 中线慢滚约 3.50 m，160 次接触查询均命中，固定步长下的运动记录与上一版本逐项一致，随后继续穿过月门。浅水侧线从 X≈14.20 m 到约 19.40 m，62 次向下查询均命中，球心最低约 20.9 cm。
 
 新板块在截图中更接近目标尺度。正常跟随镜头下，细颗粒在局部掠光里仍略显均匀。右侧池面有倒影，亮度和竹枝反射的清晰度仍低于目标参考。
+
+## 右侧浅水的断续天空高光
+
+[与目标图及同机位前后](Evidence/RainGardenBrokenSkyCompare.jpg) · [斜侧机位与通过浅水](Evidence/RainGardenBrokenSkyPlay.jpg)
+
+1. 从 `M_ApronReflectionView` 的 Emissive 分支找到混合平面与立方体捕捉图的 Custom 节点。用同一捕捉图的较高 Mip 对局部做软参考，取它与当前滤波结果的差值增强竹枝细节。提升暗中间调时按世界位置在中远段逐渐减弱。`ApronCaptureLift` 取 0.36，`ApronCaptureDetail` 取 0.58。
+2. 原倒影和补入的天空高光使用各自的亮度压缩。由水面世界位置、反射方向和不规则分片控制补光，只在右侧近处几段浅水内出现。令捕捉亮度参与天空高光的分布，竹竿与屋檐继续从原捕捉中读取。`ApronSkyOpeningGain` 在 8、12、18 和 25 的试拍之间取 16，保留原直接镜面系数 0.12。水面深度遮罩与碰撞支撑保持原设置。
+3. 用相同的主机位和斜侧机位复拍。右侧两个固定选区的屏幕亮度中位值由 50、15 升至 70、37，AI 目标同画幅对应位置为 69、58，范围 0–255。浅水侧线复测 62 次向下查询均命中，轨迹与上一版逐项一致。正常跟随镜头另从出生点过门，进入林中后制动。
+
+最靠近镜头的水面仍偏暗，斜看时天光边缘比目标更软，竹枝倒影的细节仍有差距。
