@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCalmCeladonUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastTroughFootUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -390,3 +390,12 @@
 主机位取球体内部同一选区，球面亮度中位值从 122 降至 99，目标图约 78。新版与石面分开，同时保留可读的球底暗部。目标图的最亮反射面积更宽，新版还有一点偏集中的亮斑。更新间接反射后，用随球镜头再看球在暗处、湿石上和穿门时的辨识度。
 
 正常跟随镜头由出生点滚过月门进入竹径，最远到 X≈46.19 m。另用固定步长慢滚 3.50 m，160 次地面接触查询全部命中，坐标、速度和宽石板版本逐项一致。录像以 20 帧每秒导出 160 张连续的 UE 游戏截图。
+
+## 东侧竹槽的石材与落地感
+
+[目标图与同机位前后](Evidence/RainGardenEastTroughFootCompare.jpg) · [斜侧近拍和浅水边试玩](Evidence/RainGardenEastTroughFootPlay.jpg) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardEastTrough.blend)
+
+1. 固定主机位和东槽低机位，比较槽体投影开关和右墙补光强弱。关掉槽体投影能提亮靠地的一圈，但槽身仍像一块偏黑的斜面。提高照墙的灯也无法补回面向道路的石材轮廓。
+2. 在 [东槽建模脚本](../SourceArt/GateStudy/courtyard_right_forecourt.py) 的 `trough()` 里收小槽口的挑出，让底部外扩并做成一圈低脚。内圈仍包住土面。重导入 `CourtyardEastTaperedTrough` 并用新网格更新实体碰撞。原位置 (2260, 350, 1) cm，偏航 −5°。用模板石材另建 `MI_EastTroughDressedStone`，使槽面能显出石纹及潮湿阴影，底色乘色取线性 RGB (0.58, 0.64, 0.63)。
+3. [槽脚苔藓脚本](../SourceArt/GateStudy/courtyard_east_trough_moss.py) 从现有铺石取高度，把小簇苔藓贴在槽脚与石面的接缝。新加三处低蕨，均关闭碰撞。补光 `Damp courtyard bounce on the east trough` 放在 (1860, 172, 225) cm，朝向 (2260, 328, 19) cm，面积 245 × 185 cm，半径 675 cm，强度 120。槽体与苔藓接收该灯的通道 2。然后重烘焙平面与立方体反射。
+4. 三条横向查询命中新槽体。从 Y≈1.34 m 按键滚向槽体时，球最远到 Y≈2.07 m，随后发生横向反弹。近侧浅水路线有 62 次向下查询命中，坐标与此前记录逐项一致。正常跟随镜头另从出生点滚过月门，在林径制动。现版槽脚比旧版更容易读到，远看的土带仍比参考稀疏，右墙脚缺少参考里的碎石与苔色变化。

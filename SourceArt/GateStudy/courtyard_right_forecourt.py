@@ -19,14 +19,18 @@ def trough():
     # Each ring is half-depth, half-width and elevation. The inner rings make
     # the actual container cavity and the outer rings form its tapered foot.
     sections = [
-        (.48,1.01,-.012),(.52,1.065,.05),(.545,1.096,.095),
-        (.675,1.205,.358),(.739,1.255,.389),(.744,1.265,.456),
-        (.719,1.242,.478),(.607,1.115,.478),(.586,1.096,.435),
-        (.538,1.036,.293),(.515,1.002,.250),
+        (.556,1.087,-.022),(.576,1.104,.019),(.578,1.107,.053),
+        (.641,1.179,.102),(.685,1.226,.377),(.717,1.244,.406),
+        (.737,1.258,.446),(.720,1.244,.473),(.610,1.117,.473),
+        (.588,1.095,.427),(.538,1.036,.293),(.515,1.002,.250),
     ]
-    rings = [rim(*section) for section in sections]
+    rng = Random(31278)
+    offsets = [(rng.uniform(-.009,.009),rng.uniform(-.004,.004),rng.uniform(-.010,.010))
+               for _ in range(8)]
+    rings = [[tuple(value + variation for value, variation in zip(point, offset))
+              for point, offset in zip(rim(*section), offsets)] for section in sections]
     for index, (lower,upper) in enumerate(zip(rings,rings[1:])):
-        tone = .79 if index<3 else .94 if index<7 else .81
+        tone = .78 if index<3 else .87 if index<5 else .91 if index<8 else .80
         for i in range(8):
             j = (i+1)%8
             face(stone,[lower[i],lower[j],upper[j],upper[i]],tone)
