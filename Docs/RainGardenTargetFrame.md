@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenStoneRunnelUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenRunnelMarginUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -508,3 +508,13 @@
 3. 把生成的 GLB 导入 UE，替换 `Still rain on right side of gate apron` 的网格，保留演员原位置、`MI_ApronReflectionView` 和无碰撞设置。用实际跟随镜头观察水边的倒影是否突然跳变。固定机位下，原本连成宽片的倒影被拆开，右侧露出更多湿石。最靠镜头的檐口在轮廓内仍有一段明显的斜线。
 
 实测贴水路线 62 次接触查询全部命中，数据与上一版逐项一致。林道 48 次向下查询和东墙八次横向查询也与上一版一致。正常跟随镜头最远到 X≈50.41 m。主机位水边个别露出的深色石面仍需补湿干过渡。
+
+## 窄水迹与石板之间的湿边
+
+[目标与同机位实拍](Evidence/RainGardenRunnelMarginCompare.jpg) · [水边固定机位与跟随镜头](Evidence/RainGardenRunnelMarginPlay.jpg) · [贴水滚动实录](Evidence/RainGardenRunnelMarginRoll.mp4)
+
+1. 运行[湿边遮罩生成脚本](../SourceArt/GateStudy/courtyard_runnel_damp_mask.py)。输入已落进场景的 `CourtyardStoneRunnel.glb`。将水深 Alpha 重新栅格化，测量每个像素到水面的距离。红通道为向外约 33 cm 的露石湿边，绿通道为靠水窄边，蓝通道存原水深。按原水深压低浸在水下的湿边影响。
+2. 将[源遮罩](../SourceArt/GateStudy/CourtyardRunnelDampMask.png)作为线性遮罩导入。用[采样片段](../SourceArt/GateStudy/slate_runnel_margin.hlsl)在固定的世界平面读取。石材颜色、粗糙度和薄膜反光分别使用该遮罩的两个湿边通道。黄亮石与灰暗石仍沿用各自原贴图和法线。保留积水本身的透明度。
+3. 固定主机位、贴水和水边三个观察点，比较 SlateRunnelDampMargin 为 0、0.48 和 0.85。选用 0.85。在贴水固定机位，包含石面和水缘的选区第 90 百分位由约 87 升至 100。主机位差异小，新增湿边更适合靠近观察。最近的一段水里仍有较宽的斜向檐影。
+
+贴水路线 62 次地面查询与上一版逐项一致。62 帧按 20 帧每秒编码并解码核对，共约 3.1 秒。正常跟随镜头走到林径约 50.38 m，林道 48 次地面查询与东墙 8 次横向查询也与上一版一致。
