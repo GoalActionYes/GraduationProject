@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronFollowUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastFootingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -407,4 +407,14 @@
 1. 先在正常跟随镜头记录水边侧线的眼点与方向。球滚到 X≈17.53 m 时，眼点约 (1115, 180, 164) cm，俯角 12°，水平朝向 0°。把 `Target frame/04 Review` 的 `Apron reflection side review camera` 放在 (1115, 181, 164) cm，水平视野 77°。第一次把侧相机摆在石路的另一侧，它离这条实际眼点路线过远，玩家经过水边时几乎用不到捕捉图。
 2. 在 [镜像捕捉脚本](../SourceArt/GateStudy/bake_apron_view.py) 运行 `bake()`，依次更新主视角和侧视角的镜像图片及投影参数。地面排除规则沿用已复测的列表。两套捕捉仍使用水面高度 0.27 cm。
 3. 在 `M_ApronReflectionView` 的投影混合节点中，以画幅可用范围和距离决定两张图的贡献，远离捕捉范围则逐渐回到原立方体反射。侧相机的距离计算把横向离位的权重加到 1.50，沿路方向为 0.81，垂直为 1.22。距离从 29 cm 到 238 cm 渐退。在 `MI_ApronReflectionView` 选择 `ApronSideMix` 0.84、`ApronSideGain` 1.11，保留水深遮罩和球体倒影，在浅水亮斑采用 0.87 的亮度压缩拐点。
-4. 水边固定机位的近水选区，屏幕亮度第 90 百分位从 62 升至 74。侧线 62 次地面查询全部命中，坐标与此前完全相同。其中 50 个取样的眼点进入侧捕捉的加权距离范围。用同一趟 62 帧、20 帧每秒的实录检查随球视角，另用正常镜头滚过月门并在林径制动。倒影在主机位仍比目标偏暗，玩家离开捕捉范围后由立方体反射继续提供水面的环境轮廓。
+4. 水边固定机位的近水选区，屏幕亮度第 90 百分位从 62 升至 74。侧线 62 次地面查询全部命中，坐标与此前完全相同。其中 50 个取样的眼点进入侧捕捉的加权距离范围。用同一趟 62 帧、20 帧每秒的实录检查随球视角，另用正常镜头滚过月门并在林径制动。倒影在主机位仍比目标偏暗，玩家离开捕捉范围后由立方体反射继续提供水面的环境轮廓。\n
+## 东墙石基和木柱落脚
+
+[目标图与同机位前后](Evidence/RainGardenEastFootingCompare.jpg) · [斜侧近拍](Evidence/RainGardenEastFootingDetail.jpg) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardEastFooting.blend)
+
+1. 锁定主机位和东墙近机位，在世界大纲核对 `Target frame/06 Right bamboo verge` 下的原墙边和柱脚。原挡边内侧位于 Y=522.5 cm。美术网格共用 (−270, 545, 0) cm 的落位点，沿墙延伸 34 m。
+2. 运行 [建模脚本](../SourceArt/GateStudy/courtyard_east_footing.py) 生成石基、五个柱脚及苔藓。石基顶面高度约 48–50 cm，给每块的棱边和接缝留出差异。柱脚跟木柱的位置对齐，苔藓集中在路侧石缝附近。三组网格可在同一 Blender 文件里单独编辑。
+3. 在 UE 导入三组网格。石基和柱脚使用从槽体石材派生的 `MI_EastFootingStone`，线性 RGB 乘色 (0.77, 0.80, 0.77)。苔藓沿用槽脚材质。将对应的旧挡边及柱脚移到 `Dressed wall footing/Collision`，仅关闭网格组件可见性。新网格关闭碰撞。最后依次重烘立方体与两张水面平面倒影。
+4. 比较打开新旧模型时的同机位实拍，再看水边和正常跟随镜头。东侧 8 条横向射线命中和改造前一致，贴水路线 62 次向下查询均命中且位置逐项一致。正常跟随镜头滚过月门至 X≈46.18 m，在林径制动。
+
+这次改动能看到木柱与墙脚的承接。对比局部放大，目标图里的墙脚更亮，苔痕沿低处更连续，石路也更靠近墙脚。UE 当前的宽土带仍把两者分开。收窄土带前，用侧线试玩检查会不会把薄水、竹影和瓷球挤在同一块区域。
