@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandWindowUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSkyGapUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -453,3 +453,14 @@
 4. 终版保住了门洞上缘的亮区，林径两侧和中段树干更好辨认。目标图里的蓝灰天空面积仍更大。继续靠提高林中灯强度会先把叶子照亮。后续要从模型里单独疏开伸入窗口的枝叶，再判断天空和石路反光。
 
 门洞同一选区的屏幕亮度中位值由 89 到 98，目标约 114。正常跟随镜头最远滚到 X≈50.36 m，随后反向制动。林径 48 次向下查询和浅水路线 62 次采样的结果均与上一版逐项一致。
+
+## 月门里的天空开口
+
+[目标与同机位实拍](Evidence/RainGardenSkyGapCompare.jpg) · [穿门和林径试玩](Evidence/RainGardenSkyGapPlay.jpg) · [Blender 网格原件](../SourceArt/GateStudy/DCC/CourtyardSkyGap.blend)
+
+1. 用主机位与林径机位做遮挡检查。依次临时隐藏近竹叶、中段阔叶、后排叶冠，再恢复。中段和后排叶冠一起挡住了门洞上方的天光。整组隐藏时，两侧枝条显得过秃。
+2. 运行 [局部修剪脚本](../SourceArt/GateStudy/courtyard_sky_pruning.py)。用各演员的实际位置和缩放，将每片叶子的中心投影到 1920 × 1080 主机位。修剪区集中在约第 182–327 行，横向宽度和中心随高度变化，边缘用固定随机种子渐退。每次删整片叶子，保住留下叶片的 UV、顶点颜色和五顶点形状。原始网格仍可用。
+3. 第一轮近看时，后排中央的竹竿在开口里成束叠在一起。将最后九根竹子按根部索引分别向两侧移，杆与叶共享位移。将输出的五个 GLB 分配给原演员，保留它们的材质、变换和碰撞设置。重新烘焙立方体和两张平面倒影。
+4. 比较整帧和门洞放大图，再从正常跟随镜头驶入林径。UE 的天空开口已经可见，色调仍偏暖。目标图中天空更冷，近树的树干更粗，林道远端更像自然林缘。
+
+实测球从出生点滚过月门，最远到 X≈50.36 m。林道 48 次接触查询、东侧 8 次横向查询及贴水 62 次采样均与上一版逐项一致。
