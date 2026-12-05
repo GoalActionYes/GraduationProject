@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastPavingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenDistantGladeUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -429,3 +429,16 @@
 4. 在新石铺区域和两侧交接处做 30 次向下查询，全部命中现有地面，命中高度为 0–1.16 cm。8 条横向查询结果与东墙石基版本一致。贴水跟随镜头的 62 个采样点及命中结果也逐项一致。从出生点穿过月门进林径时，球最远滚到 X≈46.15 m，末次记录的前向速度约 0.43 cm/s。
 
 目标图中，湿石的细反光更广，竹影分成更细的枝叶，远处林道比 UE 当前版本更透亮。对比图保留这些差异，供下一轮按近景湿石和远景光层分别调试。
+
+## 月门后层的树干、低灌木与林雾
+
+[目标图与同机位前后](Evidence/RainGardenDistantGladeCompare.jpg) · [穿门与林中试玩](Evidence/RainGardenDistantGladePlay.jpg) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardDistantGlade.blend)
+
+1. 锁主机位并放大门洞。再设一个门后低机位，用同样的曝光观察近处竹竿、远树枝杈和地上的低灌木。在同一个游戏会话中分别比较原场景、只加植被、以及植被加光雾的组合。只加植被时，近处亮雾仍遮住后排树干。雾移得过远时，能看到轮廓，但门洞中段过暗。
+2. 用 [远景植被脚本](../SourceArt/GateStudy/courtyard_distant_glade.py) 输出枝干、树冠、低灌木三组。九棵树按深度和高低错排，十簇低灌木集中在林道后层。UE 落位用同一基点 (5030, 0, −1) cm，沿用林中枝干和双面叶材质。在 `Target frame/03 Woodland beyond the gate/Distant glade` 调整，三组关闭碰撞。
+3. 将 `Distant woodland air` 中心后移到 (5150, 0, 108) cm，均匀缩放 2.50。径向和高度消光分别取 0.201 与 0.170，高度偏移 0.085、衰减 2.65。自发光线性 RGB 约为 (1.188, 1.250, 1.113)。将原林中面光强度降至 760，另在 (5830, −175, 535) cm 放一盏 480 × 330 cm 的矩形灯，照向 (5250, 28, 95) cm，强度 572，衰减 1150 cm，镜面系数 0.02。两处光分别用于原林径和后排植被。重烘环境立方体和水面的两张镜像捕捉。
+4. 用实际跟随镜头确认从庭院到林径的视觉过渡，再用固定机位对照目标。目标图上方有更大范围的天空缝隙，底部可读的远树与低灌木也更多。新版仍可继续疏开中段树冠，并让天空与灌木分到不同的亮度层。
+
+固定门洞选区的屏幕亮度中位值从约 101 降到 89，AI 目标约 114。当前版以保住树干的对比为先，门洞整体亮度仍要通过天光和植被受光继续补足。
+
+新版跟随镜头从出生点滚过月门，到达 X≈50.36 m 后反向制动，采样结束时仍以约 6.7 cm/s 向后缓移。48 次林道地面查询全部命中，结果与此前逐项一致。贴水侧线的 62 个采样也与此前一致。
