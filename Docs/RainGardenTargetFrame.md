@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestSeatedTroughUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestWeatheredTroughUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -550,3 +550,14 @@
 4. 用同一低机位切换新旧模型，查看压顶、槽身、槽脚苔色和新断石远近是否接得上。参考图的槽身有更多细小破损和潮痕，新版的侧面仍显得更规整。
 
 固定低机位沿槽身取样，黑带的纵向厚度中位值从约 29.5 像素降至 4 像素。贴左的 78 个接触采样、右侧的 62 个采样和左侧 6 条横向碰撞查询与上一版一致。正常跟随镜头穿门后最远到 X≈50.37 m。
+
+## 西侧花槽的孔蚀、潮痕与缺口
+
+[目标与同机位实拍](Evidence/RainGardenWestWeatheredTroughCompare.jpg) · [近拍与贴左试玩](Evidence/RainGardenWestWeatheredTroughPlay.jpg) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardLaidWestTrough.blend)
+
+1. 固定主机位和两处左侧近机位，先比较纯材质。用原石材复制出独立的西槽父材质和实例。把[风化遮罩](../SourceArt/GateStudy/trough_stone_weather.hlsl)接到世界位置与顶点法线，三个输出分别控制孔蚀、浅色矿斑、槽脚潮痕。颜色、粗糙度和扫描法线的强度分别使用这些遮罩。材质按屏幕像素覆盖范围衰减最细的孔蚀，远看时保留中等尺度的纹理。
+2. 试玩比较 TroughWeatherStrength 为 0、0.51、0.87。选用 0.87。把潮痕更多留在下沿，压顶保持较干的石面。确认转动相机时材质斑纹贴在同一个位置。
+3. 用[花槽建模脚本](../SourceArt/GateStudy/courtyard_laid_trough.py)在压顶临路侧留六处小缺口，深度约 8–12 mm。重导入后，原压顶、槽身接缝位置和玩法碰撞仍可用。更新庭院、浅水专用立方体和两张平面反射。
+4. 在参考图里，较亮的石料断面和成团的槽脚苔藓同时形成自然过渡。新版的浅色斑点和压顶缺口在近拍已可辨，槽脚苔藓仍偏稀，远处墙脚与左槽还需继续统一。
+
+贴左路线 78 个地面采样、贴水路线 62 个采样、左侧 6 条横向碰撞查询均与前版一致。正常跟随镜头穿门进入林径，最远到 X≈50.37 m。
