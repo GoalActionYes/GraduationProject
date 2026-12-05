@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCleanApronUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenThresholdDaylightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -347,3 +347,13 @@
 2. 在目标关卡运行[镜像捕捉脚本](../SourceArt/GateStudy/bake_apron_view.py)。把连续的铺石、缝底、路基与林地地表加入镜像相机的排除集合。只改捕捉的隐藏项，游戏里道路仍可见、可滚。看新导出的源图确认横线消失，同时检查墙体、檐口和竹竿仍在。
 3. 在 `M_ApronReflectionView` 的捕捉混合节点里，用 `ApronPlanarMip` 控制平面反射的基础采样级别，默认值 0.8。在 `MI_ApronReflectionView` 取 0.37，`ApronCaptureDetail` 取 0.72，`ApronCaptureLift` 取 0.44，`PlanarReflectionWeight` 取 0.64，`ApronSkyOpeningGain` 取 20，`RunoffCubeGain` 取 5.45。曾试把立方体探针移到浅水边。斜侧更亮，但竹影更弱，因此使用原有的移动视角立方体。
 4. 主机位右侧浅水和周围石面的固定选区，屏幕亮度第 90 百分位从 51 升到 55，AI 目标为 108，范围 0–255。效果改善主要在镜像源图，游戏里的竹影仍偏暗、偏软。侧线在 X≈14.20–19.40 m 记录 62 次向下查询，全部命中，运动数据与此前浅水侧线一致。正常镜头另从出生点滚过月门并在林径制动。
+
+## 月门门槛的两处来光
+
+[目标图与同机位前后](Evidence/RainGardenThresholdDaylightCompare.jpg) · [门槛近拍与正常过门](Evidence/RainGardenThresholdDaylightPlay.jpg) · [本版慢滚实录](Evidence/RainGardenThresholdDaylightSlowRoll.mp4)
+
+1. 锁定主审片机位和门槛机位。先只动 `Sky opening reflected in the wet stone` 的位置、尺寸和强度，再在同一球位比较单灯和双灯。单灯向侧后方移动后，门槛处的高光更亮，但全部落在一条窄线上。加入第二处来光，让亮区向门洞内另一侧延伸。
+2. 在 `Target frame/10 Light through the moon gate` 中，主矩形灯位于 (3260, 107, 337) cm，照向 (2110, −52, 0) cm，尺寸 61 × 45 cm，强度 1160，镜面系数 0.085。辅助矩形灯 `Second canopy opening over the moon gate sill` 位于 (3190, −155, 340) cm，照向 (2220, 42, 0) cm，尺寸 39 × 35 cm，强度 460，镜面系数 0.025。两盏灯的衰减距离均为 1850 cm，开启投影。验证石缝在亮斑里依然可见。
+3. 球前的 `MI_WornSlateRain` 将 `SlateRunoffStrength` 调为 4.05，`SlateRunoffWidth` 调为 54 cm。保留原接触暗部控制。灯光和湿石修改完成后，用同一套审片机位重拍平面与立方体反射。
+4. 门槛选区的屏幕亮度第 90 百分位从 127 升至 153，AI 目标约 177。球前湿石选区同一指标从 121 升至 126，AI 目标约 154。新版门槛的亮部更容易指向月门，前景高光和目标图里横跨石缝的清晰枝影还有差距。
+5. 正常跟随镜头从出生点越过月门，在林径制动，最远到 X≈46.19 m，结束时前向速度为 0。另从入口慢滚约 3.50 m，160 次地面接触查询均命中，固定步长的坐标与速度和此前宽石板测试逐项一致。实录按连续的 160 张 UE 游戏截图在 20 帧每秒导出。
