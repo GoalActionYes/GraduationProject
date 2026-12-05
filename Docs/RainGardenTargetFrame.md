@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSillUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateRunoffUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -238,3 +238,14 @@
 3. 复用林地土壤的贴图，`M_WoodlandSillLoam` 的颜色乘线性 RGB (0.64, 0.72, 0.63)，再按土面高度布置六簇小蕨。更新平面和立方体倒影，用同机位检查底板露出范围，然后切回正常跟随镜头滚过月门。
 
 这轮解决了穿门近看时明显的灰色底板露出。与目标图相比，门圈和左侧墙面的明暗反差还是偏大，近景石路的湿反射仍偏碎。
+
+## 球前湿石的掠射高光
+
+[目标图、同机位前后和近景放大](Evidence/RainGardenSlateRunoffCompare.jpg) · [侧机位与慢滚画面](Evidence/RainGardenSlateRunoffPlay.jpg) · [慢滚实录](Evidence/RainGardenSlateRunoffSlowRoll.mp4)
+
+1. 先锁主审片相机，把球位、门槛和球右侧湿光放在同一张图上比较。近处的湿膜沿铺地延伸，右侧池面有单独的网格和材质。允许近景湿膜对观察角度有不同的响应，再从偏离中线的相机检查。
+2. 在 `M_WornSlateRain` 的 Emissive 上游找到原本混合天光和捕捉图的 Custom 节点。在原分支叠加湿膜项。沿世界坐标 X 混合前后端，沿 Y 用开口位置和湿区中心控制宽度。用从相机经石面反射的方向估算可见高光，再用石面的反射向量、原湿度与两级插值噪声打散。湿膜乘原球底接触遮罩，灯光和右侧积水继续采用原设置。
+3. 在 `MI_WornSlateRain` 试不同的 `SlateRunoffStrength` 和 `SlateRunoffWidth`，保留 2.45 和 53 cm。第一轮周期性条纹在高增益下出现格状重复，改用两档空间尺度的非周期采样后再对照。正面能看到球旁的窄湿带，斜侧的亮部随角度衰减。
+4. 从普通跟随镜头慢滚 8 秒。160 次接触采样均命中，运动记录与近景铺石版逐项一致。继续向前通过月洞门。固定实拍中的湿光轮廓比 AI 目标更软，近处扫描石纹和板块比例仍有差距。
+
+同机位实拍中，球右下方湿区的亮度中位值由 84 升至 124，紧邻的石面由 88 升至 91。AI 目标图在对应开口和球位下的两处采样分别为 123 和 84。数值为屏幕亮度，范围 0–255，只用于比较这两处石面。
