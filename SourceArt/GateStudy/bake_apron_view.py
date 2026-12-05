@@ -17,6 +17,7 @@ MAIN_CAMERA = "Target frame review camera"
 SIDE_CAMERA = "Apron reflection side review camera"
 WATER_PLANE_CM = .27
 CAPTURE_SIZE = (1920, 1080)
+REFLECTION_OVERSCAN_DEGREES = 18.
 MIRROR_GROUND_ACTORS = {
     "Worn slate flags from entry to moon gate",
     "Recessed mineral joints under the slate",
@@ -82,7 +83,8 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
     capture.set_editor_property("capture_every_frame", False)
     capture.set_editor_property("capture_on_movement", False)
     capture.set_editor_property("always_persist_rendering_state", True)
-    capture.set_editor_property("fov_angle", lens.field_of_view)
+    capture_fov = min(110., lens.field_of_view + REFLECTION_OVERSCAN_DEGREES)
+    capture.set_editor_property("fov_angle", capture_fov)
     capture.set_editor_property("capture_source", ue.SceneCaptureSource.SCS_FINAL_COLOR_LDR)
     rendering = ue.RenderingLibrary
     target = rendering.create_render_target2d(
@@ -118,7 +120,7 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
             texture.set_editor_property("srgb", True)
             if not ue.EditorAssetLibrary.save_loaded_asset(texture, False):
                 raise RuntimeError("Could not save the apron reflection texture.")
-            set_projection(instance, mirrored_eye, -rotation.pitch, rotation.yaw, lens.field_of_view, prefix)
+            set_projection(instance, mirrored_eye, -rotation.pitch, rotation.yaw, capture_fov, prefix)
             if not ue.EditorAssetLibrary.save_loaded_asset(instance, False):
                 raise RuntimeError("Could not save the apron reflection projection.")
             directory = Path(ue.Paths.project_saved_dir()).resolve() / "GateStudy"

@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronOverscanUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -605,3 +605,14 @@
 4. 用贴水跟随镜头检查球底、石纹和浅水边缘，实际截取 62 帧并解码核对，实录为 3.1 秒。贴水 62 次采样与前版一致。从门前单独启动的滚动测试，球从 X≈23.70 m 通过月门到 X≈34.00 m，114 次地面接触查询均命中。另试了提高水面的天空和平面反射增益，倒影细节改善有限，本轮沿用原增益。
 
 新版右侧石板可读，球前不再像一条发白的带。最近的水面有偏蓝的薄膜感，远水的树影和天光间隙仍比目标模糊。带逐帧截图的测试出现过两次 D3D12 设备挂起，开启和关闭新增灯投影的版本各一次。最终版本完成了贴水录制和一次独立的过门测试。从出生点连续到林径的稳定性仍待复测。
+
+## 加宽浅水的反射捕捉
+
+[目标与同机位前后对比](Evidence/RainGardenApronOverscanCompare.jpg) · [贴水跟随镜头](Evidence/RainGardenApronOverscanRoll.mp4)
+
+1. 固定主机位和贴水机位试拍。调高水面覆盖率让部分石缝变淡，压低较深处的蓝灰底色和抬高捕捉细纹也未恢复目标图里的树影。试拍结束后恢复正式水面材质。
+2. 在[反射捕捉脚本](../SourceArt/GateStudy/bake_apron_view.py)里把主、侧两处镜像捕捉的水平视场各加 18°，上限 110°。主捕捉由 77° 变为 95°。仍以同一水面高程翻转捕捉眼位，并用实际捕捉的视场角更新材质投影参数。玩家与审片相机的视场保持原值。
+3. 以水深 Alpha 大于 0.35 的 5,654 个源顶点投影到主镜像。避开纹理边缘 4% 渐隐范围的顶点由 5,552 个增至 5,654 个，其中 10 个旧版落在捕捉范围以外。该统计只表示捕捉覆盖，画面里的树影还取决于反射方向上实际能看到的内容。
+4. 跟随镜头贴水滚动的 62 次地面接触查询与前版逐项一致。实录来自这次实际游戏截图，以 20 帧每秒编码并解码核对，共 3.1 秒。
+
+新版增加了外缘捕捉余量，主机位水面观感变化较小。当前镜像中主要可见檐梁和墙面，目标里的细树影与天光纵深仍待从反射内容本身解决。
