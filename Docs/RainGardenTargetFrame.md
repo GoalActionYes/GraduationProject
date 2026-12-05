@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenRunoffUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenBambooDepthUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
@@ -131,3 +131,14 @@
 3. 在 `MI_ApronReflectionView` 调 `RunoffCubeGain`、`PlanarReflectionGain`、`PlanarReflectionWeight`、`RunoffEdgeCoverage`。本轮取 3.35、8.7、0.83、0.80。前两项分别调两套实景捕捉的亮度，第三项限制固定机位的倒影权重，最后一项控制水面遮住石纹的程度。先调雨水里能否辨认竹竿，再检查浅边是否还能看见石缝。修改景物或审片相机后，重拍两套倒影。
 
 固定步长侧线实测，瓷球从 X≈15.1 m 越过湿石路到约 20.7 m。入水段球心最低约 20.9 cm，球心向下射线仍能命中石面。正常时钟下另从出生点滚过月门并在林中制动，最远到约 46.15 m。
+
+## 门后竹林的纵深
+
+[同机位前后与门洞局部](Evidence/RainGardenBambooDepthCompare.jpg) · [穿门与林中画面](Evidence/RainGardenBambooDepthPlay.jpg) · [与最初目标对照](Evidence/RainGardenBambooDepthTarget.jpg)
+
+1. 固定门前相机，先试减雾、关雾和只隐藏旧树。关雾会露出更多枝干，但门洞中间的大树依然遮挡石径。恢复薄雾，把中央的遮挡交给资产排布解决。
+2. 运行 [竹林建模脚本](../SourceArt/GateStudy/courtyard_bamboo_depth.py)，制作分开的竹竿和叶片，再生成原树林的外侧网格。竹竿、竹节、枝和叶片都由实体网格构成。可把生成的 GLB 导入 Blender 调整。门后的竹簇沿石径两侧错开。筛掉旧树林中靠内的树，并对树干和树冠使用相同的筛选，保留两侧背景。
+3. 在 `Target frame/03 Woodland beyond the gate` 找到竹林和雾球。雾球中心移到 X=5190 cm，径向消光 0.38、高度消光 0.25。保留叶片透光，把天际最亮的区域朝向石路延伸的方向（世界 +X）。林中现有矩形光在 355、675、1025 三档间对比后保留 675。保存后用项目的捕捉脚本重拍立方体与平面倒影。
+4. 用门前固定画面看竹林是否给路留出了出口，再用正常镜头进入树林，检查前后竹竿是否有视差、球和石路是否持续可见。
+
+用正常时钟从出生点 X≈9.23 m 滚过门槛，最远到 X≈46.17 m，结束时球停在林中石径上。当前门洞里能看见近叶和远端淡化的竹竿。与目标图相比，远处天光仍偏暗，近景石板的块面、左侧墙根和花槽的体积差异更明显。
