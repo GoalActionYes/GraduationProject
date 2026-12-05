@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestWeatheredTroughUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestMossUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -561,3 +561,15 @@
 4. 在参考图里，较亮的石料断面和成团的槽脚苔藓同时形成自然过渡。新版的浅色斑点和压顶缺口在近拍已可辨，槽脚苔藓仍偏稀，远处墙脚与左槽还需继续统一。
 
 贴左路线 78 个地面采样、贴水路线 62 个采样、左侧 6 条横向碰撞查询均与前版一致。正常跟随镜头穿门进入林径，最远到 X≈50.37 m。
+
+## 西侧槽脚与墙脚的苔藓
+
+[目标与同机位实拍](Evidence/RainGardenWestMossCompare.jpg) · [槽脚前后与贴左试玩](Evidence/RainGardenWestMossPlay.jpg) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardWestMossColonies.blend)
+
+1. 用[生成脚本](../SourceArt/GateStudy/courtyard_west_moss.py)读取西侧石板和墙脚土带的表面高度。先沿槽身与石板的接缝布置疏密不同的簇，再沿墙脚土带续接。簇内用约 2–10 mm 高的不规则冠部和少量细叶，颜色从几组相邻的灰绿里取值。
+2. 导入网格并沿用旧苔藓的场景变换。复制原有苔藓材质，开启双面让细叶从转向后的玩家镜头也能看到。关闭旧网格显示，关闭新网格碰撞。更新庭院和浅水的立方体与平面反射。
+3. 固定左侧低机位切换两套苔藓，再经过同一区域。近拍能看见原先显眼的薄片边被更细的簇状边缘取代。目标图里石脚还混有更多成丛的叶片与较亮的断石，仍需要对照。
+
+正常跟随镜头穿过月门进入林径，最远到 X≈50.36 m。贴左 78 个、贴水 62 个采样与上版一致。地面支撑取样及两侧横向碰撞查询也一致。
+
+主机位里，目标图的前景断石和花槽主要收在画面左缘，当前画面里它们更靠近铺地中线。目标图右侧反光能读出断续的水迹和树影，当前右侧暗部更大，前景侧槽仍像一整条边界。用同机位先核对这两处的大形，再评估草叶与石面细节。
