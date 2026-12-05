@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastTroughFootUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronFollowUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -399,3 +399,12 @@
 2. 在 [东槽建模脚本](../SourceArt/GateStudy/courtyard_right_forecourt.py) 的 `trough()` 里收小槽口的挑出，让底部外扩并做成一圈低脚。内圈仍包住土面。重导入 `CourtyardEastTaperedTrough` 并用新网格更新实体碰撞。原位置 (2260, 350, 1) cm，偏航 −5°。用模板石材另建 `MI_EastTroughDressedStone`，使槽面能显出石纹及潮湿阴影，底色乘色取线性 RGB (0.58, 0.64, 0.63)。
 3. [槽脚苔藓脚本](../SourceArt/GateStudy/courtyard_east_trough_moss.py) 从现有铺石取高度，把小簇苔藓贴在槽脚与石面的接缝。新加三处低蕨，均关闭碰撞。补光 `Damp courtyard bounce on the east trough` 放在 (1860, 172, 225) cm，朝向 (2260, 328, 19) cm，面积 245 × 185 cm，半径 675 cm，强度 120。槽体与苔藓接收该灯的通道 2。然后重烘焙平面与立方体反射。
 4. 三条横向查询命中新槽体。从 Y≈1.34 m 按键滚向槽体时，球最远到 Y≈2.07 m，随后发生横向反弹。近侧浅水路线有 62 次向下查询命中，坐标与此前记录逐项一致。正常跟随镜头另从出生点滚过月门，在林径制动。现版槽脚比旧版更容易读到，远看的土带仍比参考稀疏，右墙脚缺少参考里的碎石与苔色变化。
+
+## 跟随镜头经过浅水时的倒影
+
+[目标图与主机位前后](Evidence/RainGardenApronFollowCompare.jpg) · [水边机位三档对照](Evidence/RainGardenApronFollowDetail.jpg) · [沿浅水滚球实录](Evidence/RainGardenApronFollowRoll.mp4)
+
+1. 先在正常跟随镜头记录水边侧线的眼点与方向。球滚到 X≈17.53 m 时，眼点约 (1115, 180, 164) cm，俯角 12°，水平朝向 0°。把 `Target frame/04 Review` 的 `Apron reflection side review camera` 放在 (1115, 181, 164) cm，水平视野 77°。第一次把侧相机摆在河岸另一边，它离这条实际眼点路线过远，玩家经过水边时几乎用不到捕捉图。
+2. 在 [镜像捕捉脚本](../SourceArt/GateStudy/bake_apron_view.py) 运行 `bake()`，依次更新主视角和侧视角的镜像图片及投影参数。地面排除规则沿用已复测的列表。两套捕捉仍使用水面高度 0.27 cm。
+3. 在 `M_ApronReflectionView` 的投影混合节点中，以画幅可用范围和距离决定两张图的贡献，远离捕捉范围则逐渐回到原立方体反射。侧相机的距离计算把横向离位的权重加到 1.50，沿路方向为 0.81，垂直为 1.22。距离从 29 cm 到 238 cm 渐退。在 `MI_ApronReflectionView` 选择 `ApronSideMix` 0.84、`ApronSideGain` 1.11，保留水深遮罩和球体倒影，在浅水亮斑采用 0.87 的亮度压缩拐点。
+4. 水边固定机位的近水选区，屏幕亮度第 90 百分位从 62 升至 74。侧线 62 次地面查询全部命中，坐标与此前完全相同。其中 50 个取样的眼点进入侧捕捉的加权距离范围。用同一趟 62 帧、20 帧每秒的实录检查随球视角，另用正常镜头滚过月门并在林径制动。倒影在主机位仍比目标偏暗，玩家离开捕捉范围后由立方体反射继续提供水面的环境轮廓。
