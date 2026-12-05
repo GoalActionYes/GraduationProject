@@ -1,0 +1,11 @@
+float2 slateXY = float2(P.x*.76+P.y*.65, P.y*.76-P.x*.65);
+float mineralRidge = .5+.25*sin(slateXY.x*2.38+.65*sin(slateXY.y*1.49))+.19*cos(slateXY.y*1.02+slateXY.x*.62);
+float footprint = max(fwidth(slateXY.x), fwidth(slateXY.y));
+mineralRidge = lerp(.5,mineralRidge,1.-smoothstep(.22,.76,footprint));
+float brokenFilm = smoothstep(.25,.84,Rain.x*.14+fine*.29+mineralRidge*.49+Rain.z*.08);
+float localGap = .61+.39*sin(P.x*.047+1.91*sin(P.y*.027)+1.12*cos(P.x*.071-P.y*.044));
+float spreadOffset = (P.y-runoffCenter-19.*sin(P.x*.018))/max(24.,SlateRunoffWidth*2.03);
+float scatterFilm = exp(-spreadOffset*spreadOffset) * nearApron * windowSpread * lerp(.35,1.,glint) * (.33+.67*Wet);
+float chips = (.32+1.45*brokenFilm)*(.63+.37*localGap);
+float3 splitStrip = float3(.77,.842,.86) * scatterFilm * chips * SlateRunoffStrength;
+rainStrip = lerp(rainStrip,splitStrip,saturate(SlateFilmBreakup));

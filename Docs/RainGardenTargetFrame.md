@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateCloudsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateScatteredUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -475,3 +475,16 @@
 4. 门洞上缘的天空与左右叶片之间有了更清楚的色差。参考帧的天空还更亮，云层的亮暗尺度也更大。当前林中对着雾看会偏蓝，离参考的自然林缘还差一层近树和地表细节。
 
 主机位同一块天空选区的屏幕 RGB 中位值由 (206, 204, 192) 变为 (200, 204, 201)，目标图为 (213, 218, 223)。正常跟随镜头越门后最远到 X≈50.35 m。林道 48 次地面查询、东墙 8 次横向查询和贴水侧线 62 次采样均与上一版逐项一致。
+
+## 球前湿石的细反光
+
+[目标与同机位实拍](Evidence/RainGardenSlateScatteredCompare.jpg) · [斜侧和慢滚帧](Evidence/RainGardenSlateScatteredPlay.jpg) · [连续慢滚实录](Evidence/RainGardenSlateScatteredSlowRoll.mp4)
+
+1. 固定主机位和右侧斜机位，分别观察球底、石缝和积水边界。原湿石的亮带较窄，反光沿中线聚集。第一轮用大尺度湿度遮罩打散后出现成块白斑，侧看像独立的水渍。
+2. 在 `M_WornSlateRain` 自发光的薄膜计算中，在 `rainStrip` 后接[细反光片段](../SourceArt/GateStudy/slate_scattered_film.hlsl)。保留当前反射方向、湿度和球底接触暗部。减小大尺度湿度遮罩的权重，改用细粒度噪声和定向的矿物纹理调制亮度。以像素覆盖范围平滑细纹，避免远处出现高频闪烁。右侧积水使用独立表面，在对比时保持同一套水面设置。
+3. 在 `MI_WornSlateRain` 取 SlateFilmBreakup 0.82、SlateRunoffStrength 4.40、SlateRunoffWidth 61 cm。这个宽度控制亮带的分布，积水的边界来自另一份网格。更新立方体和两张平面捕捉后，用同机位对照亮部、石缝和斜看时的衰减，再用正常跟随镜头慢滚。
+4. 调整后，石板中段的细碎反光分布更宽，连成一条白带的趋势减弱。AI 目标图的少量强反光仍更亮，尤其是靠真实积水边缘的一圈。
+
+球前固定选区的 8 位屏幕亮度中位值由 81 升到 94，目标是 92。第 98 百分位由 149 到 146，目标约 187。新版补了石面的中间亮度，最强的小面积反光仍偏弱。
+
+慢滚实测约 3.50 m，160 次接触查询全部命中，运动数据与前版慢滚逐项一致。实录为实际游戏画面的 160 张连续截图，20 帧每秒，共 8 秒。跟随镜头复测到林径约 50.36 m，林径 48 次地面查询和贴水路线 62 次采样也与前版一致。
