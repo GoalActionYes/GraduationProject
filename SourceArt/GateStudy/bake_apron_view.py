@@ -71,11 +71,11 @@ def spawn_diffuse_sky_slot(actors):
     if not isinstance(material, ue.MaterialInterface):
         raise RuntimeError("The diffuse sky reflection material is missing.")
     panel = actors.spawn_actor_from_class(
-        ue.StaticMeshActor, ue.Vector(2880., 715., 572.),
+        ue.StaticMeshActor, ue.Vector(3170., 715., 662.),
         ue.Rotator(90., 0., 0.), transient=True,
     )
     panel.set_actor_label("Transient diffuse sky behind the east bamboo")
-    panel.set_actor_scale3d(ue.Vector(21., 4.4, 1.))
+    panel.set_actor_scale3d(ue.Vector(24., 5.8, 1.))
     panel.set_actor_enable_collision(False)
     component = panel.static_mesh_component
     component.set_static_mesh(ue.load_asset("/Engine/BasicShapes/Plane.Plane"))
@@ -136,7 +136,13 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
         nonlocal ticks
         ticks += 1
         if ticks <= 28:
-            capture.capture_scene()
+            try:
+                capture.capture_scene()
+            except Exception:
+                ue.unregister_slate_post_tick_callback(handle)
+                actors.destroy_actor(sky_slot)
+                actors.destroy_actor(probe)
+                raise
         if ticks < 35:
             return
 
@@ -154,6 +160,7 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
             rendering.export_render_target(world, target, str(directory), Path(texture_path).name.removeprefix("T_") + ".png")
             ue.log("Updated apron reflection from " + camera_label)
         finally:
+            actors.destroy_actor(sky_slot)
             actors.destroy_actor(probe)
         if on_complete:
             on_complete()

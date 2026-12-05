@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateWallBalanceUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronCapturedSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -680,3 +680,13 @@
 2. 在 L_RainGardenTarget 选中 Plaster bounce。将位置设为 (2050, −92, 315) cm，朝向 (2770, −190, 214) cm。矩形光宽高取 485 × 178 cm，衰减半径 970 cm，强度 900。使用原颜色、投影和镜面系数。更新庭院立方体反射、浅水立方体反射和主、侧两张浅水平面镜像。
 3. 在同一 1920 × 1080 机位取固定选区，比较 8 位亮度中位值。左灰泥 (x450–689, y300–431) 由 41 到 94，目标为 93。右灰泥由 80 到 87，目标为 92。门圈左缘由 53 到 123，目标为 110，仍稍亮。球前主要湿石选区由 86 到 80，目标为 95。右侧浅水的树影和太阳方向上的长影仍较弱。
 4. 实际跟随镜头从出生点 X≈9.23 m 滚过月门到林中 X≈48.96 m，432 次地面接触与上一版逐项一致。球前约 1.43 m 的慢滚也复核了 60 次地面接触。3 秒实录由 60 张真实运行帧编码并解码核对。
+
+## 浅水镜像里的竹梢和亮天
+
+[目标与同机位前后对比](Evidence/RainGardenApronCapturedSkyCompare.jpg) · [主捕捉源图及贴水侧视](Evidence/RainGardenApronCapturedSkySource.jpg) · [贴水滚动实录](Evidence/RainGardenApronCapturedSkyRoll.mp4)
+
+1. 在同一主机位把右侧水面的取样点反投影到镜像源图。水面像素 (1500, 910) 的射线在 Y=715 cm 处约到 (2683, 715, 593) cm。镜像源图能看见竹梢，但中远水面的取样多落在暗枝和檐梁部分。分别尝试仅更新捕捉、增加平面镜像占比、单独增强镜像中天空亮部。
+2. 复用原庭院竹网格。将 Tall bamboo at the east sky opening、Bamboo behind the east wall coping、Outer bamboo at the reflected garden corner 的竖向缩放改为 1.31、1.62、1.77。后排新放 Bamboo over the far east wall，坐标 (3210, 641, 3) cm，旋转  −37°，缩放 (0.51, 0.53, 1.66)，关闭碰撞和投影。将[捕捉脚本](../SourceArt/GateStudy/bake_apron_view.py)里的临时天空面移到 (3170, 715, 662) cm，宽高 2400 × 580 cm。每次捕捉完成后清除临时天空面，再进入下一张平面捕捉或立方体烘焙。
+3. 在 M_ApronReflectionView 的镜像混合 Custom 节点，插入[亮天反射片段](../SourceArt/GateStudy/apron_captured_skylight.hlsl)。用清晰镜像的亮度保留竹梢剪影，用水深顶点色和有效投影范围控制补光。MI_ApronReflectionView 的 ApronCapturedSkylight 取 4.60，PlanarReflectionWeight 取 0.82，PlanarReflectionGain 取 19.2，ApronSkyOpeningGain 取 25，ApronCaptureDetail 取 1.08，RunoffEdgeCoverage 取 0.91。SM6 下复测可正常显示。
+4. 同机位 1920 × 1080 图中，近水固定选区的 8 位亮度第 90 百分位由约 67 到 75，目标约 76。中段水迹由约 79 到 87，目标约 87。两个选区的中位值都被抬高，最亮的第 98 百分位仍低于目标，实拍仍显灰。近水可见细长竹影，中段水迹仍断续偏暗。贴水侧看变化较小。
+5. 跟随镜头沿水边从 X≈14.20 m 滚至 19.40 m，62 个地面接触采样与同起点的前版逐项一致。全路线从出生点 X≈9.23 m 到林中 X≈48.96 m，432 个采样与上一版一致。实录由 62 张运行截图编码，解码时长 3.1 秒。
