@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronFilamentUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenStoneRunnelUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -498,3 +498,13 @@
 3. 在 `MI_ApronReflectionView` 取 ApronFilamentShade 0.68、ApronFilmEdgeLight 1.72、ApronPlanarMip 0.16、ApronCaptureDetail 0.94、PlanarReflectionGain 17.1、ApronSkyOpeningGain 29。两张镜像源图沿用原版本。主机位的水面暗部略深；贴水机位较亮像素的第 90 百分位从约 87 升到 98。放大仍能看出矩形墙檐映光和目标中细长天光之间的差别。
 
 贴水镜头连续采了 62 帧，向下查询全部命中，运动记录与上一版逐项一致。录像以 20 帧每秒编码并解码核对，共约 3.1 秒。正常跟随镜头穿过月门，在 X≈50.37 m 处制动，林道 48 次地面查询与上一版一致。
+
+## 石板低处的窄水迹
+
+[目标与同机位实拍](Evidence/RainGardenStoneRunnelCompare.jpg) · [贴水固定机位与跟随镜头](Evidence/RainGardenStoneRunnelPlay.jpg) · [贴水滚动实录](Evidence/RainGardenStoneRunnelRoll.mp4) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardStoneRunnel.blend)
+
+1. 固定主机位、贴水机位和靠门的一处低机位。测原水网格与两档候选。模型面积由约 7.73 平方米收为约 3.56 或 2.64 平方米，这里的面积是几何统计，实际可见面积还受材质透明度影响。选择 3.56 平方米档，保留贴水时足够的竹影和一部分球体倒影。
+2. 运行[窄水迹脚本](../SourceArt/GateStudy/courtyard_stone_runnel.py)。沿石板低处设定 23 个断面站点，逐段调整水迹中心和半宽，在三个低窄处加入断点。沿用原石板高度、积水高程与水深 Alpha，然后在新水边加渐隐。石板略高于水面的位置由原高度规则排除。用 Blender 可单独查看石板和输出水网格。
+3. 把生成的 GLB 导入 UE，替换 `Still rain on right side of gate apron` 的网格，保留演员原位置、`MI_ApronReflectionView` 和无碰撞设置。用实际跟随镜头观察水边的倒影是否突然跳变。固定机位下，原本连成宽片的倒影被拆开，右侧露出更多湿石。最靠镜头的檐口在轮廓内仍有一段明显的斜线。
+
+实测贴水路线 62 次接触查询全部命中，数据与上一版逐项一致。林道 48 次向下查询和东墙八次横向查询也与上一版一致。正常跟随镜头最远到 X≈50.41 m。主机位水边个别露出的深色石面仍需补湿干过渡。

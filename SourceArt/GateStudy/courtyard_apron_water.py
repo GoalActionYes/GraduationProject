@@ -61,7 +61,7 @@ def grid_alpha(stone, x, z):
     return wet_or_gap, np.clip(alpha * breakup * 1.18, 0., 1.)
 
 
-def build_water(source, name, wet_region=None, near_length=5.05):
+def build_water(source, name, wet_region=None, near_length=5.05, shore_weight=None):
     positions, triangles, _, _ = read_surface(source)
     # Local X is lateral to the right and local Z is the original road length.
     x_axis = np.arange(.56, 2.88, STEP)
@@ -71,6 +71,10 @@ def build_water(source, name, wet_region=None, near_length=5.05):
     if wet_region is not None:
         stone[~wet_region(x, z)] = LEVEL + 1.
     wet, alpha = grid_alpha(stone, x, z)
+    if shore_weight is not None:
+        shore = shore_weight(x, z)
+        wet &= shore > .05
+        alpha *= shore
     indexed, verts, texcoords, colors, faces = {}, [], [], [], []
 
     def vertex(i, j):
