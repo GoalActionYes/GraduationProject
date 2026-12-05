@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenLeaningSlateUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenTroughAgingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -299,3 +299,13 @@
 3. 重烘焙两套倒影。左肩按 W 从 X≈14.53 m 行至约 21.11 m，78 次向下查询均命中。正常镜头另从出生点滚过月门，进入林中并制动。
 
 新主石的斜面能从跟随镜头读到，仍比参考中的石头规整。槽面偏亮，槽脚苔藓与碎屑也比参考弱。
+
+## 槽脚苔藓与贴地落叶
+
+[目标图与同机位前后](Evidence/RainGardenTroughAgingCompare.jpg) · [槽脚近拍和左肩试玩](Evidence/RainGardenTroughAgingPlay.jpg)
+
+1. 用[槽脚布置脚本](../SourceArt/GateStudy/courtyard_trough_aging.py) 读取当前铺石网格高度。苔藓分布贴着道路一侧的槽底，在槽端和断石旁加密。每团共用边缘顶点，中心略高，边缘颜色压暗。沿槽脚贴墙的苔藓收在底边约 6 cm 范围内。重建时先检查侧看有无浮离墙面的硬片。
+2. 落叶沿窝角和石缝分组，用原来的落叶贴地工具对当前石板取样。新演员 `Moss along the damp trough foot` 和 `Bamboo leaves caught at the trough and slate` 都关闭碰撞。把花槽材料的 `CourtyardStoneTint` 改为线性 RGB (0.79, 0.85, 0.92)，断石取 (0.89, 0.96, 1.04)。重新烘焙两套水面反射。
+3. 用 77° 主机位和左侧低机位拍前后，再从正常跟随镜头跑左肩和过门路线。左肩 78 次向下查询均命中，固定步长记录与上一版逐项一致。贴地落叶和苔藓在斜侧更清楚，主机位里主要读到槽脚边缘的细暗线。
+
+目标图的断石表面仍更破碎，槽脚植被也更细密。当前苔藓在近拍可辨，局部还能看到独立的几何边缘。
