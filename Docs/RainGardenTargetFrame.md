@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCanopyLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSaplingGroveUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -329,3 +329,12 @@
 3. 在 `MI_WornSlateRain` 把 `SlateRunoffStrength` 从 2.45 提到 3.48，`SlateRunoffWidth` 从 53 调到 56 cm。用球前选区看石缝与接触暗部，再从斜侧检查亮带是否随着观察方向衰减。随后重烘焙环境立方体和平面积水捕捉。
 4. 主机位中线湿石选区亮度中位值从 85 升到 92，AI 目标为 94。门洞选区中位值从 55 升到 139，AI 目标为 114。范围为 0–255。新版中央雾面仍偏平，远树枝层的可辨性低于目标。右侧水面的细亮倒影和前景高光上限也仍低于目标。
 5. 正常跟随镜头滚过月门，在竹径制动，最远到 X≈46.19 m，采样结束时前向速度为 0。另用同一套固定步长输入慢滚 3.50 m，160 次接触查询均命中，整条运动记录与此前的宽板版本逐项一致。8 秒录像由该次 UE 游戏画面按 20 帧每秒连续导出。
+
+## 月门中远层树列
+
+[目标图与同机位前后](Evidence/RainGardenSaplingGroveCompare.jpg) · [主机位原图](Evidence/RainGardenSaplingGroveUE.png) · [过门与林道机位](Evidence/RainGardenSaplingGrovePlay.jpg)
+
+1. 在 [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardGroveSaplings.blend) 分开编辑 Branches 和 Leaves。要重建网格时运行 [树列脚本](../SourceArt/GateStudy/courtyard_grove_saplings.py)，它复用现有树冠生成器，并为七棵树分别设置距离、横向偏移、高度、冠幅和树干半径。树根落在道路两边，冠幅错开。输出的两份 GLB 共用原点，方便在 UE 中同时移动枝干和树叶。
+2. 在 UE 的 `Target frame/03 Woodland beyond the gate/Sapling grove` 下，把枝干和叶冠两组放到 (4390, 0, 3) cm，枝干沿用林中杆材质，叶冠沿用原双面叶材质。两组关闭碰撞。门外低机位先看剪影，过门后再看根部与道路边线。
+3. 把 `Distant woodland air` 移到 (4925, 0, 117) cm，均匀缩放 2.48，径向和高度消光取 0.215 和 0.176，自发光线性 RGB 取 (1.07, 1.12, 1.01)。给后排叶冠加一盏低强度矩形面光 `Soft canopy bounce on the far saplings`。位置 (4190, −36, 495) cm，目标 (4920, 11, 155) cm，宽高 720 × 390 cm，衰减距离 1260 cm，强度 375，镜面系数 0。更新两套水面捕捉。
+4. 主机位门洞固定选区亮度中位值从 139 降至 101，AI 目标约 114。门洞上部能看到后排叶冠，下半部的远树仍弱于目标。记录同机位的湿石中位值由 92 变为 93。正常跟随镜头从入口穿门，进入新树列后到达 X≈50.36 m。沿林道左、中、右三条线做 48 次向下查询，全部命中地面。

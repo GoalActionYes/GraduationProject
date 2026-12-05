@@ -42,7 +42,7 @@ def spray(leaves, rng, root, heading, spread, tint):
               rng.uniform(-.13, .11), (*[value * tone for value in tint], 1.))
 
 
-def tree(trunks, leaves, rng, x, side, height, radius):
+def tree(trunks, leaves, rng, x, side, height, radius, trunk_radius=.105):
     root = np.array((x, -.23, side))
     lean = vector(rng.uniform(0, tau), rng.uniform(.17, .54), 0.)
     bark = (.118, .096, .061, 1.)
@@ -54,7 +54,8 @@ def tree(trunks, leaves, rng, x, side, height, radius):
 
     for j in range(7):
         a, b = j / 7., (j + 1) / 7.
-        tube(trunks, center(a), center(b), .105 * (1. - .89 * a), .105 * (1. - .89 * b), bark)
+        tube(trunks, center(a), center(b),
+             trunk_radius * (1. - .89 * a), trunk_radius * (1. - .89 * b), bark)
 
     turn = rng.uniform(0., tau)
     for j in range(10):
