@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandCrownUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSillUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -228,3 +228,13 @@
 2. 给 `Woodland wet slate` 使用专用实例 `MI_WoodlandStone`。调整 `WoodlandSkySheen` 0.32、`WoodlandRoughnessFloor` 0.46、`WoodlandDirectSpecular` 0.30 和 `WoodlandStoneTone` 0.79。缝底和石面分开看。`Woodland stone joint bed` 的新实例对应取 0.11、0.68、0.11 和 0.64，缝底碰撞保持开启。关掉树冠单独验证石板，避免把材质变化误认成新增树影。
 3. 在 `Distant woodland air` 对比五档雾光后，保留径向消光 0.27、高度消光 0.16、雾自发光线性 RGB (0.72, 0.75, 0.6825)。保存地图后重烘焙浅水平面和立方体反射。用原机位、林中机位和普通跟随镜头复拍。门洞内局部采样的石径中位亮度由 167 降到 140，远层背景由 138 降到 90，范围 0–255。
 4. 用正常时钟从出生点滚过月门，最远到 X≈46.16 m，最终采样速度约 −4.5 cm/s。穿门和林中截图里，路缘、瓷球与前进方向均可辨认。门洞左侧斜竹仍比目标更粗、更突出，近处草土交界也比目标生硬。
+
+## 门洞竹姿与土质路肩
+
+[目标与同机位门洞对照](Evidence/RainGardenSillCompare.jpg) · [门槛前后及正常跟随镜头](Evidence/RainGardenSillPlay.jpg)
+
+1. 固定正面机位，临时隐藏 `Gate bamboo culms` 和 `Gate bamboo leaf sprays`，判断遮挡来自哪组竹子。[门边竹林脚本](../SourceArt/GateStudy/courtyard_gate_bamboo.py) 将前两根的顶部横向偏移从 1.42、1.61 m 逐一收至 0.66、0.75 m，并收细竹竿。将竹竿和叶喷重导入原有两个静态网格，两者继续参与投影。保存后用主机位同时检查门洞视线和门槛竹影。
+2. 用低位镜头看门后两侧与树林旧地形的交界。[路肩脚本](../SourceArt/GateStudy/courtyard_woodland_verge.py) 按现有林径的中心和坡度定位内沿，向外覆盖两侧露出的灰色底板，沿行进方向与旧地形混合。灰色底板与林径缝底继续提供原有碰撞。新土面与碎石挂在 `Target frame/03 Woodland beyond the gate/Sill and loam verge`，均关闭碰撞。
+3. 复用林地土壤的贴图，`M_WoodlandSillLoam` 的颜色乘线性 RGB (0.64, 0.72, 0.63)，再按土面高度布置六簇小蕨。更新平面和立方体倒影，用同机位检查底板露出范围，然后切回正常跟随镜头滚过月门。
+
+这轮解决了穿门近看时明显的灰色底板露出。与目标图相比，门圈和左侧墙面的明暗反差还是偏大，近景石路的湿反射仍偏碎。
