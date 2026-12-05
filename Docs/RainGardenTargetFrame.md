@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandWalkUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenRunoffUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
@@ -121,3 +121,13 @@
 3. 重新烘焙环境立方体和原审片机位的平面倒影。用原 77° 机位检查真实改动，另外试拍 X=1200、Z=192 cm、Pitch −10.8°，把 50 cm 球放在 X=1720 cm。试拍图里球更小、更靠近目标画面位置，正常跟随相机仍沿用可玩设置。新 AI 目标稿的右侧水带更亮、反射竹影更多，左侧建筑、门外天光和石板密度也有差距。
 
 正常时钟下从出生点按 W 穿门，在 X≈45.9 m 开始反向制动，最远到 46.15 m，采样结束仍停在石径上。固定步长慢滚另用于量接缝，正常试玩用来判断路线和镜头。
+
+## 右侧浅水与竹影
+
+[固定机位与斜侧前后对照](Evidence/RainGardenRunoffBeforeAfter.jpg) · [两层倒影诊断](Evidence/RainGardenRunoffReflectionStudy.jpg) · [浅水边缘试玩](Evidence/RainGardenRunoffSidePlay.png)
+
+1. 先只切换反射来源。固定机位提高平面倒影增益能看见墙和叶片。机位向前、向左移动后，平面倒影逐渐淡出，水里主要靠立方体反射看清竹竿与光线。单独隐藏池面可核对下方石色和沟底高度。
+2. 用 [浅沟生成脚本](../SourceArt/GateStudy/courtyard_apron_runoff.py) 在原侧边低洼之间加窄而浅的连接。沿路用 12 组采样点定义沟心、宽度和深度，轻微扰动边缘。程序用同一个深度函数生成石面、池面和下方支撑。和旧石路逐点比对，Y≤75 cm 的 11,569 个顶点及三角形索引一致。池面最大连通片沿行进方向从约 1.72 m 延长到 8.45 m。
+3. 在 `MI_ApronReflectionView` 调 `RunoffCubeGain`、`PlanarReflectionGain`、`PlanarReflectionWeight`、`RunoffEdgeCoverage`。本轮取 3.35、8.7、0.83、0.80。前两项分别调两套实景捕捉的亮度，第三项限制固定机位的倒影权重，最后一项控制水面遮住石纹的程度。先调雨水里能否辨认竹竿，再检查浅边是否还能看见石缝。修改景物或审片相机后，重拍两套倒影。
+
+固定步长侧线实测，瓷球从 X≈15.1 m 越过湿石路到约 20.7 m。入水段球心最低约 20.9 cm，球心向下射线仍能命中石面。正常时钟下另从出生点滚过月门并在林中制动，最远到约 46.15 m。

@@ -39,14 +39,14 @@ def depressions(x, y):
     return depth * stable_lane
 
 
-def build_foundation():
+def build_foundation(depth_at=depressions, name="CourtyardBasinFoundation", fine_start=15.6):
     # Match the original Path base extents. Use a fine grid only near the wells.
-    xs = np.unique(np.round(np.r_[np.arange(-2.6, 15.6, .65), np.arange(15.6, 24.6, .11),
+    xs = np.unique(np.round(np.r_[np.arange(-2.6, fine_start, .65), np.arange(fine_start, 24.6, .11),
                                   np.arange(24.6, 31., .65), 31.], 4))
     ys = np.unique(np.round(np.r_[np.arange(-5.4, .75, .64), np.arange(.75, 3.3, .088),
                                   np.arange(3.3, 5.4, .48), 5.4], 4))
     x, y = np.meshgrid(xs, ys, indexing="ij")
-    h = -1.10 * depressions(x, y)
+    h = -1.10 * depth_at(x, y)
     vertices = np.stack([x, h, y], axis=-1).reshape(-1, 3).tolist()
     uv = np.stack([x * .5, y * .5], axis=-1).reshape(-1, 2).tolist()
     width = len(ys)
@@ -68,7 +68,7 @@ def build_foundation():
     for i, n in enumerate(edge):
         j = (i + 1) % len(edge)
         indices.extend(((n, base+i, base+j), (n, base+j, edge[j])))
-    mesh("CourtyardBasinFoundation", vertices, indices, uv)
+    mesh(name, vertices, indices, uv)
 
 
 def main():
