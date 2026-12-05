@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronCapturedSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateBankBambooUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -690,3 +690,12 @@
 3. 在 M_ApronReflectionView 的镜像混合 Custom 节点，插入[亮天反射片段](../SourceArt/GateStudy/apron_captured_skylight.hlsl)。用清晰镜像的亮度保留竹梢剪影，用水深顶点色和有效投影范围控制补光。MI_ApronReflectionView 的 ApronCapturedSkylight 取 4.60，PlanarReflectionWeight 取 0.82，PlanarReflectionGain 取 19.2，ApronSkyOpeningGain 取 25，ApronCaptureDetail 取 1.08，RunoffEdgeCoverage 取 0.91。SM6 下复测可正常显示。
 4. 同机位 1920 × 1080 图中，近水固定选区的 8 位亮度第 90 百分位由约 67 到 75，目标约 76。中段水迹由约 79 到 87，目标约 87。两个选区的中位值都被抬高，最亮的第 98 百分位仍低于目标，实拍仍显灰。近水可见细长竹影，中段水迹仍断续偏暗。贴水侧看变化较小。
 5. 跟随镜头沿水边从 X≈14.20 m 滚至 19.40 m，62 个地面接触采样与同起点的前版逐项一致。全路线从出生点 X≈9.23 m 到林中 X≈48.96 m，432 个采样与上一版一致。实录由 62 张运行截图编码，解码时长 3.1 秒。
+
+## 月门两侧竹枝的层次
+
+[目标与同机位前后对比](Evidence/RainGardenGateBankBambooCompare.jpg) · [门槛与林径近景](Evidence/RainGardenGateBankBambooPlay.jpg) · [林中滚动实录](Evidence/RainGardenGateBankBambooRoll.mp4) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardGateBankBamboo.blend)
+
+1. 结合已有的分组隐藏测试与当前截图，确认门侧竹叶一排排伸入洞口，压住了更远的树干。在[门侧竹组建模脚本](../SourceArt/GateStudy/courtyard_gate_bamboo.py)中沿用八根主竿的根位与弯曲。错开枝条高度和方位，将伸向道路一侧的枝条限制在 26–47 cm，向外保留 43–74 cm。单组叶片减少，长度、宽度和翘曲角度在相邻叶片间变化。
+2. 将主竿和叶片 GLB 重导入 GateBamboo 下的两个原网格，使用原演员变换和材质。保留原有无碰撞设置以及独立的门槛投影竹枝。更新庭院、浅水平面和浅水立方体反射。
+3. 在庭院、门槛和林径机位比较原光、林冠下回光、高位宽面光与林侧回光。后三档会提高部分近处叶片的亮度，并在庭院机位压暗远处林径。本次采用原光位。新版门洞中段选区的 8 位亮度中位值为约 82，上一版约 88，目标约 110。门洞内看得见更多连续的枝干，右侧一处树干和叶片仍偏亮，远端林径灰暗。
+4. 用实际跟随镜头在林中从 X≈41.89 m 滚至 46.50 m，57 次地面接触均与同起点前版一致。实录由这次运行的 57 张画面编码、解码复核，共 2.85 秒。从出生点穿过月门到 X≈48.96 m 的 432 次接触也与上一版逐项一致。

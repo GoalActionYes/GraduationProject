@@ -1,5 +1,5 @@
 """Model the sparse gate-side bamboo that casts light across the near stones."""
-from math import cos, sin
+from math import cos, sin, tau
 from random import Random
 
 import numpy as np
@@ -24,7 +24,7 @@ CULMS = (
 def build(culms=CULMS, stem_name="CourtyardGateSideCulms", foliage_name="CourtyardGateSideSprays"):
     rng = Random(270498)
     stem, foliage = Surface(), Surface()
-    for x,z,height,lean_x,lean_z,radius in culms:
+    for stem_index, (x,z,height,lean_x,lean_z,radius) in enumerate(culms):
         root = np.array((x,-.21,z))
         drift = np.array((lean_x,0,lean_z))
         green = rng.uniform(.77,1.05)
@@ -42,25 +42,32 @@ def build(culms=CULMS, stem_name="CourtyardGateSideCulms", foliage_name="Courtya
             tube(stem,position(a),position(b),r,radius*(1.-.68*b),bark)
             tube(stem,position(a),position(a+.004),r*1.11,r*1.11,(.08,.115,.042,1.))
 
-        # The open side bears a few sparse sprays at the heights struck by the key light.
-        for level,t in enumerate((.41,.50,.59,.71,.83)):
+        # Vary both height and azimuth so neighboring culms do not form
+        # parallel shelves of leaves across the gate opening.
+        phase = rng.uniform(0., tau)
+        for level, height_fraction in enumerate((.43,.56,.69,.80,.90)):
+            if level == (stem_index + 1) % 5:
+                continue
+            t = height_fraction + rng.uniform(-.040, .037)
             base = position(t)
-            length = rng.uniform(.52,.82)
-            heading = (.96 if z<0 else -.96) + (-1)**level*rng.uniform(.09,.61)
-            branch = np.array((cos(heading)*length,rng.uniform(.075,.235),sin(heading)*length))
+            heading = phase + 2.39 * level + rng.uniform(-.28, .28)
+            points_inward = sin(heading)*z < 0.
+            length = rng.uniform(.26,.47) if points_inward else rng.uniform(.43,.74)
+            branch = np.array((cos(heading)*length,rng.uniform(.085,.31),sin(heading)*length))
             tube(stem,base,base+branch*.48,radius*.35,.009,bark)
             tube(stem,base+branch*.48,base+branch,.009,.0035,bark)
-            for twig in range(3):
-                first = base+branch*(.30+.23*twig)
+            for twig, twig_fraction in enumerate((.36,.67,.89)):
+                first = base + branch*twig_fraction
                 spread = heading + (-1)**twig*rng.uniform(.54,1.01)
-                travel = np.array((.22*cos(spread),.04,.22*sin(spread)))
+                shoot = rng.uniform(.13,.25)
+                travel = np.array((shoot*cos(spread),rng.uniform(-.016,.096),shoot*sin(spread)))
                 tube(stem,first,first+travel,.004,.0018,bark)
-                for blade in range(4):
-                    place = first+travel*(.20+.25*blade)
+                for blade, leaf_fraction in enumerate((.23,.50,.78)):
+                    place = first + travel*leaf_fraction
                     shade = rng.uniform(.76,1.24)
-                    tint = (.133*shade,.218*shade,.067*shade,1.)
+                    tint = (.107*shade,.163*shade,.059*shade,1.)
                     lance(foliage,place,spread+(-1)**blade*rng.uniform(.35,.86),
-                          rng.uniform(.159,.283),rng.uniform(.023,.042),rng.uniform(-.06,.018),tint)
+                          rng.uniform(.124,.232),rng.uniform(.015,.033),rng.uniform(-.095,.064),tint)
 
     stem.export(stem_name)
     foliage.export(foliage_name)
