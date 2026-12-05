@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateBankBambooUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandWalkLampUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -699,3 +699,12 @@
 2. 将主竿和叶片 GLB 重导入 GateBamboo 下的两个原网格，使用原演员变换和材质。保留原有无碰撞设置以及独立的门槛投影竹枝。更新庭院、浅水平面和浅水立方体反射。
 3. 在庭院、门槛和林径机位比较原光、林冠下回光、高位宽面光与林侧回光。后三档会提高部分近处叶片的亮度，并在庭院机位压暗远处林径。本次采用原光位。新版门洞中段选区的 8 位亮度中位值为约 82，上一版约 88，目标约 110。门洞内看得见更多连续的枝干，右侧一处树干和叶片仍偏亮，远端林径灰暗。
 4. 用实际跟随镜头在林中从 X≈41.89 m 滚至 46.50 m，57 次地面接触均与同起点前版一致。实录由这次运行的 57 张画面编码、解码复核，共 2.85 秒。从出生点穿过月门到 X≈48.96 m 的 432 次接触也与上一版逐项一致。
+
+## 从月门接入林径的地面回光
+
+[目标与同机位前后对比](Evidence/RainGardenWoodlandWalkLampCompare.jpg) · [门槛和林中机位](Evidence/RainGardenWoodlandWalkLampPlay.jpg) · [林中滚动实录](Evidence/RainGardenWoodlandWalkLampRoll.mp4)
+
+1. 固定庭院相机，按门槛后近处、中段和后段取样。先试林中较远的柔光，再把灯向月门一侧移，并比较低位侧掠和宽面光。最终选择覆盖更宽的光位，让门槛的亮斑有一段过渡到林中石板。
+2. 在 Woodland wet slate 的网格组件 Lighting Channels 保留通道 0，并启用通道 2。新增矩形灯 Open canopy bounce on the woodland walk，只启用通道 2。灯设为 Movable，位置 (3970, −95, 352) cm，照向 (3570, 10, 4) cm。宽高取 510 × 275 cm，半径 1000 cm，强度 1125，线性色 (0.95, 0.98, 1.00)。镜面系数 0.065，关闭该灯的阴影，让原灯继续提供树影与门槛明暗。重拍庭院、浅水平面和浅水立方体反射。
+3. 在 1920 × 1080 审片机位取 x945–986。林径中段 y389–401 的 8 位亮度中位值从约 50 到 100，目标约 97。再靠近门槛一段 y402–418 从约 48 到 75，目标约 95。门槛 y426–447 约 157，变化小于 1，目标约 128。门洞后方仍偏暗，右侧近树高光依然明显。
+4. 独立游戏沿林径 X≈41.89–46.50 m 记录 57 次命中，路径与上一版一致。连续从出生点滚过月门到 X≈48.96 m 的 432 次接触也一致。林中实录以 20 帧每秒编码，解码核对 57 帧、2.85 秒。
