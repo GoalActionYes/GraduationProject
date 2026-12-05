@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFinalArtMatchUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenNearSlateUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -209,3 +209,13 @@
 3. 同机位右侧白斑选区 (1120, 500) 至 (1280, 550) 的屏幕亮度中位值从 187 降到 129，范围 0–255。另抬高审片镜头并将球沿路向前放 90 cm，画面上球更小、更接近 AI 目标构图。正常跟随镜头从 X≈9.23 m 穿过月门，到达 X≈46.17 m 后制动，最终采样 X≈45.47 m、纵向速度约 −4.1 cm/s。
 
 对照目标图仍可见三处差距。近景石板边缝比目标宽、受光更均匀。右侧浅水退去白斑后，细竹影仍偏弱。门后石路比参考亮，后层树冠细节偏少。
+
+## 近景铺石的板缝与湿度
+
+[目标图及同机位前后对照](Evidence/RainGardenNearSlateCompare.jpg) · [普通跟随镜头慢滚](Evidence/RainGardenNearSlateSlowRoll.mp4)
+
+1. 先锁主审片相机与球位。放大球底下方的三排板缝，分别看开口宽度、缺角和缝底高度。[铺石脚本](../SourceArt/GateStudy/courtyard_worn_paving.py) 的 `close_joint_weight` 将调整限制在近段路面，并在右侧浅水前渐退。在权重为 1 的区域，将板缝边缘的原始间距缩减 48%，缺角幅度缩减 60%，缝底抬高 10 mm。运行 `stones(grade_sampler())` 与 `joints(grade_sampler())` 重建两份可见网格，重导入 `RightForecourt` 下同名静态网格。检查演员沿用 `NoCollision`，支撑仍由原碰撞网格负责。
+2. 在 `M_WornSlateRain` 中，从世界坐标取湿度变化，接在原 Roughness 与 Normal 输出前。打开 `MI_WornSlateRain`，在主机位和右斜机位比较湿度强弱，确认湿石仍读得到纹理。当前 `SlateDampContrast` 取 0.28，`SlateWornRelief` 取 0.80。这个调整改变近处石板的粗糙度与法线，右侧积水仍使用原来的裁切水面。
+3. 重拍相同球位与镜头，再从普通跟随镜头慢滚。此轮固定步长下行进约 3.50 m，绕主要滚动轴约 2.38 圈，160 次向下采样均命中碰撞面。相邻采样球心最大高差约 1.89 mm，记录与上次铺石版逐项一致。慢滚结束后继续向前越过月门。
+
+目标图里的石板还更宽长，近处湿光也更连续。当前画面仍能看到较密的横缝和偏斜向的扫描纹理。

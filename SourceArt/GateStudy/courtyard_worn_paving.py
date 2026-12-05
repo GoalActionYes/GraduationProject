@@ -69,6 +69,11 @@ def sample_edge(length):
     return np.r_[0., np.linspace(.018,length-.018,divisions), length]/length
 
 
+def close_joint_weight(x, y):
+    """Blend the tighter dry-lane joints out before the right-hand water mesh."""
+    return float(smooth((20.1-x)/2.1)*smooth((.76-y)/.66))
+
+
 def stones(grade):
     rng = Random(512614)
     vertices, triangles, uv, colors = [], [], [], []
@@ -95,16 +100,17 @@ def stones(grade):
                 for t in column_samples:
                     x = row+longitudinal_gap+(depth-2*longitudinal_gap)*s
                     y = left+lateral_gap+(width-2*lateral_gap)*t
+                    close = close_joint_weight(x, y)
                     corner = max(0.,1-min(s,1-s)*depth/.13)*max(0.,1-min(t,1-t)*width/.12)
-                    x += (1-2*s)*corner*worn*.62
-                    y += (1-2*t)*corner*worn
+                    x += (1-2*s)*(corner*worn*.62*(1.-.60*close)-longitudinal_gap*.48*close)
+                    y += (1-2*t)*(corner*worn*(1.-.60*close)-lateral_gap*.48*close)
                     x,y = outline(x,y)
                     x = min(END-.001,max(START+.001,x))
                     y = min(HALF_WIDTH,max(-HALF_WIDTH,y))
                     edge = min(s*depth,(1-s)*depth,t*width,(1-t)*width)
                     rim = max(0.,1-edge/.019)
                     relief = .0017*sin(9*x+3*y+phase) + .0010*sin(16*x-8*y)
-                    z = grade(x,y) + relief - rim*rng.uniform(.0025,.005)
+                    z = grade(x,y) + relief - rim*rng.uniform(.0025,.005)*(1.-.63*close)
                     vertices.append((y,z,MESH_ORIGIN_X-x))
                     uv.append((u0+y*.93,v0+x*.93))
                     wet = min(.98,max(.22,.60+6*float(east_drainage(x,y))+.18*sin(2.2*x-.7*y+phase)))
@@ -138,7 +144,8 @@ def stones(grade):
 
 def joints(grade):
     x,y = np.meshgrid(np.linspace(START,END,170),np.linspace(-HALF_WIDTH,HALF_WIDTH,80))
-    vertices = [(b,grade(a,b)-.019,MESH_ORIGIN_X-a) for a,b in zip(x.flat,y.flat)]
+    vertices = [(b,grade(a,b)-.019+.010*close_joint_weight(a,b),MESH_ORIGIN_X-a)
+                for a,b in zip(x.flat,y.flat)]
     ids = np.arange(x.size).reshape(x.shape)
     a,b,c,d = ids[:-1,:-1],ids[:-1,1:],ids[1:,:-1],ids[1:,1:]
     faces = np.concatenate((np.stack((a,c,b),-1).reshape(-1,3),
