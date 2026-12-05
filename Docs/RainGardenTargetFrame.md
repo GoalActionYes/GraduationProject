@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWindowBroadleafUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCurvedCanopiesUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -644,3 +644,12 @@
 3. 将近门四簇竹子横向分别向外乘 1.28、1.28、1.14、1.14，连续竹林的杆和叶横向扩大 12%。将 Distant woodland air 放到 (5250, 0, 122) cm，均匀缩放 2.44，径向消光 0.194、高度消光 0.151、衰减 2.90，自发光线性 RGB (1.25, 1.36, 1.46)。将 Glade rear skylight 放到 (5790, −54, 412) cm，照向 (4980, 29, 18) cm，尺寸 620 × 350 cm，强度 1120。重烘焙立方体和平面反射。
 4. 最终版固定主机位能看到两侧较完整的阔叶树干，后排亮斑从林径机位也能读到。门洞中下部固定选区的亮度中位值由 95 降至 84，目标约 109，此处仍偏暗。近处竹叶的大片水平形状也比目标更明显。
 5. 从门前正常跟随镜头滚到林中，X≈23.70–48.98 m 的 275 次地面接触查询均命中。林中实录包含 57 个实际运行帧，以 20 帧每秒编码并复核，共 2.85 秒。
+
+## 林径近处的曲面叶与透光
+
+[仰拍的原叶、曲面与材质对比](Evidence/RainGardenCurvedCanopiesCompare.jpg) · [目标与整帧对照](Evidence/RainGardenCurvedCanopiesFrame.jpg) · [林中滚动实录](Evidence/RainGardenCurvedCanopiesRoll.mp4) · [Blender 曲面叶原件](../SourceArt/GateStudy/DCC/CourtyardCurvedCanopies.blend)
+
+1. 固定林径机位逐组关闭叶片显示。镜头上方最显眼的平面叶来自 Moon gate grove sapling leaves。右侧还有 Broadleaf woodland crowns 的近叶，两组都使用原有两面透光材质。
+2. 运行[曲面叶脚本](../SourceArt/GateStudy/courtyard_curved_canopies.py)。从原 GLB 逐片读取叶柄端、叶尖和原横向轴，保留叶柄端和远处叶片。两组分别重建近处 2,998 和 5,482 片。沿叶长增加五道截面，收窄叶缘，让叶脉微隆并加入少量不对称弯曲。重导入后只替换这两组无碰撞的叶片网格，保留原枝干和演员变换。
+3. 复制原材质，给两组叶片绑定 M_CurvedWoodlandLeaf。把[叶脉片段](../SourceArt/GateStudy/woodland_leaf_veins.hlsl)接到 Base Color 原输出后，以 UV 描出较淡的主脉和侧脉，随像素覆盖范围衰减。Subsurface Color 的原输出按线性 RGB (0.76, 0.66, 0.72) 降低透射亮度。重烘两套反射。
+4. 仰拍里，原先的直边大叶出现更圆滑的外沿和明暗过渡，顺路看时天空缝隙没有封住。两组源网格三角形从约 5.5 万增至 19.0 万。这次复测的是运行和地面接触，帧耗还没有做独立基准。林中跟随镜头 57 次地面接触与上一版逐项一致，2.85 秒实录由 57 个运行帧编码并解码核对。

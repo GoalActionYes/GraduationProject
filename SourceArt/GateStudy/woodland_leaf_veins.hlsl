@@ -1,0 +1,11 @@
+float flank = abs(UV.x - .5);
+float tipGate = smoothstep(.05,.16,UV.y)*(1.-smoothstep(.81,.98,UV.y));
+float screenSpan = max(fwidth(UV.x), fwidth(UV.y));
+float readable = 1.-smoothstep(.035,.12,screenSpan);
+float midribWidth = .009 + .009*(1.-UV.y);
+float midrib = 1.-smoothstep(midribWidth,midribWidth+.008+screenSpan,flank);
+float stroke = UV.y*5.8 - flank*(1.36+.75*flank);
+float rib = 1.-smoothstep(.036,.099+screenSpan,abs(frac(stroke+.50)-.50));
+rib *= smoothstep(.025,.12,flank)*(1.-smoothstep(.32,.48,flank));
+float growth = .94+.06*sin(UV.y*9.+UV.x*4.)*sin(UV.x*8.-UV.y*7.);
+return Base*growth*(1.+tipGate*readable*(.20*midrib+.085*rib));
