@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenRightForecourtUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenGateLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
@@ -171,3 +171,13 @@
 2. 在 [铺石脚本](../SourceArt/GateStudy/courtyard_worn_paving.py) 调 `east_drainage` 里的浅沟中心、宽度和深度。此轮把有水的近端从 X≈15.30 m 延至约 14.46 m。用同一地形函数更新可见石板、池面、近端碰撞支撑和基础。中线一带 11,625 个支撑顶点逐点保持一致，右侧的 276 个点最多下沉约 3.57 cm。
 3. 重烘焙平面与立方体反射，分别看固定视角和转向后的竹影。比较四组亮度和权重后，`PlanarReflectionWeight`、`PlanarReflectionGain`、`RunoffCubeGain`、`RunoffEdgeCoverage` 设为 0.66、13.9、5.0、0.81。固定机位能看见墙和竹竿，斜侧看时保留窄水边和石缝。
 4. 用横向射线确认石槽实体在路肩外，然后沿延长后的浅沟滚过一次。实测近处浅沟段球心最低约 22.6 cm，向下射线一直命中，仍能接着向前滚。正常时钟下另穿过月门，在林中石径上停稳。
+
+## 月门来光与林中空气
+
+[同机位来光对照](Evidence/RainGardenGateLightCompare.jpg) · [灯光方案试拍](Evidence/RainGardenGateLightTrial.jpg) · [门槛、斜侧水面与正常镜头](Evidence/RainGardenGateLightDetail.jpg)
+
+1. 固定 77° 机位，先比较倒过来的方向光、门后的矩形光和两者混合。单独增加方向光时，光斑容易移到球前方；单独用很强的矩形光时，门槛附近石纹过亮。最后把矩形光移到 (3130, −117, 318) cm，照向 (2320, 56, 0) cm。光源约 152 × 108 cm、强度 570、衰减半径 1500 cm，开启阴影并将镜面系数保持在 0.12。光源范围和方向先用门洞轮廓定位，再用湿石上的光斑验收。
+2. 天空材质的 `GateSkyGain` 只抬高朝向门洞的天际亮部。把它调到 10.2 后，在原来的林中雾体上比较远景薄雾的自发光，最终取线性 RGB (0.94, 0.98, 0.90)。门洞里依然能分辨近处深色的竹叶和更淡的远端竹竿。石板材质的 `SlateBaseTone` 取 0.71，用来收住整体路面亮度。
+3. 保存灯光后重拍平面和立方体倒影。比较门洞上缘、门槛处石纹、球底附近与右侧浅水这四处，再从出生点滚过门洞，确认光照变化时球仍然好辨认。
+
+同机位 PNG 的门洞上方采样中位亮度从约 124 升到 218，目标约 232。门洞中部由约 64 升到 137，目标约 159。数值为屏幕 RGB 加权值，范围 0–255。正常时钟下从出生点滚过门槛，最远到 X≈46.15 m，最终停在林中石径上。
