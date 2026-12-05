@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenDistantGladeUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandWindowUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -442,3 +442,14 @@
 固定门洞选区的屏幕亮度中位值从约 101 降到 89，AI 目标约 114。当前版以保住树干的对比为先，门洞整体亮度仍要通过天光和植被受光继续补足。
 
 新版跟随镜头从出生点滚过月门，到达 X≈50.36 m 后反向制动，采样结束时仍以约 6.7 cm/s 向后缓移。48 次林道地面查询全部命中，结果与此前逐项一致。贴水侧线的 62 个采样也与此前一致。
+
+## 疏开林间视线与补光
+
+[目标图与同机位前后](Evidence/RainGardenWoodlandWindowCompare.jpg) · [穿门与林径实拍](Evidence/RainGardenWoodlandWindowPlay.jpg)
+
+1. 以主相机和林径低机位做对照。依次测试原样、仅疏开近竹、扩宽中段树列、以及扩宽后加光。另试整体抬高枝冠。从庭院看，抬高后一部分叶片到了门洞上缘，反而盖住原有天光。
+2. 在世界大纲 `Target frame/03 Woodland beyond the gate` 找到近门竹、连续竹林、中段阔叶和小树、深处远景。枝干和叶片用同一组变换。以中线 Y=0 为支点，分别将近竹、中段树列、深处植被的横向位置和横向缩放乘以 1.38、1.55、1.11。高度沿用原版。操作前记录源变换，避免反复把相同倍率叠加到已修改的演员上。
+3. 保留原雾参数，将 `Diffuse skylight above the woodland clearing` 的强度从 760 调到 920，`Glade rear skylight` 从 572 调到 755。前者负责让林径过门后的侧边显出来，后者给深处树干和低灌木一点分离度。最后更新立方体与两处平面水面捕捉。
+4. 终版保住了门洞上缘的亮区，林径两侧和中段树干更好辨认。目标图里的蓝灰天空面积仍更大。继续靠提高林中灯强度会先把叶子照亮。后续要从模型里单独疏开伸入窗口的枝叶，再判断天空和石路反光。
+
+门洞同一选区的屏幕亮度中位值由 89 到 98，目标约 114。正常跟随镜头最远滚到 X≈50.36 m，随后反向制动。林径 48 次向下查询和浅水路线 62 次采样的结果均与上一版逐项一致。
