@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenCeladonUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenGateBambooUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
@@ -189,3 +189,13 @@
 1. [开片烘焙脚本](../SourceArt/GateStudy/courtyard_celadon_masks.py) 用三维球面采样生成两级细裂纹。导入为线性 RGB 遮罩。R 存局部窑斑，G 存釉厚的起伏，B 存开片强度。通过 50 cm 瓷球的 UV 显示，开片随网格转动。跨 U 首尾列的差值与普通相邻列相近。
 2. 在地图专用的 `MI_CourtyardCeladon` 调 `CrazeStrength`，最终取 0.60。暗部轻微提亮由 `CourtyardBounce` 控制，最终取 0.29，实际接到 `Make Material Attributes` 的 Emissive 输入。球体侧面的反照稍强，朝下的球底随法线衰减。对照暗面开关时固定灯光、球位和方向，先看能否读到釉色，再看球底接触阴影是否仍完整。
 3. 用固定步长录制慢滚，实测约 3.50 m，累计转动约 2.38 圈，跨缝时相邻采样的球心高差约 1.24 mm。正常跟随镜头另验证从出生点穿过月门并制动。固定截图中，球的暗面采样中位亮度由约 23 升到 40，范围 0–255。
+
+## 月洞门口的竹影
+
+[整帧与原始目标对照](Evidence/RainGardenGateBambooCompare.jpg) · [同机位投影开关](Evidence/RainGardenGateBambooShadowAB.jpg) · [正常镜头过门](Evidence/RainGardenGateBambooPlay.jpg)
+
+1. [门边竹林建模脚本](../SourceArt/GateStudy/courtyard_gate_bamboo.py) 把八根竹竿和叶片拆成两个网格。最近的竹根与路线中心相距约 1.36 m。靠门的两根在上部往开口内倾，反向延长光源到竹竿的直线，就能预估影子落在哪几排石板上。调整后的演员放在 `Target frame/10 Light through the moon gate/Gate bamboo`，枝、叶都参与投影。
+2. 对比宽、中、窄三种矩形光尺寸后，保留 34 × 29 cm 的光源。保持光源位置，在同一机位切换两个网格的 `Cast Shadow`，门槛左侧会出现竹竿和枝叶的断续投影，右侧浅水继续能映出门后的来光。
+3. 新增景物后重烘焙立方体与平面倒影。用固定镜头比影子，再用正常跟随镜头看瓷球经过明暗交界时，球和湿石纹理是否持续可见。
+
+正常时钟下从出生点滚过月门，最远到 X≈46.16 m，最后停在竹林石径上。投影开关对照中的细影集中在门槛近端与左半幅石路，仍比参考更软。右侧湿光的部分区域偏白，竹影在亮倒影上的细节还有差距。
