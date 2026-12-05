@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateRunoffUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFacadeUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -249,3 +249,13 @@
 4. 从普通跟随镜头慢滚 8 秒。160 次接触采样均命中，运动记录与近景铺石版逐项一致。继续向前通过月洞门。固定实拍中的湿光轮廓比 AI 目标更软，近处扫描石纹和板块比例仍有差距。
 
 同机位实拍中，球右下方湿区的亮度中位值由 84 升至 124，紧邻的石面由 88 升至 91。AI 目标图在对应开口和球位下的两处采样分别为 123 和 84。数值为屏幕亮度，范围 0–255，只用于比较这两处石面。
+
+## 月门石圈与灰泥立面
+
+[目标图和 UE 同机位前后](Evidence/RainGardenFacadeCompare.jpg) · [两处斜看与正常穿门](Evidence/RainGardenFacadePlay.jpg)
+
+1. 先只调整 `Plaster bounce`，在 380 和 720 两档之间比较石圈、暗灰泥与球的明暗。最终把矩形光放在 (1920, 98, 335) cm，照向 (2580, −92, 183) cm，尺寸 370 × 260 cm，强度 455。把 `Gate plaster graze` 放在 (1455, 15, 355) cm，照向 (1560, −419, 174) cm，尺寸 49 × 45 cm，强度 210。两灯关闭镜面响应并开启投影。左侧原有天光补光强度取 183。
+2. 在 `M_WestWallLimeNeutral` 和 `M_MoonGateLimePlaster` 的 Base Color 末端压低扫描色差，顶部向中性灰泥色过渡，墙脚继续由原来的湿度分支控制。两处 `LimeToneBlend` 分别取 0.18 和 0.17。复拍左斜机位确认剥落边缘、墙脚泥痕和石块厚度都能读出来。
+3. 复拍门洞、球和近景湿石。此次固定画面上，门圈选区亮度中位值从 27 升到 62，侧墙选区从 85 升到 117，前景湿亮区从 124 降到 99。范围 0–255。另试 3.20–4.65 档湿膜增益，较高增益开始压住细纹，保留 2.45。重新烘焙平面与立方体反射后，用正常镜头从出生点穿过月门并制动，最远到 X≈46.17 m。
+
+墙面竹叶的投影仍弱，开关投影对照只能在左斜角见到小范围变化，主机位的变化接近重复截图本身的波动。参考图还有更清楚的叶影，露石的剥落轮廓也比当前更自然。
