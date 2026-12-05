@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFracturedWestSlateUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestSeatedTroughUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -539,3 +539,14 @@
 4. 新版的石边有细小凹凸，断石和支撑片的关系更好读。目标图的断面粗糙度变化更强，花槽上缘的接缝也更窄，仍是左前景最明显的两处差距。
 
 终版贴左路线实测 78 次向下查询全部命中，轨迹与此前一致。左侧 6 条横向查询仍命中原花槽与断石碰撞，右侧 62 个记录点也与上一版逐项一致。本轮中线跟随镜头到达林径约 50.36 m。
+
+## 西侧花槽的压顶接合
+
+[目标与同机位实拍](Evidence/RainGardenWestSeatedTroughCompare.jpg) · [近拍对照与贴左试玩](Evidence/RainGardenWestSeatedTroughPlay.jpg) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardLaidWestTrough.blend)
+
+1. 锁定左侧低机位。临路的压顶下原有粗黑带，主要是压顶挑口投到槽身而形成的阴影。第一轮只把槽身补到压顶下，黑带仍在，说明还需要缩短挑口。
+2. 运行[花槽建模脚本](../SourceArt/GateStudy/courtyard_laid_trough.py)。用连续的断面搭起槽身临路侧，在压顶下只留一条浅接缝。把外挑减至几毫米。槽内土面、竹根位置、压顶上缘的总体高度沿用现有布置。
+3. 导入 `CourtyardLaidWestTrough`，放在原花槽的变换位置，使用原石材实例。将原花槽留在 `Trough Collision` 文件夹并关掉网格可见性。新网格关闭碰撞。重新烘焙庭院立方体、浅水专用立方体和两张平面镜像。
+4. 用同一低机位切换新旧模型，查看压顶、槽身、槽脚苔色和新断石远近是否接得上。参考图的槽身有更多细小破损和潮痕，新版的侧面仍显得更规整。
+
+固定低机位沿槽身取样，黑带的纵向厚度中位值从约 29.5 像素降至 4 像素。贴左的 78 个接触采样、右侧的 62 个采样和左侧 6 条横向碰撞查询与上一版一致。正常跟随镜头穿门后最远到 X≈50.37 m。
