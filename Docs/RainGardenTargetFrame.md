@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCurvedCanopiesUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlatePatchGlintsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -653,3 +653,12 @@
 2. 运行[曲面叶脚本](../SourceArt/GateStudy/courtyard_curved_canopies.py)。从原 GLB 逐片读取叶柄端、叶尖和原横向轴，保留叶柄端和远处叶片。两组分别重建近处 2,998 和 5,482 片。沿叶长增加五道截面，收窄叶缘，让叶脉微隆并加入少量不对称弯曲。重导入后只替换这两组无碰撞的叶片网格，保留原枝干和演员变换。
 3. 复制原材质，给两组叶片绑定 M_CurvedWoodlandLeaf。把[叶脉片段](../SourceArt/GateStudy/woodland_leaf_veins.hlsl)接到 Base Color 原输出后，以 UV 描出较淡的主脉和侧脉，随像素覆盖范围衰减。Subsurface Color 的原输出按线性 RGB (0.76, 0.66, 0.72) 降低透射亮度。重烘两套反射。
 4. 仰拍里，原先的直边大叶出现更圆滑的外沿和明暗过渡，顺路看时天空缝隙没有封住。两组源网格三角形从约 5.5 万增至 19.0 万。这次复测的是运行和地面接触，帧耗还没有做独立基准。林中跟随镜头 57 次地面接触与上一版逐项一致，2.85 秒实录由 57 个运行帧编码并解码核对。
+
+## 球前湿石的分块高光
+
+[目标及同机位前后对比](Evidence/RainGardenSlatePatchGlintsCompare.jpg) · [斜侧和跟随镜头](Evidence/RainGardenSlatePatchGlintsPlay.jpg) · [门前慢滚实录](Evidence/RainGardenSlatePatchGlintsRoll.mp4)
+
+1. 固定主机位和斜侧机位，分别试原材质、关闭原亮带、亮带减半与拉宽。关掉原亮带时，球前出现一片偏干的深灰石面，说明原材质的局部反光仍有作用。
+2. 在 M_WornSlateRain 的自发光 Custom 节点，找到计算 rainStrip 的分支，在原弱化反光之后、乘球底接触暗部之前接入[分块高光片段](../SourceArt/GateStudy/slate_patch_glints.hlsl)。以石板顶点色红通道做板间差异，蓝通道做石缝衰减。将现有世界位置湿度遮罩和反射向量结合，压低大范围的白色基底，把最亮响应留给较小的湿区。
+3. 在 MI_WornSlateRain 将 SlatePatchGlints、SlatePatchAccent、SlateRunoffStrength、SlateRunoffWidth 分别设为 0.96、8.3、5.2、59 cm。重新烘焙反射。在 1920 × 1080 主机位，取 x=845–1199、y=760–1069 的球前石面，亮度中位值从 109 到 90，目标约 88。第 98 百分位从 152 到 180，目标约 184。第 90 百分位由 135 降至 116，目标约 138，说明新版仍缺一些不刺眼的中亮过渡。窄高光在斜看时衰减，右侧浅水和细树影仍有独立差距。
+4. 慢滚从 X≈14.50 到 15.93 m，60 次地面接触均命中。3 秒影像以 20 帧每秒编码并解码确认。另在正常跟随镜头下从出生点连续滚过月门进林中，从 X≈9.23 到 48.96 m 的 432 次地面接触均命中，该次独立运行正常退出。
