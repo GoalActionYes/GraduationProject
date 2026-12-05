@@ -1,0 +1,160 @@
+"""Build the short stone trough and the cropped mass of collapsed slate."""
+from math import exp, sin
+from random import Random
+
+from courtyard_target import Surface
+
+
+def face(surface, points, tone):
+    # Project the scan by the main face direction, in metres.
+    a, b, c = points[:3]
+    u = [b[i]-a[i] for i in range(3)]
+    v = [c[i]-a[i] for i in range(3)]
+    normal = (u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
+    axis = max(range(3),key=lambda i:abs(normal[i]))
+    horizontal,vertical = ((2,1),(0,2),(0,1))[axis]
+    uv = [(p[horizontal]*.94,p[vertical]*.94) for p in points]
+    surface.face(points,uv,(tone,tone,tone,1.))
+
+
+def solid(surface, outline, bottom, top, bevel, shade, rng, tilt=(0.,0.)):
+    # The outline is clockwise from above in glTF's X-Z plane. A small offset
+    # across the ring exposes a rough chipped edge without a separate loose strip.
+    cx = sum(x for x,_ in outline)/len(outline)
+    cz = sum(z for _,z in outline)/len(outline)
+
+    def point(x,z,h):
+        return x,h+tilt[0]*(x-cx)+tilt[1]*(z-cz),z
+
+    foot = [(x,bottom,z) for x,z in outline]
+    shoulder = [point(x,z,top-bevel-rng.uniform(.000,.012)) for x,z in outline]
+    crown = [point(x+.013*(cx-x),z+.021*(cz-z),top+rng.uniform(-.011,.011)) for x,z in outline]
+    middle = point(cx,cz,top+.006)
+    for i in range(len(outline)):
+        j = (i+1)%len(outline)
+        face(surface,[foot[i],foot[j],shoulder[j],shoulder[i]],shade*.88)
+        face(surface,[shoulder[i],shoulder[j],crown[j],crown[i]],shade*.94)
+        face(surface,[crown[i],crown[j],middle],shade)
+    face(surface,foot[::-1],shade*.75)
+
+
+def rectangular_block(surface, x0, x1, z0, z1, base, top, tone, rng):
+    # Dressed stone has a few short flats where the outer corners wore away.
+    cut = rng.uniform(.025,.060)
+    outline = [(x0+cut,z1),(x1-cut,z1),(x1,z1-cut),(x1,z0+cut),
+               (x1-cut,z0),(x0+cut,z0),(x0,z0+cut),(x0,z1-cut)]
+    solid(surface,outline,base,top,.021,tone,rng)
+
+
+def trough(rng):
+    rim, soil = Surface(), Surface()
+    # The full box is visible in the close-up, with soil below the coping.
+    for x0,x1,z0,z1 in (
+        (0.,3.38,-.26,.01),(0.,3.38,-1.42,-1.18),
+        (.01,.21,-1.21,-.24),(3.13,3.38,-1.21,-.24),
+    ):
+        rectangular_block(rim,x0,x1,z0,z1,-.042,.482,.78,rng)
+    for x0,x1,z0,z1 in (
+        (-.035,1.64,-.32,.063),(1.649,3.43,-.32,.063),
+        (-.03,3.42,-1.476,-1.105),(-.03,.32,-1.107,-.31),(3.073,3.43,-1.107,-.31),
+    ):
+        rectangular_block(rim,x0,x1,z0,z1,.482,.602,.91,rng)
+    for i in range(12):
+        a,b = .20+i*.251,.20+(i+1)*.251
+        for j in range(5):
+            c,d = -.27-(j+1)*.18,-.27-j*.18
+            points = [(x,.415+.024*sin(8*x+5*z)+.012*sin(z*17),z)
+                      for x,z in ((a,d),(b,d),(b,c),(a,c))]
+            face(soil,points,.78)
+    rim.export("CourtyardShortPlantingTrough")
+    soil.export("CourtyardShortPlanterSoil")
+
+
+def fragments(rng):
+    stone = Surface()
+    # Three load-bearing pieces and a chip, beginning at the trough's end.
+    for outline,base,top,tilt,tone in (
+        ([(3.19,.34),(3.54,.41),(4.01,.32),(4.34,.15),(4.38,-.03),
+          (4.04,-.34),(3.68,-.35),(3.24,-.22),(3.06,-.03)],-.024,.24,(-.15,-.23),.80),
+        ([(3.09,.52),(3.34,.55),(3.59,.40),(3.51,.19),(3.25,.11),(3.02,.25)],
+         -.028,.145,(.14,-.07),.71),
+        ([(3.53,.64),(3.83,.60),(4.01,.46),(3.95,.30),(3.76,.31),(3.53,.44)],
+         -.025,.070,(-.06,.072),.88),
+        ([(4.15,.29),(4.31,.26),(4.37,.13),(4.23,.09),(4.12,.15)],
+         -.023,.060,(-.04,.11),.83),
+    ):
+        # The rock rests on its foot while the broken face leans toward the coping.
+        solid(stone,outline,base,top,.029,tone,rng,tilt)
+    stone.export("CourtyardCollapsedSlate")
+
+
+def wall_bed():
+    earth = Surface()
+    for i in range(53):
+        x0,x1 = 3.4+i*.167,3.4+(i+1)*.167
+        for j in range(8):
+            u,v = j/8,(j+1)/8
+            points = []
+            for x,s in ((x0,v),(x1,v),(x1,u),(x0,u)):
+                border = -1.12+.078*sin(x*1.7)+.027*sin(x*6.2)
+                y = -2.04+(border+2.04)*s
+                height = .073*(1-s)**1.5+.015*(1-s)*sin(7*x-10*y)-.023
+                points.append((x,height,y))
+            face(earth,points,.82)
+    earth.export("CourtyardLeftWallPlantingBed")
+
+
+def opening(x):
+    # The plaster scar is centred on the exposed wall, beyond the stone trough.
+    main = 1.38*exp(-((x-7.32)/1.59)**2)
+    toe = .37*exp(-((x-9.02)/.83)**2)
+    return max(.13,.19+main+toe+.09*sin(10.1*x)+.045*sin(24*x))
+
+
+def stone_wall(rng):
+    plaster, masonry, backing = Surface(),Surface(),Surface()
+    for i in range(180):
+        a,b = i*.075,(i+1)*.075
+        h0,h1 = opening(a),opening(b)
+        z0,z1 = .054+.011*sin(12*a),.054+.011*sin(12*b)
+        face(plaster,[(a,h0,z0),(b,h1,z1),(b,3.14,.039),(a,3.14,.039)],1.)
+        face(plaster,[(b,h1,z1),(a,h0,z0),(a,h0-.016,.024),(b,h1-.017,.024)],.79)
+        face(backing,[(a,-.05,.035),(b,-.05,.035),(b,h1+.006,.035),(a,h0+.006,.035)],.79)
+    for row in range(10):
+        lower = row*.176-.025
+        x = .015 if row%2 else -.26
+        while x < 13.48:
+            width = rng.uniform(.32,.64)
+            left,right = max(0.,x+.008),min(13.50,x+width-.008)
+            height = rng.uniform(.149,.184)
+            cut = min(.033,(right-left)*.25)
+            lo,hi = lower+rng.uniform(-.013,.008),lower+height
+            cx = (left+right)*.5
+            if right-left>.06 and lo<opening(cx):
+                def clipped(xx,yy,zz):
+                    return xx,min(yy,opening(xx)+.013),zz
+                upper_left = hi+rng.uniform(-.015,.027)
+                upper_right = hi+rng.uniform(-.020,.020)
+                outline = [(left+cut,lo),(right-cut,lo),(right,lo+cut),(right,upper_right-cut),
+                           (right-cut,upper_right),(left+cut,upper_left),(left,upper_left-cut),(left,lo+cut)]
+                rim = [clipped(a,b,.044) for a,b in outline]
+                cap = [clipped(cx+(a-cx)*.90,(lo+hi)*.5+(b-(lo+hi)*.5)*.88,
+                               rng.uniform(.061,.090)) for a,b in outline]
+                tone = rng.uniform(.79,1.)
+                center = clipped(cx,(hi+lo)*.5,.083)
+                for i in range(8):
+                    j = (i+1)%8
+                    face(masonry,[rim[i],rim[j],cap[j],cap[i]],tone*.87)
+                    face(masonry,[cap[i],cap[j],center],tone)
+            x += width
+    plaster.export("CourtyardWeatheredWestPlaster")
+    masonry.export("CourtyardWestWallFieldstones")
+    backing.export("CourtyardWestWallMortar")
+
+
+if __name__ == "__main__":
+    random = Random(236158)
+    trough(random)
+    fragments(random)
+    wall_bed()
+    stone_wall(random)

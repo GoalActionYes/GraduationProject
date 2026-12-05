@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenWornPavingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenLeftForecourtUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
@@ -152,3 +152,13 @@
 3. 新石板、缝底和落叶只负责显示，继续使用已验证的旧路支撑。右侧池面从新石板采样后重建，落叶取各自接触点的石面或水面高度。两套倒影重拍后，按原 77° 镜头看近景，再用正常跟随镜头滚过拼缝和月门。
 
 固定步长的慢滚实录为 8 秒，约 3.50 m，平均水平速度 0.44 m/s。在旧铺地的交界位置，相邻采样的球心高度最大变化约 1.24 mm。正常时钟下再穿过月门，最远到 X≈46.16 m，球停在林中石径上。
+
+## 左侧短石槽、断石和墙脚
+
+[同机位前后与目标](Evidence/RainGardenLeftForecourtCompare.jpg) · [左侧结构近景](Evidence/RainGardenLeftForecourtDetail.jpg)
+
+1. 收起木窗、长花槽和原来垫高的植物。用 [左侧场景建模脚本](../SourceArt/GateStudy/courtyard_left_forecourt.py) 生成石槽、槽内土芯、墙边种植带和三层墙脚。石槽约 3.46 m 长、1.54 m 深，压顶约 63 cm 高。底部压进铺地，土面低于压顶，竹根移到槽端较易看见的位置。
+2. 剥落区域按实际门前机位落在槽后墙上。灰泥保留断边厚度，灰缝底低于临空石面，且只填到脱落线。调整破口时，从 `opening` 改位置和轮廓，同时复核灰泥、垫层、石块三个网格。
+3. 槽端保留较小的自制断块，加入项目现有岩石扫描作主石。用 `M_WestWallSlateNeutral` 保留扫描法线与粗糙度，单独收掉底色里的黄色。回看 77° 审片机位后，再从正常跟随镜头贴着左肩滚一遍，检查石槽和断石实际挡住的范围。
+
+左肩测试从 X≈14.5 m、Y≈−1.16 m 滚到 X≈21.1 m。离路最近的一条横向射线在可见断块上命中。正常时钟下另从出生点滚至月门外的林中，最远到 X≈46.15 m，随后停在石径上。
