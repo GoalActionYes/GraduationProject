@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenBrokenSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenLeaningSlateUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -289,3 +289,13 @@
 3. 用相同的主机位和斜侧机位复拍。右侧两个固定选区的屏幕亮度中位值由 50、15 升至 70、37，AI 目标同画幅对应位置为 69、58，范围 0–255。浅水侧线复测 62 次向下查询均命中，轨迹与上一版逐项一致。正常跟随镜头另从出生点过门，进入林中后制动。
 
 最靠近镜头的水面仍偏暗，斜看时天光边缘比目标更软，竹枝倒影的细节仍有差距。
+
+## 左边花槽与支撑断石
+
+[目标图和同机位前后](Evidence/RainGardenLeaningSlateCompare.jpg) · [材质诊断、左肩试玩及穿门](Evidence/RainGardenLeaningSlatePlay.jpg)
+
+1. 在 [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardLeaningSlate.blend) 可分开检查花槽、主断石和支撑碎块。主石高边靠住槽端，低边贴到铺地，断面做成厚薄不同的层。[断石脚本](../SourceArt/GateStudy/courtyard_leaning_slate.py) 输出两个 GLB，以 (1660, −240, 0) cm 导入 UE，保留实体碰撞。[花槽脚本](../SourceArt/GateStudy/courtyard_left_forecourt.py) 收窄道路一侧压顶的挑口，减小槽身上方的宽黑影。
+2. 近景如果出现黑块，先切动态阴影与光照再比较。试拍中的黑块在关闭光照后仍可见，来自旧岩石扫描图集的空白区。`M_TroughAndFractureStone` 使用可平铺的 `StoneAlbedo`、`StoneGrain` 和 `StoneMicroRough`。底色沿世界三轴混合，断面层理与槽脚潮湿用各自的材质遮罩。花槽和断石保留分开的材质实例。
+3. 重烘焙两套倒影。左肩按 W 从 X≈14.53 m 行至约 21.11 m，78 次向下查询均命中。正常镜头另从出生点滚过月门，进入林中并制动。
+
+新主石的斜面能从跟随镜头读到，仍比参考中的石头规整。槽面偏亮，槽脚苔藓与碎屑也比参考弱。
