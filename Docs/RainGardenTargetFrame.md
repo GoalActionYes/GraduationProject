@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenStonePocketsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -594,3 +594,14 @@
 4. 用玩家跟随镜头贴水录制。62 次接触采样和穿门后的 48 次支撑查询各自与前版一致，正常跟随镜头最远到 X≈50.38 m。实录从实际游戏截取 62 帧，以 20 帧每秒编码并解码核对，共 3.1 秒。
 
 主机位近水仍有清晰的斜向檐影，远处水迹也以亮块为主。目标图的倒影能读出更亮、更细的树干与天光间隙，右侧石面仍需收窄暗部。
+
+## 东侧石路的天光回照
+
+[目标与同机位前后对比](Evidence/RainGardenEastSkyCompare.jpg) · [东槽近景与跟随镜头](Evidence/RainGardenEastSkyPlay.jpg) · [贴水滚动实录](Evidence/RainGardenEastSkyRoll.mp4)
+
+1. 固定主机位和东槽近机位。试着提高现有东墙面光，再试把它朝石路调向。前者未能打开前景，后者让远处东墙变暗。保留原东墙面光，在铺地上方另设一个模拟宽面天光回照的矩形灯。
+2. 在矩形灯 Soft return from the open sky on the east paving 设置坐标 (1595, 244, 315) cm，朝向 (1960, 316, 12) cm，光源尺寸 480 × 290 cm，衰减半径 740 cm，强度 650，线性颜色 (0.92, 0.96, 1.00)。镜面系数取 0.08，关闭此灯的投影。主光仍负责球底和石缝的阴影。随后重新烘焙水面和平面、立方体反射。
+3. 将三张图统一缩放到 1920 × 1080。对右侧两块石面的相同屏幕选区测 8 位亮度中位值，分别由约 20、15 提到 58、54，目标图约为 62、57。球前的中位值由 115 收到 96，目标约为 91。这些数字衡量当前画面的明暗关系，目标图与工程里的石板并非同一表面。
+4. 用贴水跟随镜头检查球底、石纹和浅水边缘，实际截取 62 帧并解码核对，实录为 3.1 秒。贴水 62 次采样与前版一致。从门前单独启动的滚动测试，球从 X≈23.70 m 通过月门到 X≈34.00 m，114 次地面接触查询均命中。另试了提高水面的天空和平面反射增益，倒影细节改善有限，本轮沿用原增益。
+
+新版右侧石板可读，球前不再像一条发白的带。最近的水面有偏蓝的薄膜感，远水的树影和天光间隙仍比目标模糊。带逐帧截图的测试出现过两次 D3D12 设备挂起，开启和关闭新增灯投影的版本各一次。最终版本完成了贴水录制和一次独立的过门测试。从出生点连续到林径的稳定性仍待复测。
