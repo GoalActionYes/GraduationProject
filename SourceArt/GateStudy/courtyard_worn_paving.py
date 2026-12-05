@@ -11,7 +11,8 @@ import numpy as np
 
 from build import mesh
 from court_paving import read_surface
-from courtyard_apron_runoff import MESH_ORIGIN_X, runoff_depth
+from courtyard_apron_basins import build_foundation
+from courtyard_apron_runoff import MESH_ORIGIN_X, runoff_depth, smooth
 from courtyard_apron_water import build_water, stone_grid
 from settled_litter import build as settle_leaves
 
@@ -19,6 +20,20 @@ from settled_litter import build as settle_leaves
 ART = Path(__file__).resolve().parent
 START, JOIN, END = 9.48, 14.301, 25.812
 HALF_WIDTH = 3.55
+FRONT_X = (14.38,14.66,15.10,15.59,16.02,16.51,16.95,17.22)
+FRONT_Y = (1.42,1.51,1.66,1.97,2.05,1.82,1.69,1.65)
+FRONT_WIDTH = (.12,.28,.43,.52,.39,.33,.24,.11)
+FRONT_DEPTH = (0.,.026,.036,.031,.022,.020,.010,0.)
+
+
+def east_drainage(x, y):
+    """Extend only the near part of the existing shallow gutter."""
+    center = np.interp(x, FRONT_X, FRONT_Y) + .035*np.sin(10*x)
+    span = np.interp(x, FRONT_X, FRONT_WIDTH) * (1. + .12*np.sin(14*x))
+    amount = np.interp(x, FRONT_X, FRONT_DEPTH)
+    extension = amount*smooth((1. - abs(y-center)/span)/.72)
+    extension *= smooth((y-.77)/.21)
+    return np.maximum(runoff_depth(x,y),extension)
 
 
 def grade_sampler():
@@ -38,7 +53,7 @@ def grade_sampler():
         first = np.interp(x, near_x, roof[:,np.argmin(abs(lateral-y))])
         t = min(1., max(0., (x-(JOIN-.29))/.29))
         seamless = first+(dry-first)*t*t*(3.-2.*t)
-        return seamless - float(runoff_depth(x,y))
+        return seamless - float(east_drainage(x,y))
 
     return grade
 
@@ -92,7 +107,7 @@ def stones(grade):
                     z = grade(x,y) + relief - rim*rng.uniform(.0025,.005)
                     vertices.append((y,z,MESH_ORIGIN_X-x))
                     uv.append((u0+y*.93,v0+x*.93))
-                    wet = min(.98,max(.22,.60+6*float(runoff_depth(x,y))+.18*sin(2.2*x-.7*y+phase)))
+                    wet = min(.98,max(.22,.60+6*float(east_drainage(x,y))+.18*sin(2.2*x-.7*y+phase)))
                     colors.append((shade,wet,min(1.,edge/.025),1.))
             for j in range(rows-1):
                 for i in range(cols-1):
@@ -137,7 +152,8 @@ def main():
     stones(grade)
     joints(grade)
     build_water(ART/"CourtyardWornPaving.glb","CourtyardWornPavingWater",
-                wet_region=lambda y,z: runoff_depth(MESH_ORIGIN_X-z,y) > .004)
+                wet_region=lambda y,z: east_drainage(MESH_ORIGIN_X-z,y) > .004,
+                near_length=5.69)
     # Leaves are sparse across the lane and gather near the garden beds.
     clusters = (
         (12.2, -2.42, 5), (13.5, -1.90, 4), (14.1, .33, 2), (14.4, -2.38, 5),
@@ -148,6 +164,15 @@ def main():
     local_groups = [(y,MESH_ORIGIN_X-x,count) for x,y,count in clusters]
     settle_leaves(ART/"CourtyardWornPaving.glb", ART/"CourtyardWornPavingWater.glb",
                   ART/"CourtyardWornPavingLitter.glb", local_groups)
+    # Update the existing hidden support only where the new water starts.
+    vertices,triangles,uv,color = read_surface(ART/"CourtyardRunoffCourse.glb")
+    y,height,z = vertices.T
+    x = MESH_ORIGIN_X-z
+    delta = east_drainage(x,y)-runoff_depth(x,y)
+    assert np.all(delta[y<=.77] == 0)
+    height -= delta
+    mesh("CourtyardWornPavingEastSupport",vertices,triangles,uv,color)
+    build_foundation(east_drainage,"CourtyardWornPavingEastFoundation",fine_start=14.28)
 
 
 if __name__ == "__main__":

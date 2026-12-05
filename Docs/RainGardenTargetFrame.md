@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenLeftForecourtUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenRightForecourtUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
@@ -162,3 +162,12 @@
 3. 槽端保留较小的自制断块，加入项目现有岩石扫描作主石。用 `M_WestWallSlateNeutral` 保留扫描法线与粗糙度，单独收掉底色里的黄色。回看 77° 审片机位后，再从正常跟随镜头贴着左肩滚一遍，检查石槽和断石实际挡住的范围。
 
 左肩测试从 X≈14.5 m、Y≈−1.16 m 滚到 X≈21.1 m。离路最近的一条横向射线在可见断块上命中。正常时钟下另从出生点滚至月门外的林中，最远到 X≈46.15 m，随后停在石径上。
+
+## 右侧低石槽与近处浅水
+
+[同机位与目标对照](Evidence/RainGardenRightForecourtCompare.jpg) · [槽体与斜侧水面](Evidence/RainGardenRightForecourtDetail.jpg)
+
+1. 用 [东侧建模脚本](../SourceArt/GateStudy/courtyard_right_forecourt.py) 生成收脚的石槽和石灰围墙。石槽约宽 2.53 m、进深 1.49 m、高 0.48 m，去掉路肩成串的大散石。竹竿的根落在槽内土面，另保留一簇靠墙的细竹。右墙把立柱和花槽连成同一段边界，也给浅水提供了真实的倒影背景。
+2. 在 [铺石脚本](../SourceArt/GateStudy/courtyard_worn_paving.py) 调 `east_drainage` 里的浅沟中心、宽度和深度。此轮把有水的近端从 X≈15.30 m 延至约 14.46 m。用同一地形函数更新可见石板、池面、近端碰撞支撑和基础。中线一带 11,625 个支撑顶点逐点保持一致，右侧的 276 个点最多下沉约 3.57 cm。
+3. 重烘焙平面与立方体反射，分别看固定视角和转向后的竹影。比较四组亮度和权重后，`PlanarReflectionWeight`、`PlanarReflectionGain`、`RunoffCubeGain`、`RunoffEdgeCoverage` 设为 0.66、13.9、5.0、0.81。固定机位能看见墙和竹竿，斜侧看时保留窄水边和石缝。
+4. 用横向射线确认石槽实体在路肩外，然后沿延长后的浅沟滚过一次。实测近处浅沟段球心最低约 22.6 cm，向下射线一直命中，仍能接着向前滚。正常时钟下另穿过月门，在林中石径上停稳。
