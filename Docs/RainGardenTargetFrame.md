@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenRunnelMarginUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenRunnelBeamUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -518,3 +518,13 @@
 3. 固定主机位、贴水和水边三个观察点，比较 SlateRunnelDampMargin 为 0、0.48 和 0.85。选用 0.85。在贴水固定机位，包含石面和水缘的选区第 90 百分位由约 87 升至 100。主机位差异小，新增湿边更适合靠近观察。最近的一段水里仍有较宽的斜向檐影。
 
 贴水路线 62 次地面查询与上一版逐项一致。62 帧按 20 帧每秒编码并解码核对，共约 3.1 秒。正常跟随镜头走到林径约 50.38 m，林道 48 次地面查询与东墙 8 次横向查询也与上一版一致。
+
+## 控制最近一段水面的檐影
+
+[目标与同机位实拍](Evidence/RainGardenRunnelBeamCompare.jpg) · [贴水跟随与斜侧机位](Evidence/RainGardenRunnelBeamPlay.jpg) · [贴水滚动实录](Evidence/RainGardenRunnelBeamRoll.mp4)
+
+1. 在游戏中固定主相机，分别比较完整水材质、仅立方体、仅平面镜像、仅补亮及隐藏水面。宽斜影在立方体单独输出时仍出现，隐藏水面后消失。用主机位的反射方向反查，斜线几处采样的射线在靠东墙时高度约 378–389 cm，与现有檐梁内侧相符。
+2. 初试在材质输出端按世界位置压低亮度，收益较小。改用[浅水专用立方体捕捉](../SourceArt/GateStudy/bake_apron_eave_cube.py)。它读取水材质现有探针位置，保持盒投影范围，在立方体捕捉中排除一根东侧檐梁。保存 `T_ApronQuietEaveReflection` 并绑定到 `MI_ApronReflectionView` 的 CourtyardCube。直接可见的木构与两张平面镜像都仍保留。
+3. 主机位固定斜线上一处小选区的平均亮度从约 52 降到 35。斜线仍有残留，右侧原本很暗的水面略亮。近处仍能看到竹影。观察时留意最近的水面是否变成一片灰色，这里和目标的细亮水面仍有差距。
+
+贴水路线 62 次地面查询逐项与前版一致，录像为 62 帧、20 帧每秒，约 3.1 秒。正常跟随镜头最远到林径约 50.35 m，林道 48 次地面查询与东墙 8 次横向查询也与前版一致。
