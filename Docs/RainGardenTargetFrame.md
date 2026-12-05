@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenRunnelBeamUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFracturedWestSlateUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -528,3 +528,14 @@
 3. 主机位固定斜线上一处小选区的平均亮度从约 52 降到 35。斜线仍有残留，右侧原本很暗的水面略亮。近处仍能看到竹影。观察时留意最近的水面是否变成一片灰色，这里和目标的细亮水面仍有差距。
 
 贴水路线 62 次地面查询逐项与前版一致，录像为 62 帧、20 帧每秒，约 3.1 秒。正常跟随镜头最远到林径约 50.35 m，林道 48 次地面查询与东墙 8 次横向查询也与前版一致。
+
+## 西侧花槽旁的断石与支撑块
+
+[目标与同机位实拍](Evidence/RainGardenFracturedWestSlateCompare.jpg) · [低机位前后和贴左滚动](Evidence/RainGardenFracturedWestSlatePlay.jpg) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardFracturedSlate.blend)
+
+1. 固定主机位和左侧低机位。目标图里大断石有斜向断面，小石块露在大石下侧。原 UE 网格的边缘更规则，断面读成了几层平直的石板。
+2. 运行[断石生成脚本](../SourceArt/GateStudy/courtyard_fractured_slate.py)，沿用原断石轮廓和约 (1660, −240, 0) cm 的落位点。在轮廓上加不规则缺口，用相连的环生成石面，顶面和侧面的法线分开，底部封合。将最大的支撑片稍向露出的一侧移。侧看时确认碎片外表面朝外，从底部观察也能看到完整断面。
+3. 在 UE 将两组新网格使用独立实例 `MI_FracturedSlate`，复用旧石材的扫描贴图并加强断石法线。原断石与碎块的碰撞保留，新组仅负责显示。用低机位切换新旧模型作对照，最后更新庭院立方体、水面的两个镜像和浅水专用立方体。
+4. 新版的石边有细小凹凸，断石和支撑片的关系更好读。目标图的断面粗糙度变化更强，花槽上缘的接缝也更窄，仍是左前景最明显的两处差距。
+
+终版贴左路线实测 78 次向下查询全部命中，轨迹与此前一致。左侧 6 条横向查询仍命中原花槽与断石碰撞，右侧 62 个记录点也与上一版逐项一致。本轮中线跟随镜头到达林径约 50.36 m。
