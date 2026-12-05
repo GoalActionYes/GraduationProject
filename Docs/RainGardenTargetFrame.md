@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFacadeUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestWallUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -259,3 +259,13 @@
 3. 复拍门洞、球和近景湿石。此次固定画面上，门圈选区亮度中位值从 27 升到 62，侧墙选区从 85 升到 117，前景湿亮区从 124 降到 99。范围 0–255。另试 3.20–4.65 档湿膜增益，较高增益开始压住细纹，保留 2.45。重新烘焙平面与立方体反射后，用正常镜头从出生点穿过月门并制动，最远到 X≈46.17 m。
 
 墙面竹叶的投影仍弱，开关投影对照只能在左斜角见到小范围变化，主机位的变化接近重复截图本身的波动。参考图还有更清楚的叶影，露石的剥落轮廓也比当前更自然。
+
+## 左墙断灰与竹叶投影
+
+[整帧和左墙对照](Evidence/RainGardenWestWallCompare.jpg) · [竹影开关](Evidence/RainGardenWestWallShadow.jpg) · [左斜机位与正常穿门](Evidence/RainGardenWestWallPlay.jpg)
+
+1. 在[左庭建模脚本](../SourceArt/GateStudy/courtyard_left_forecourt.py) 的 `SCAR_X` 和 `SCAR_HEIGHT` 标出剥落口的几段高低。先画中尺度的断口，再添加小幅折线以保留灰泥碎边。把灰泥断面、后方灰浆和较短的露石分开输出，重新导入 `LeftForecourt` 同名网格。三层仍以 (1170, −425, 0) cm 为基点，使用原墙体碰撞。
+2. 保持门圈的矩形补光。在 `Gate plaster graze` 把来光移到 (1380, −112, 345) cm，照向 (1640, −424, 162) cm。尺寸取 16 × 13 cm，强度 550，左墙原补光强度降到 120。用实体竹竿和叶片截住这束光。先比宽光、窄光和位置变化，再保持光源不动，依次开、关、开三组竹子的投影。
+3. 左侧近景重复拍摄时，竹影关掉后灰泥上的枝叶轮廓退去，再开启后重新出现。固定主机位的竹影仍靠画面左缘。更新两套倒影后从出生点滚过门洞，最远到 X≈46.17 m，并在林中制动。
+
+改后露石区域比上一版更低，灰泥外沿的厚度更容易读到。距目标仍有两处明显差异。砖石正面的颗粒和色差偏弱，主机位下竹影仍比目标更窄，近处竹叶也偏亮。

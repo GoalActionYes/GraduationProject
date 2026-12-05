@@ -1,6 +1,8 @@
 """Build the short stone trough and the cropped mass of collapsed slate."""
-from math import exp, sin
+from math import cos, sin
 from random import Random
+
+import numpy as np
 
 from courtyard_target import Surface
 
@@ -104,30 +106,38 @@ def wall_bed():
     earth.export("CourtyardLeftWallPlantingBed")
 
 
+SCAR_X = (0., 2.7, 4.2, 4.78, 5.16, 5.65, 6.05, 6.43, 6.86, 7.22,
+          7.72, 8.18, 8.57, 8.78, 9.34, 10.2, 11.9, 13.5)
+SCAR_HEIGHT = (.085, .12, .14, .31, .70, .91, .81, 1.23, 1.09, 1.17,
+               1.02, .63, .73, .48, .26, .13, .16, .08)
+
+
 def opening(x):
-    # The plaster scar is centred on the exposed wall, beyond the stone trough.
-    main = 1.38*exp(-((x-7.32)/1.59)**2)
-    toe = .37*exp(-((x-9.02)/.83)**2)
-    return max(.13,.19+main+toe+.09*sin(10.1*x)+.045*sin(24*x))
+    # The plaster survives in stepped shelves rather than peeling as a dome.
+    reach = np.interp(x, SCAR_X, SCAR_HEIGHT)
+    ridge = .043*sin(11.7*x+.5*sin(3.5*x))+.024*cos(26.1*x)+.016*sin(43.2*x)
+    return max(.06,float(reach)+ridge)
 
 
 def stone_wall(rng):
     plaster, masonry, backing = Surface(),Surface(),Surface()
-    for i in range(180):
-        a,b = i*.075,(i+1)*.075
+    for i in range(270):
+        a,b = i*.05,(i+1)*.05
         h0,h1 = opening(a),opening(b)
-        z0,z1 = .054+.011*sin(12*a),.054+.011*sin(12*b)
-        face(plaster,[(a,h0,z0),(b,h1,z1),(b,3.14,.039),(a,3.14,.039)],1.)
-        face(plaster,[(b,h1,z1),(a,h0,z0),(a,h0-.016,.024),(b,h1-.017,.024)],.79)
-        face(backing,[(a,-.05,.035),(b,-.05,.035),(b,h1+.006,.035),(a,h0+.006,.035)],.79)
+        z0,z1 = .080+.012*sin(17*a),.080+.012*sin(17*b)
+        face(plaster,[(a,h0,z0),(b,h1,z1),(b,h1+.12,.048),(a,h0+.12,.048)],1.)
+        face(plaster,[(a,h0+.12,.048),(b,h1+.12,.048),(b,3.14,.039),(a,3.14,.039)],1.)
+        bevel0,bevel1 = .017+.008*cos(28*a),.017+.008*cos(28*b)
+        face(plaster,[(b,h1,z1),(a,h0,z0),(a,h0-bevel0,.031),(b,h1-bevel1,.031)],.79)
+        face(backing,[(a,-.05,.026),(b,-.05,.026),(b,h1+.006,.026),(a,h0+.006,.026)],.79)
     for row in range(10):
-        lower = row*.176-.025
+        lower = row*.158-.025
         x = .015 if row%2 else -.26
         while x < 13.48:
-            width = rng.uniform(.32,.64)
+            width = rng.uniform(.26,.56)
             left,right = max(0.,x+.008),min(13.50,x+width-.008)
-            height = rng.uniform(.149,.184)
-            cut = min(.033,(right-left)*.25)
+            height = rng.uniform(.133,.164)
+            cut = min(rng.uniform(.016,.041),(right-left)*.25)
             lo,hi = lower+rng.uniform(-.013,.008),lower+height
             cx = (left+right)*.5
             if right-left>.06 and lo<opening(cx):
@@ -137,11 +147,12 @@ def stone_wall(rng):
                 upper_right = hi+rng.uniform(-.020,.020)
                 outline = [(left+cut,lo),(right-cut,lo),(right,lo+cut),(right,upper_right-cut),
                            (right-cut,upper_right),(left+cut,upper_left),(left,upper_left-cut),(left,lo+cut)]
-                rim = [clipped(a,b,.044) for a,b in outline]
-                cap = [clipped(cx+(a-cx)*.90,(lo+hi)*.5+(b-(lo+hi)*.5)*.88,
-                               rng.uniform(.061,.090)) for a,b in outline]
+                rim = [clipped(a,b,.038) for a,b in outline]
+                cap = [clipped(cx+(a-cx)*rng.uniform(.81,.93),
+                               (lo+hi)*.5+(b-(lo+hi)*.5)*rng.uniform(.79,.92),
+                               rng.uniform(.051,.084)) for a,b in outline]
                 tone = rng.uniform(.79,1.)
-                center = clipped(cx,(hi+lo)*.5,.083)
+                center = clipped(cx,(hi+lo)*.5,.073)
                 for i in range(8):
                     j = (i+1)%8
                     face(masonry,[rim[i],rim[j],cap[j],cap[i]],tone*.87)
