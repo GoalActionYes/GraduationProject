@@ -54,6 +54,7 @@ def cluster(surface,rng,ground,x,y,length,width,count):
 
 
 def build():
+    trough_offset_x, trough_offset_y = .95, -.26
     rng=Random(127209)
     paving=surface_lookup(PAVING)
     bed=surface_lookup(ART/"CourtyardLeftWallPlantingBed.glb")
@@ -75,7 +76,7 @@ def build():
         (16.77,-2.115,.081,.055,28),(17.00,-1.94,.076,.048,22),
         (17.47,-1.82,.052,.041,13),(17.71,-1.91,.045,.032,12),
     ):
-        cluster(moss,rng,ground,x,y,reach,width,amount)
+        cluster(moss,rng,ground,x+trough_offset_x,y+trough_offset_y,reach,width,amount)
     for x,y,reach,width,amount in (
         (16.91,-3.53,.20,.061,37),(17.37,-3.55,.12,.052,30),(17.68,-3.58,.18,.072,38),
         (18.09,-3.57,.16,.047,25),(18.54,-3.63,.24,.082,45),

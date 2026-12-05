@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestMossUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestLayoutUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -573,3 +573,13 @@
 正常跟随镜头穿过月门进入林径，最远到 X≈50.36 m。贴左 78 个、贴水 62 个采样与上版一致。地面支撑取样及两侧横向碰撞查询也一致。
 
 主机位里，目标图的前景断石和花槽主要收在画面左缘，当前画面里它们更靠近铺地中线。目标图右侧反光能读出断续的水迹和树影，当前右侧暗部更大，前景侧槽仍像一整条边界。用同机位先核对这两处的大形，再评估草叶与石面细节。
+
+## 西侧花槽与断石的摆位
+
+[目标与同机位前后对比](Evidence/RainGardenWestLayoutCompare.jpg) · [跟随镜头与左侧近拍](Evidence/RainGardenWestLayoutPlay.jpg)
+
+1. 锁定目标审片相机。用临时试玩分别试移花槽的横向位置和纵深。单独向墙侧移动会腾出路径，但断石在画面中仍明显偏低。
+2. 将槽体、槽内土面、同槽竹与蕨、端部断石和对应碰撞朝月门平移 95 cm，向西墙平移 26 cm。用正常跟随镜头检查槽前端和墙之间的缝。用同样的偏移重采样槽脚苔藓的石面高度，保留远处墙脚簇的落位。重新烘焙反射。
+3. 用原机位截取同一球位，然后录取贴左和贴水采样。六条固定左向探测的首次碰撞距离增加约 20–77 cm。贴左 78 个、贴水 62 个接触采样和穿门后的 48 个支撑查询均与上一版一致。正常随球镜头穿过月门，最远到 X≈50.38 m。
+
+主机位可见的石路向左延伸，断石底部也比原来更靠近目标图的位置。花槽近端仍偏直、压顶线仍在画面里向前延伸，右侧浅水暗边仍比参考连续。
