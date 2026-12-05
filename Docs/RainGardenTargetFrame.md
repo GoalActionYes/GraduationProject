@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenBambooDepthUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenWornPavingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
@@ -142,3 +142,13 @@
 4. 用门前固定画面看竹林是否给路留出了出口，再用正常镜头进入树林，检查前后竹竿是否有视差、球和石路是否持续可见。
 
 用正常时钟从出生点 X≈9.23 m 滚过门槛，最远到 X≈46.17 m，结束时球停在林中石径上。当前门洞里能看见近叶和远端淡化的竹竿。与目标图相比，远处天光仍偏暗，近景石板的块面、左侧墙根和花槽的体积差异更明显。
+
+## 前景石板的尺寸、板边和湿光
+
+[同机位前后对照](Evidence/RainGardenWornPavingCompare.jpg) · [板边试拍](Evidence/RainGardenWornPavingBevel.jpg) · [新版慢滚实录](Evidence/RainGardenWornPavingSlowRoll.mp4)
+
+1. [铺石脚本](../SourceArt/GateStudy/courtyard_worn_paving.py) 读取入口石板的高度，再从 X=9.48 m 起铺到门槛，保留旧路坡度与右侧浅沟深度。石板宽度约 46–114 cm，常规进深约 41–68 cm。相邻排的侧缝错开，共享边线的微小弯曲，缝底另用下沉的连续网格补齐。导入时沿用石路原点、转角和右侧水面的高度。
+2. 先试较宽、较深的磨损边。掠射光会整排勾亮边缘，石面像圆石。改为约 1.9 cm 的窄边，板面起伏压到毫米级。新石板材质的 `SlateFilmVisibility` 为 0.61，`SlateRoughnessFloor` 为 0.35，分别控制掠射湿光和石面最低粗糙度，右侧积水仍由自己的材质控制。对照时优先看球前方的缝、石面中间的纹理，以及水边三处的亮度关系。
+3. 新石板、缝底和落叶只负责显示，继续使用已验证的旧路支撑。右侧池面从新石板采样后重建，落叶取各自接触点的石面或水面高度。两套倒影重拍后，按原 77° 镜头看近景，再用正常跟随镜头滚过拼缝和月门。
+
+固定步长的慢滚实录为 8 秒，约 3.50 m，平均水平速度 0.44 m/s。在旧铺地的交界位置，相邻采样的球心高度最大变化约 1.24 mm。正常时钟下再穿过月门，最远到 X≈46.16 m，球停在林中石径上。

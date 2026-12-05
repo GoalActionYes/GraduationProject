@@ -32,7 +32,7 @@ def surface_lookup(file):
         return highest
     return sample
 
-def build(stone_path=ART / 'BalancedFlagstones.glb', water_path=None, output=None):
+def build(stone_path=ART / 'BalancedFlagstones.glb', water_path=None, output=None, groups=None):
     stone_path = Path(stone_path)
     water_path = Path(water_path) if water_path is not None else stone_path.with_name('BalancedWater.glb')
     output = Path(output) if output is not None else stone_path.with_name('SettledBambooLeaves.glb')
@@ -40,7 +40,8 @@ def build(stone_path=ART / 'BalancedFlagstones.glb', water_path=None, output=Non
     stone=surface_lookup(stone_path)
     pool=surface_lookup(water_path)
     rng=random.Random(4071);p=[];uv=[];faces=[];colors=[]
-    groups=[(.82,-1.62,7),(.93,-.31,9),(1.21,.74,6),(1.19,1.43,5),(-2.91,.35,14),(-3.17,-1.58,12),(3.04,1.05,11),(2.77,-.91,8)]
+    if groups is None:
+        groups=[(.82,-1.62,7),(.93,-.31,9),(1.21,.74,6),(1.19,1.43,5),(-2.91,.35,14),(-3.17,-1.58,12),(3.04,1.05,11),(2.77,-.91,8)]
     for x0,z0,count in groups:
         prevailing=rng.uniform(-1,1)
         for j in range(count):
