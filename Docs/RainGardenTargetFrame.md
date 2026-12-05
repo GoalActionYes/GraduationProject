@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastBambooUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateSpraysUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -625,3 +625,12 @@
 2. 沿东墙内外放置三小簇实体竹，复用 Courtyard bamboo 11 的网格及材质，坐标分别为 (2100, 498, 1)、(2443, 602, 1) 和 (2830, 595, 2) cm。三个簇采用不同的旋转和竖向缩放，关闭碰撞和投影。烘焙时从两张浅水平面镜像里排除东檐梁，游戏场景里仍使用原檐梁。
 3. 在[平面镜像脚本](../SourceArt/GateStudy/bake_apron_view.py)中，在竹枝后临时生成一块带羽化边的自发光背景。用 M_ApronDiffuseSkySlot，中心 (2880, 715, 572) cm，宽高 2100 × 440 cm。材质使用线性 RGB (3.50, 3.65, 3.80)，横向和竖向透明度各由 UV 边缘渐隐。两张平面镜像烘焙后各自销毁临时面片，玩家镜头里看到的是正常庭院。保持现有镜像与立方体的混合比例。
 4. 同机位对照，前景浅水里原先最明显的一段斜梁倒影变淡，捕捉源图中右侧浅色背景能衬出细竹枝。浅水里的效果比源图弱，中远水面尚缺目标图里断续的亮反射。实际贴水滚动的 62 次地面接触与前版一致，实录来自连续 62 帧实拍，以 20 帧每秒编码并解码核对。
+
+## 月门槛的斜光与疏竹枝
+
+[目标和同机位前后对比](Evidence/RainGardenGateSpraysCompare.jpg) · [门槛近拍与跟随镜头](Evidence/RainGardenGateSpraysPlay.jpg) · [门前慢滚实录](Evidence/RainGardenGateSpraysSlowRoll.mp4) · [Blender 竹枝原件](../SourceArt/GateStudy/DCC/CourtyardGateLightSprays.blend)
+
+1. 固定主机位和门槛机位，比较原门后灯、较低的光源和东西两侧的第二光源。选两处落点分开的矩形光。主灯位置 (3150, −35, 258) cm，照向 (2000, 77, 0) cm，尺寸 43 × 32 cm，强度 1070。第二盏在 (3165, 144, 286) cm，照向 (2220, 78, 0) cm，尺寸 68 × 40 cm，强度 1420。两灯使用原投影设置。重新烘焙立方体和平面反射。
+2. 运行[竹枝生成脚本](../SourceArt/GateStudy/courtyard_gate_light_sprays.py)。从现有两根门边斜竹的杆面伸出两枝，枝头分成少量窄叶，中间留出光隙。枝、叶分网格导入，沿用现有竹竿的原点与材质。启用投影和叶片双面投影，关闭碰撞。按同一机位比较投影开关，再靠近看枝条与竹竿的接合。
+3. 主机位球前到门槛的固定石面选区，亮度中位值从 130 收到 113，目标图约 98。靠门槛看，亮区跨过多块石板，中远处树影还没有目标里的横向长影，球前也缺少几个更集中的掠射高光。
+4. 在门前以跟随镜头录 1.43 m 慢滚，60 次地面接触均命中，3 秒实录由本次运行画面导出并解码核对。独立穿门测试从 X≈23.70 m 到 X≈34.00 m，114 条地面采样与上一份相同起点的过门记录逐项一致。
