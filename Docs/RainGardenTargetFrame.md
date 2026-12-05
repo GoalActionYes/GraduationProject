@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEaveUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCanopyLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -319,3 +319,13 @@
 3. 在天空材质 `M_CourtyardOvercastSky` 的自发光 Custom 节点中，给树林方向额外的天光乘上 `1. - .945 * smoothstep(.111, .164, d.z) * (1. - smoothstep(.195, .242, d.z))`。这个渐变收住屋脊仰角处原有的亮度峰值。修改后重新烘焙环境立方体与平面水面捕捉，再从主机位、池侧和正常跟随镜头拍摄。
 
 同一机位下，檐缝选区的屏幕亮度第 90 百分位从 229 降至 105，瓦面选区从 46 升至 96，AI 目标对应值为 73 和 95。门洞选区的亮度中位值仍约 66，目标约 151。中线石路的中位值由约 89 降至 85，反射还需在前景独立打磨。正常跟随镜头下从出生点滚过月门，在 X≈45.96 m 反向制动，释放后继续记录 6 秒，最后仍有约 0.17 m/s 的前向缓移。
+
+## 门后逆光与球前湿石
+
+[目标图与同机位前后](Evidence/RainGardenCanopyLightCompare.jpg) · [UE 主机位原图](Evidence/RainGardenCanopyLightUE.png) · [正常跟随镜头过门](Evidence/RainGardenCanopyLightPlay.jpg) · [8 秒慢滚实录](Evidence/RainGardenCanopyLightSlowRoll.mp4)
+
+1. 固定主审片机位，再在林地 X = 3720 cm 设第二个审片位置。先分别看雾体和面光。加雾后门洞中间由暗转亮，过量时中央林道尽头融成一整片灰白。把原有 `Distant woodland air` 的中心前移到 (4645, 0, 113) cm，均匀缩放设 2.72，径向和高度消光分别取 0.275、0.23，高度偏移 0.08、衰减 2.35，自发光线性 RGB 取 (1.315, 1.37, 1.219)。
+2. 把 `Diffuse skylight above the woodland clearing` 移到 (4650, −76, 460) cm，朝向 (3860, 25, 70) cm。矩形光源宽高 580 × 390 cm，衰减距离 1570 cm，强度 795，镜面系数 0.03。对比穿门前后，近处竹竿要保留剪影，林道沿途仍能分辨路面与泥地。
+3. 在 `MI_WornSlateRain` 把 `SlateRunoffStrength` 从 2.45 提到 3.48，`SlateRunoffWidth` 从 53 调到 56 cm。用球前选区看石缝与接触暗部，再从斜侧检查亮带是否随着观察方向衰减。随后重烘焙环境立方体和平面积水捕捉。
+4. 主机位中线湿石选区亮度中位值从 85 升到 92，AI 目标为 94。门洞选区中位值从 55 升到 139，AI 目标为 114。范围为 0–255。新版中央雾面仍偏平，远树枝层的可辨性低于目标。右侧水面的细亮倒影和前景高光上限也仍低于目标。
+5. 正常跟随镜头滚过月门，在竹径制动，最远到 X≈46.19 m，采样结束时前向速度为 0。另用同一套固定步长输入慢滚 3.50 m，160 次接触查询均命中，整条运动记录与此前的宽板版本逐项一致。8 秒录像由该次 UE 游戏画面按 20 帧每秒连续导出。
