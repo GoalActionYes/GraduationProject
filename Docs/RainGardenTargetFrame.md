@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [当前 UE 实拍](Evidence/RainGardenConfirmedUE.png) · [原参考与当前实拍](Evidence/RainGardenConfirmedTargetCompare.jpg) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandWalkUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 左墙剥落，花槽下断石承重 | 灰浆背层、可见砌体和剥落灰泥为三个独立网格。两块断石靠在花槽和侧边铺地 | 能看出分层。石砌颜色和断石断面仍偏暗，粗糙度和局部结构可继续对照 |
 | 一层铺地，右侧几段浅水 | 连续石铺到门圈，侧槽按高度裁出透明水面，门边石脊将水分段 | 正常时钟下，已实测球沿中线滚过月门。右侧水形已分段，反射树影的清晰度和深浅过渡仍有差距 |
-| 月门后透出近竹、远树和湿地 | 林地分为地形、实体树干枝条、叶片、贴地蕨类和远端亮幕 | 镜头移动时有视差。开口近处能看出树干，但远层的空气透视还不及目标图 |
+| 月门后透出近竹、远树和湿地 | 林中铺出连续石路，两边布置实体竹丛，远处保留原地形与乔木 | 正常镜头能滚到林中。门洞内仍比目标偏灰，远树与天光之间的层次可继续调整 |
 | 暖木、灰白墙、偏冷湿石 | 左墙和门墙用两套世界轴向投影，近处阴影偏中性 | 竖向拉伸已修。墙体宏观斑驳与屋檐阴影的形状还可收敛 |
 
 ## 编辑和制作入口
@@ -111,3 +111,13 @@
 - 主审片回到近地广角，让整段湿石路和两侧墙廊进入画面。59° 机位作为小球版构图的比较点。两台相机只用于审片，玩家仍使用正常跟随镜头。
 - 入口换成与长花槽同一砌法的矮石槽，恢复左侧近处的竹和断石。新增部分在 [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardEntryPlanter.blend) 可逐块调整，也可用 [生成脚本](../SourceArt/GateStudy/courtyard_entry_planter.py) 重建。
 - 运行 [审片水面重拍脚本](../SourceArt/GateStudy/bake_apron_view.py) 会保存反射图和镜像投影参数。当前捕捉使用 Z=−128.46 cm 的镜像位置以及 77° 水平视野。改镜头后对照水中竹叶方向。广角实拍中，最近一排石板的拼接线、入口石板的颜色和水面清晰度仍与目标图有差异。
+
+## 门后石径与门前接缝
+
+[AI 目标与 UE 试拍](Evidence/RainGardenWoodlandWalkAITarget.jpg) · [同机位前后对照](Evidence/RainGardenWoodlandWalkBeforeAfter.jpg) · [正常镜头穿门](Evidence/RainGardenWoodlandWalkPlay.jpg) · [接缝慢滚实录](Evidence/RainGardenEntranceJoinSlowRoll.mp4)
+
+1. 先用相同机位分别隐藏铺石、水和填缝网格。近景宽黑条来自 `Mineral joint fill`。这层网格按旧路面高度生成，石板压低后会露出原本被石边盖住的形状。[接缝脚本](../SourceArt/GateStudy/courtyard_runnel_join.py) 读取两段路的实际几何，在 X=1325–1430.1 cm 混合高度、裁掉前段重叠边，并让填缝层逐渐退到后段石板下约 1.8 cm。保留 25 cm 半径的独立碰撞支撑。
+2. `Target frame/03 Woodland beyond the gate/Stone walk` 下，石径从 X=2580 cm 起，宽约 2 m、长 26.2 m。沿途用错缝和小倒角表现石板，另设连续的石缝底床碰撞。先铺平门槛接口，再微抬林中石路，避免露出下面的地形。把旧树干与树冠成组平移，再沿道两侧布置既有细竹。[石径建模脚本](../SourceArt/GateStudy/courtyard_woodland_walk.py)
+3. 重新烘焙环境立方体和原审片机位的平面倒影。用原 77° 机位检查真实改动，另外试拍 X=1200、Z=192 cm、Pitch −10.8°，把 50 cm 球放在 X=1720 cm。试拍图里球更小、更靠近目标画面位置，正常跟随相机仍沿用可玩设置。新 AI 目标稿的右侧水带更亮、反射竹影更多，左侧建筑、门外天光和石板密度也有差距。
+
+正常时钟下从出生点按 W 穿门，在 X≈45.9 m 开始反向制动，最远到 46.15 m，采样结束仍停在石径上。固定步长慢滚另用于量接缝，正常试玩用来判断路线和镜头。
