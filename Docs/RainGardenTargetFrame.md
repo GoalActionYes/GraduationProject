@@ -1,8 +1,8 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [新 AI 目标稿](Evidence/RainGardenAITargetCandidate.png) · [当前 UE 实拍](Evidence/RainGardenGateBambooUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFinalArtMatchUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
-地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
+地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
 | 目标里的关系 | 当前场景实现 | 美术评审 |
 | --- | --- | --- |
@@ -199,3 +199,13 @@
 3. 新增景物后重烘焙立方体与平面倒影。用固定镜头比影子，再用正常跟随镜头看瓷球经过明暗交界时，球和湿石纹理是否持续可见。
 
 正常时钟下从出生点滚过月门，最远到 X≈46.16 m，最后停在竹林石径上。投影开关对照中的细影集中在门槛近端与左半幅石路，仍比参考更软。右侧湿光的部分区域偏白，竹影在亮倒影上的细节还有差距。
+
+## 右侧浅水与目标机位
+
+[AI 目标、UE 新构图与同机位前后](Evidence/RainGardenFinalArtMatchCompare.jpg) · [浅水局部与正常跟随镜头](Evidence/RainGardenFinalArtMatchDetail.jpg)
+
+1. 复拍材质时先锁相机位置 (1200, 0, 129) cm、Pitch −9.6°、水平 FOV 77° 和球心 (1645, 0, 26.2) cm。先切浅水演员的可见性，再分别切 `ShowFlag.Specular` 和 `ShowFlag.ReflectionEnvironment`，每次截图后恢复。关镜面时白斑退去，单独切反射环境时仍在。两张捕捉图混合的高光压缩只能轻微改善，浅水材质的直接镜面响应是这处白斑的主要来源。
+2. 在 `M_ApronReflectionView` 的 Specular 输入乘一个标量 `ApronDirectSpecular`。在 `MI_ApronReflectionView` 里用 1.00、0.48、0.12 和 0.00 对照，保留 0.12。捕捉图的亮部经 `ApronHighlightKnee` 0.77 与 `ApronHighlightCompression` 1.47 平滑压缩，薄水的 `RunoffEdgeCoverage` 和 `ApronSurfaceBreakup` 取 0.78 和 0.65。后者用世界坐标和旧深度遮罩让湿石从浅水里透出。镜面变化仅作用在这个浅水实例，光源、石路与球体保持原有设置。
+3. 同机位右侧白斑选区 (1120, 500) 至 (1280, 550) 的屏幕亮度中位值从 187 降到 129，范围 0–255。另抬高审片镜头并将球沿路向前放 90 cm，画面上球更小、更接近 AI 目标构图。正常跟随镜头从 X≈9.23 m 穿过月门，到达 X≈46.17 m 后制动，最终采样 X≈45.47 m、纵向速度约 −4.1 cm/s。
+
+对照目标图仍可见三处差距。近景石板边缝比目标宽、受光更均匀。右侧浅水退去白斑后，细竹影仍偏弱。门后石路比参考亮，后层树冠细节偏少。
