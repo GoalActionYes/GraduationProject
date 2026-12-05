@@ -4,12 +4,14 @@ Open L_RainGardenTarget in the editor with a rendering backend, then run this
 file from the Python console. The capture is transient and the map is not saved.
 """
 from pathlib import Path
+from math import cos, radians, sin, tan
 
 import unreal as ue
 
 
 MAP_PREFIX = "/Game/Game/Maps/L_RainGardenTarget."
 TEXTURE = "/Game/Game/Maps/L_RainGardenTarget_Art/T_ApronReflectionView"
+INSTANCE = "/Game/Game/Maps/L_RainGardenTarget_Art/MI_ApronReflectionView"
 WATER_PLANE_CM = .27
 CAPTURE_SIZE = (1920, 1080)
 
@@ -27,6 +29,21 @@ def exclude_from_capture(actor):
     return origin.x < 2850 and origin.z + extent.z < 7 and extent.x + extent.y > 20
 
 
+def set_projection(instance, eye, pitch, yaw, fov):
+    elevation, heading = radians(pitch), radians(yaw)
+    ch, sh = cos(heading), sin(heading)
+    se, ce = sin(elevation), cos(elevation)
+    values = {
+        "ProjectionEyeAndTanHalfFov": (*eye.to_tuple(), tan(radians(fov * .5))),
+        "ProjectionForwardAndAspect": (ce * ch, ce * sh, se, CAPTURE_SIZE[1] / CAPTURE_SIZE[0]),
+        "ProjectionRight": (-sh, ch, 0., 0.),
+        "ProjectionUp": (-se * ch, -se * sh, ce, 0.),
+    }
+    materials = ue.MaterialEditingLibrary
+    for key, value in values.items():
+        materials.set_material_instance_vector_parameter_value(instance, key, ue.LinearColor(*value))
+
+
 def bake(on_complete=None):
     editor = ue.get_editor_subsystem(ue.UnrealEditorSubsystem)
     world = editor.get_editor_world()
@@ -39,8 +56,9 @@ def bake(on_complete=None):
     eye = camera.get_actor_location()
     rotation = camera.get_actor_rotation()
     lens = camera.get_component_by_class(ue.CameraComponent)
+    mirrored_eye = ue.Vector(eye.x, eye.y, 2 * WATER_PLANE_CM - eye.z)
     probe = actors.spawn_actor_from_class(
-        ue.SceneCapture2D, ue.Vector(eye.x, eye.y, 2 * WATER_PLANE_CM - eye.z),
+        ue.SceneCapture2D, mirrored_eye,
         ue.Rotator(0, -rotation.pitch, rotation.yaw), transient=True,
     )
     capture = probe.get_component_by_class(ue.SceneCaptureComponent2D)
@@ -62,6 +80,10 @@ def bake(on_complete=None):
     if not isinstance(texture, ue.Texture2D):
         actors.destroy_actor(probe)
         raise RuntimeError("The apron reflection Texture2D is missing.")
+    instance = ue.EditorAssetLibrary.load_asset(INSTANCE)
+    if not isinstance(instance, ue.MaterialInstanceConstant):
+        actors.destroy_actor(probe)
+        raise RuntimeError("The apron reflection material instance is missing.")
 
     ticks = 0
 
@@ -79,6 +101,9 @@ def bake(on_complete=None):
             texture.set_editor_property("srgb", True)
             if not ue.EditorAssetLibrary.save_loaded_asset(texture, False):
                 raise RuntimeError("Could not save the apron reflection texture.")
+            set_projection(instance, mirrored_eye, -rotation.pitch, rotation.yaw, lens.field_of_view)
+            if not ue.EditorAssetLibrary.save_loaded_asset(instance, False):
+                raise RuntimeError("Could not save the apron reflection projection.")
             directory = Path(ue.Paths.project_saved_dir()).resolve() / "GateStudy"
             directory.mkdir(exist_ok=True)
             rendering.export_render_target(world, target, str(directory), "ApronReflectionView.png")

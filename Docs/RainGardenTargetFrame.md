@@ -1,8 +1,8 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[定稿参考](Evidence/RainGardenTargetReference.png) · [UE 实拍](Evidence/RainGardenTargetUE.png) · [同画幅并排](Evidence/RainGardenTargetMatched.jpg) · [近远景实拍](Evidence/RainGardenTargetNearFar.jpg) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [当前 UE 实拍](Evidence/RainGardenConfirmedUE.png) · [原参考与当前实拍](Evidence/RainGardenConfirmedTargetCompare.jpg) · [本机试玩](../PlayRainGardenTarget.cmd)
 
-地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲里，`Target frame/04 Review` 有固定审片相机 `Target frame review camera`。世界位置为 (1200, 0, 147) cm，Pitch −9.6°，水平 FOV 77°。对应实拍将球放在 (1767, 0) cm 的铺地上，以 1920 × 1080 输出。普通试玩沿用原滚动相机与控制。
+地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，当前主审片相机 `Target frame review camera` 位于 (1200, 0, 129) cm，Pitch −9.6°，水平 FOV 77°。对应 1920 × 1080 实拍将球放在 (1645, 0) cm。59° 机位可用 `Small-ball composition comparison camera` 对照。普通试玩沿用原滚动相机与控制。
 
 | 目标里的关系 | 当前场景实现 | 美术评审 |
 | --- | --- | --- |
@@ -35,7 +35,7 @@
 [1920 × 1080 游戏实拍](Evidence/RainGardenReflectionUE.png) · [同机位水面 A/B](Evidence/RainGardenReflectionCompare.jpg) · [两处移位机位](Evidence/RainGardenReflectionAngles.jpg) · [目标图对照](Evidence/RainGardenReflectionTarget.jpg)
 
 - 镜像相机对着同一座庭园拍摄，眼点从 Z=162 cm 翻到 Z=−161.46 cm，俯仰反向。临时隐藏会从地底遮住视线的铺地、球和水面。打开目标地图后，从 UE Python 控制台运行 [倒影重烘焙脚本](../SourceArt/GateStudy/bake_apron_view.py)。它只保存倒影纹理，并把预览导出到 Saved/GateStudy。
-- 右侧水面使用 MI_ApronReflectionView。父材质把镜像图投到世界坐标上，再按相机位置与立方体反射混合，水深继续驱动原有透明度。相机离审片机位 40 cm 后开始淡出，270 cm 后只剩原立方体反射。镜头位置、朝向或 FOV 改过时，先同步父材质里记录的投影参数，再重拍纹理。
+- 右侧水面使用 MI_ApronReflectionView。父材质把镜像图投到世界坐标上，再按相机位置与立方体反射混合，水深继续驱动原有透明度。相机离审片机位 40 cm 后开始淡出，270 cm 后只剩原立方体反射。当前重拍脚本会同步审片相机的镜像位置、方向和 FOV 到材质实例。
 - 固定机位下月门前右侧的积水现在有门圈、墙面和局部植被轮廓。两处移位机位检查了过渡两端。侧坑边缘和石缝偏规则，竹影的覆盖仍小。目标图前景铺路的连续湿光、左侧窗下花槽和球的画面比例仍待打磨。
 
 ## 左侧木格窗与石花槽
@@ -103,3 +103,11 @@
 - [低洼重建脚本](../SourceArt/GateStudy/courtyard_apron_basins.py) 在同一套石板排布上制作局部浅洼。BASINS 定义每处的世界坐标中心、长短轴、转角和深度，浅洼轮廓加入小幅不规则变化。最宽的一处靠右，分散的小积水承担过渡。水面由相同的深度网格读取低洼，穿过相邻的窄砖缝。
 - 检查几何时，旧版和新版沿滚道中心的 3098 个顶点逐点一致，三角形索引也一致。最明显的石面变化在路肩，旧版与新版局部高度差最大约 5.3 cm。旧碰撞支撑保留给原有路段，最后用正常游戏镜头从出生点复跑月门。
 - 最后把底板也改为随洼地下降的连续网格。引擎中的主洼地射线在更换底板后由原来的 Z=0 cm 平面改为命中 Z≈−4.2 cm 的石面。用正常镜头单独从侧边滚过这处积水，球沿下降的石面运动。另一趟从正常出生点实测穿过月门。[侧边入水试玩画面](Evidence/RainGardenApronBasinSidePlay.jpg)
+
+## 最初确认画幅的 77° 审片
+
+[当前 1920 × 1080 游戏实拍](Evidence/RainGardenConfirmedUE.png) · [与最初确认目标对照](Evidence/RainGardenConfirmedTargetCompare.jpg) · [59° 与 77° 机位比较](Evidence/RainGardenCompositionBeforeAfter.jpg)
+
+- 主审片回到近地广角，让整段湿石路和两侧墙廊进入画面。59° 机位作为小球版构图的比较点。两台相机只用于审片，玩家仍使用正常跟随镜头。
+- 入口换成与长花槽同一砌法的矮石槽，恢复左侧近处的竹和断石。新增部分在 [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardEntryPlanter.blend) 可逐块调整，也可用 [生成脚本](../SourceArt/GateStudy/courtyard_entry_planter.py) 重建。
+- 运行 [审片水面重拍脚本](../SourceArt/GateStudy/bake_apron_view.py) 会保存反射图和镜像投影参数。当前捕捉使用 Z=−128.46 cm 的镜像位置以及 77° 水平视野。改镜头后对照水中竹叶方向。广角实拍中，最近一排石板的拼接线、入口石板的颜色和水面清晰度仍与目标图有差异。
