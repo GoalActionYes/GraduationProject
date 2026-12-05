@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateScatteredUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronFilamentUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -488,3 +488,13 @@
 球前固定选区的 8 位屏幕亮度中位值由 81 升到 94，目标是 92。第 98 百分位由 149 到 146，目标约 187。新版补了石面的中间亮度，最强的小面积反光仍偏弱。
 
 慢滚实测约 3.50 m，160 次接触查询全部命中，运动数据与前版慢滚逐项一致。实录为实际游戏画面的 160 张连续截图，20 帧每秒，共 8 秒。跟随镜头复测到林径约 50.36 m，林径 48 次地面查询和贴水路线 62 次采样也与前版一致。
+
+## 右侧浅水的竹影与水边细光
+
+[目标与同机位实拍](Evidence/RainGardenApronFilamentCompare.jpg) · [贴水固定机位与跟随镜头](Evidence/RainGardenApronFilamentPlay.jpg) · [贴水滚动实录](Evidence/RainGardenApronFilamentRoll.mp4)
+
+1. 固定主机位、贴水机位和靠月门端的水边机位。对比原材质、单独加强竹影、加入浅边高光三种组合。旧版水面补亮会把倒影里的暗竹竿和天空一起抬亮，远看像一块模糊的亮面。
+2. 在 `M_ApronReflectionView` 的投影混合 Custom 节点，把[浅边反光片段](../SourceArt/GateStudy/apron_water_filaments.hlsl)插在计算 skylight 后、最终输出前。在 FilmDepth 接水面网格的 Vertex Color Alpha。通过当前清晰镜像和模糊镜像的亮度比例区分暗竹影和亮背景。浅边亮光只在较浅的水面深度区间与有效镜像区域出现。球体反射仍沿用原网格和混合方式。
+3. 在 `MI_ApronReflectionView` 取 ApronFilamentShade 0.68、ApronFilmEdgeLight 1.72、ApronPlanarMip 0.16、ApronCaptureDetail 0.94、PlanarReflectionGain 17.1、ApronSkyOpeningGain 29。两张镜像源图沿用原版本。主机位的水面暗部略深；贴水机位较亮像素的第 90 百分位从约 87 升到 98。放大仍能看出矩形墙檐映光和目标中细长天光之间的差别。
+
+贴水镜头连续采了 62 帧，向下查询全部命中，运动记录与上一版逐项一致。录像以 20 帧每秒编码并解码核对，共约 3.1 秒。正常跟随镜头穿过月门，在 X≈50.37 m 处制动，林道 48 次地面查询与上一版一致。
