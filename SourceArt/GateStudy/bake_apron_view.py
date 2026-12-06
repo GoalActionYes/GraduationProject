@@ -19,6 +19,11 @@ SIDE_CAMERA = "Apron reflection side review camera"
 WATER_PLANE_CM = .27
 CAPTURE_SIZE = (1920, 1080)
 REFLECTION_OVERSCAN_DEGREES = 18.
+DIFFUSE_SKY_SLOTS = (
+    # World position in centimetres, then scale of the engine's 100 cm plane.
+    ((3170., 715., 662.), (24., 5.8, 1.)),
+    ((3375., 690., 435.), (20., 4.5, 1.)),
+)
 MIRROR_GROUND_ACTORS = {
     "Worn slate flags from entry to moon gate",
     "Recessed mineral joints under the slate",
@@ -65,23 +70,32 @@ def set_projection(instance, eye, pitch, yaw, fov, prefix="Projection"):
         materials.set_material_instance_vector_parameter_value(instance, key.replace("Projection", prefix, 1), ue.LinearColor(*value))
 
 
-def spawn_diffuse_sky_slot(actors):
-    """Light backdrop behind the east foliage, only present during planar capture."""
+def spawn_diffuse_sky_slots(actors):
+    """Place feathered overcast backdrops behind the reflection's east foliage."""
     material = ue.EditorAssetLibrary.load_asset(DIFFUSE_SKY_SLOT)
     if not isinstance(material, ue.MaterialInterface):
         raise RuntimeError("The diffuse sky reflection material is missing.")
-    panel = actors.spawn_actor_from_class(
-        ue.StaticMeshActor, ue.Vector(3170., 715., 662.),
-        ue.Rotator(90., 0., 0.), transient=True,
-    )
-    panel.set_actor_label("Transient diffuse sky behind the east bamboo")
-    panel.set_actor_scale3d(ue.Vector(24., 5.8, 1.))
-    panel.set_actor_enable_collision(False)
-    component = panel.static_mesh_component
-    component.set_static_mesh(ue.load_asset("/Engine/BasicShapes/Plane.Plane"))
-    component.set_material(0, material)
-    component.set_cast_shadow(False)
-    return panel
+    plane = ue.load_asset("/Engine/BasicShapes/Plane.Plane")
+    panels = []
+    try:
+        for location, scale in DIFFUSE_SKY_SLOTS:
+            panel = actors.spawn_actor_from_class(
+                ue.StaticMeshActor, ue.Vector(*location), ue.Rotator(90., 0., 0.),
+                transient=True,
+            )
+            panels.append(panel)
+            panel.set_actor_label("Transient diffuse sky behind the east bamboo")
+            panel.set_actor_scale3d(ue.Vector(*scale))
+            panel.set_actor_enable_collision(False)
+            component = panel.static_mesh_component
+            component.set_static_mesh(plane)
+            component.set_material(0, material)
+            component.set_cast_shadow(False)
+    except Exception:
+        for panel in panels:
+            actors.destroy_actor(panel)
+        raise
+    return panels
 
 def bake_view(camera_label, texture_path, prefix, on_complete=None):
     editor = ue.get_editor_subsystem(ue.UnrealEditorSubsystem)
@@ -126,11 +140,16 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
         raise RuntimeError("The apron reflection material instance is missing.")
 
     try:
-        sky_slot = spawn_diffuse_sky_slot(actors)
+        sky_slots = spawn_diffuse_sky_slots(actors)
     except Exception:
         actors.destroy_actor(probe)
         raise
     ticks = 0
+
+    def cleanup():
+        for panel in sky_slots:
+            actors.destroy_actor(panel)
+        actors.destroy_actor(probe)
 
     def update(_delta):
         nonlocal ticks
@@ -140,8 +159,7 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
                 capture.capture_scene()
             except Exception:
                 ue.unregister_slate_post_tick_callback(handle)
-                actors.destroy_actor(sky_slot)
-                actors.destroy_actor(probe)
+                cleanup()
                 raise
         if ticks < 35:
             return
@@ -160,8 +178,7 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
             rendering.export_render_target(world, target, str(directory), Path(texture_path).name.removeprefix("T_") + ".png")
             ue.log("Updated apron reflection from " + camera_label)
         finally:
-            actors.destroy_actor(sky_slot)
-            actors.destroy_actor(probe)
+            cleanup()
         if on_complete:
             on_complete()
 
