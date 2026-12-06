@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenForestCanopyBounceUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenThresholdBalanceUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -970,3 +970,12 @@
 2. 在 `Target frame/03 Woodland beyond the gate/Distant glade` 添加 `Soft sky return along the middle woodland walk`。矩形灯位置 (4525, −66, 526) cm，朝向 (4460, 0, 10) cm。宽高 530 × 330 cm，衰减半径 1080 cm，强度 850，镜面系数 0.04，关闭补光投影。保留两侧树影，再更新环境和两处水面反射。
 3. 同机位 x945–985、y373–387 固定选区的亮度中位值约从 76 到 97，目标约 106。靠门槛的选区仍约 172，目标约 127。更深处的石路容易辨认一些，近门的亮暗落差和门外斜向竹影仍需继续调整。
 4. 跟随相机复测 X≈41.89–46.50 m，57 次地面查询均命中，球心到碰撞面约 25 cm。录像解码核对 57 帧。另用正常时钟从出生点穿过月门，在林径制动并停在 X≈45.57 m。走进林中后，石路末端仍在林地前突然截止，目标图的远景过渡更自然。
+
+## 压低门槛上的直射亮带
+
+[同机位前后对比](Evidence/RainGardenThresholdBalanceCompare.jpg) · [林径跟随实录](Evidence/RainGardenThresholdBalanceRoll.mp4)
+
+1. 在庭院、月门内侧和林径入口三个游戏机位比较弱化两盏门外矩形灯的三种比例。移到门内时，额外检查瓷球轮廓、两侧黄绿地表和亮暗交界。
+2. 把 `Sky opening reflected in the wet stone` 强度从 1300 调到 806，把 `Second canopy opening over the moon gate sill` 从 2380 调到 1285.2。沿用两灯原有的角度、发光面积和阴影设置，更新立方体及两张平面反射。
+3. 1920 × 1080 实拍里，门槛选区 x945–985、y426–446 的亮度中位值从约 172 降到 136，目标约 127。庭院门前的斜光也变弱，选区 x790–1209、y484–584 的第 90 百分位从约 148 降到 129，目标约 156。需要单独恢复庭院侧的斜光。
+4. 跟随相机在林中滚过约 5.1 m，62 次地面查询均命中，录像解码核对 62 帧。灯位试拍有一次虚拟阴影贴图队列警告，保存后的主机位复拍与滚动日志未出现同项警告。
