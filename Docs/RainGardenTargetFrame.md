@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenMiddleWaterSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestTroughEndFaceUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1023,3 +1023,12 @@
 2. 在[浅水反射烘焙脚本](../SourceArt/GateStudy/bake_apron_view.py)的 DIFFUSE_SKY_SLOTS 增加中心 (2550, 534, 230) cm、尺寸 780 × 172 cm 的羽化面片。打开目标地图运行脚本，更新主机位和侧机位两张贴图。完成后核对临时面片已销毁。
 3. 同机位中段 x1350–1497、y633–719 的亮度第 90 百分位从约 80 到 99，目标约 101。第 98 百分位从约 99 到 118，目标约 176。竹影边界在中段更容易看清，最亮的天光和近处水中的倒影仍弱于目标。
 4. 贴水跟随镜头再次行进约 5.9 m。69 个地面检测和球心采样与上版逐项一致，视频解码复核 69 帧。
+
+## 收短西侧花槽，露出端面与断石
+
+[目标与同机位前后对比](Evidence/RainGardenWestTroughEndFaceCompare.jpg) · [贴左实录](Evidence/RainGardenWestTroughEndFaceRoll.mp4)
+
+1. 比较只加高和缩短后加高两组试拍。只加高时，贴左镜头里仍是一道长边。选择主机位能看见花槽端面、同时保留槽脚断石的一档。
+2. 在世界大纲找到 Dressed stone trough with seated coping、Short weathered stone trough 和槽内土、竹。以世界 X=1760 cm 为远端锚点，槽身沿 X 缩到 59%，沿 Z 放大到 155%。原实体碰撞应用同样的缩放。槽土及槽内竹根随 X 收短，并上移约 23 cm。断石和支撑块的高度放大到 137%，根部仍贴地。用[苔藓生成脚本](../SourceArt/GateStudy/courtyard_west_moss.py)加 --trough-length 0.59 重采样槽脚苔藓，墙脚簇留在原处。保存后重新烘焙环境和两张平面倒影。
+3. 贴左正常跟随镜头滚过约 6.6 m，78 次向下检测全部命中，球心与碰撞面的距离约 25.0–25.9 cm，与改动前的采样逐项相同。横向查询确认槽前缩短后的空地可以通过，槽体和端部碎石仍命中。实录解码核对 78 帧。
+4. 槽体轮廓更接近参考，石槽端面的竖缝仍偏深，断石顶面缺少参考中的颗粒与明暗起伏。
