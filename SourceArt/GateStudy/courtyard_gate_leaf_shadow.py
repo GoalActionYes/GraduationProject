@@ -14,8 +14,8 @@ RESOLUTION = (1024, 512)
 SURFACE_Z = .025
 # Match the positions, aims and aperture sizes in L_RainGardenTarget.
 SOURCES = (
-    ((31.50, -.35, 2.58), (20., .77, 0.), (.43, .32)),
-    ((30.20, .90, 1.58), (21.30, .61, 0.), (.85, .53)),
+    ((30.90, .77, 2.43), (19.60, 1.25, 0.), (1.20, .62)),
+    ((30.00, -.97, 2.08), (19.30, -1.30, 0.), (1.42, .92)),
 )
 FOLIAGE = (
     ("CourtyardGateSideCulms", 1.38),

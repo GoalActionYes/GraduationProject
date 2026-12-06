@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenStaggeredBanksUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateCameraClearanceUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -944,3 +944,11 @@
 2. 运行[林缘建模脚本](../SourceArt/GateStudy/courtyard_woodland_window_trees.py)的 `--staggered`。将入口林缘由 7 棵改成 10 棵，单根基部半径区间从 10.5–16.4 cm 缩为 6.0–8.6 cm。树根在两侧分组错开，按地形取落点。每棵的上部弯曲同时应用到树干、树枝和叶片。生成的 GLB 可在 Blender 中叠合检查。
 3. 在原关卡演员上替换树干与枝冠两个网格，沿用材质和无碰撞设置。更新反射后从庭院、门槛和林中检查。门洞边的粗暗轮廓变细，能看见更多前后分开的树干。目标图里的树冠更连续，UE 中央仍露出一组偏直、偏密的裸枝，林径远端也更暗。
 4. 林中跟随视角滚过 X≈31.00–36.12 m，62 次地面检测均命中。最后一次截图请求与退出同帧，录像保留连续落盘且完成解码验证的 61 帧。整段出生点至月门、林径 X≈48.96 m 的 432 次地面查询均命中。林中实录仍有几片靠近相机的叶子短暂扫过画面，需进一步清理摄像机通道。
+
+## 收回伸入跟随镜头的两条竹枝
+
+[相同滚动帧前后对比](Evidence/RainGardenGateCameraClearanceCompare.jpg) · [林中跟随实录](Evidence/RainGardenGateCameraClearanceRoll.mp4)
+
+1. 沿中线滚到出现遮挡的一帧。冻结当时的跟随相机，分别隐藏 `Gate light sparse leaf sprays` 和 `Gate light bamboo twigs`。只隐藏叶片时，大亮叶消失，但仍有细枝横过左下。两者同时隐藏，原遮挡消失。
+2. 用[竹枝脚本](../SourceArt/GateStudy/courtyard_gate_light_sprays.py)缩短两条竹枝的向内延伸，调整小侧枝和叶片长度。根部仍用原位置。重新导入原有两份网格，最靠近中线的叶尖在 Y≈−62 cm。按当前两盏灯的实际灯位、朝向和尺寸，[重烘竹影](../SourceArt/GateStudy/courtyard_gate_leaf_shadow.py)，再更新环境与水面反射。
+3. 同一跟随路线 X≈31.00–36.12 m 的 62 个地面采样与上版逐项相同。旧版横过画面的亮叶与细枝在新版同帧消失，少量叶片仍留在画面边缘。截图等待渲染线程写完后退出，实录解码复核 62 帧。另从出生点穿过月门到林径 X≈48.96 m，432 次地面查询全命中。
