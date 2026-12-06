@@ -854,3 +854,12 @@
 2. 重导 T_CourtyardGateLeafShadow。在 M_WornSlateRain 的[世界坐标采样节点](../SourceArt/GateStudy/slate_gate_leaf_mask.hlsl)读出蓝通道，沿世界 X 在 18.4–20.1 m 渐入、23.85–25.5 m 渐出，和原有遮挡一起影响石面底色与湿膜。重烘庭院、浅水立方体和两份平面镜像。
 3. 1920 × 1080 主机位 x580–1339、y435–779 的像素差异图放大了亮度变化。红色表示变暗，绿色表示变亮。7,841 个像素暗了至少 5 个 8 位亮度级别。可见的新增枝影主要位于门前中右部，目标图中的背景来光仍应照得更宽。
 4. 门前慢滚 60 次地面接触和穿门至林径的 432 次接触均与各自基线逐项一致。实录按 20 帧每秒编码并解码核对。
+
+## 把门前石面回光向两侧铺开
+
+[目标与同机位前后对比](Evidence/RainGardenApronLightSpreadCompare.jpg) · [近景与林中机位](Evidence/RainGardenApronLightSpreadPlay.jpg) · [门前慢滚实录](Evidence/RainGardenApronLightSpreadRoll.mp4)
+
+1. 在 M_WornSlateRain 的湿膜 Custom 节点换入[新版回光片段](../SourceArt/GateStudy/slate_gate_leaf_projection.hlsl)。用世界坐标控制斜向回光的落点，沿石板横向渐隐。湿膜粗细由现有石面颗粒和湿润遮罩调制，沿用已烘的竹影及球底接触遮罩。
+2. 固定庭院主机位、门槛与贴水机位，分别试 SlateGateCrosslight 的 0.63、1.15、1.85 和 2.8。最高档让中线更亮。选 1.85，写入 MI_WornSlateRain 后重烘庭院、浅水立方体和两张平面镜像。
+3. 同一主机位的左侧选区 x670–849、y483–571 亮度中位值从约 67 升至 75，目标约 79。右侧从 93 到 95，目标约 99。中线从 106 到 110，仍高于目标的 100。整体范围 x650–1264、y525–654 仅从 70 升到 72，目标约 91，目标的来光覆盖面仍更宽。
+4. 门前慢滚的 60 次地面接触和出生点穿过月门至林径的 432 次接触均与同路线基线逐项一致。实录由游戏画面编码，解码核对 60 帧。
