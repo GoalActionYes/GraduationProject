@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenConnectedSlateFilmUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenPuddleApertureUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1104,3 +1104,12 @@
 2. 在 M_WornSlateRain 的 Emissive Color 上游找到湿膜 Custom 节点。用[湿膜代码](../SourceArt/GateStudy/slate_patch_glints.hlsl)替换从 float slabTone 到 float branchOcclusion 之前的片段。增加一个默认值为 0 的 Scalar Parameter，名称为 SlateFilmContinuity，连入 Custom 同名输入。用世界坐标定位主湿带和左侧湿区，用石板边缘、原始湿度和反射方向衰减覆盖，沿用球底的接触遮罩。斜角远处用像素覆盖范围过滤细颗粒。右侧水面继续独立控制。
 3. 在 MI_WornSlateRain 试 0、0.36、0.69、1.0，选 1.0。重烘环境与浅水平面反射后，运行 CaptureRainGardenTarget.cmd。1920 × 1080 同机位球左选区 x665–872、y574–713 的亮度第 90 百分位从约 84 到 109，目标约 120。球前选区的第 90 百分位从约 109 到 116，目标约 138。石缝和接触暗部可辨，球前最亮的高光也被压低，目标图更窄、更亮的连续反光仍有差距。
 4. 独立游戏用原跟随镜头，交替输入 W 和 S 慢滚约 1.42 m。60 次向下查询均命中，位置和接触记录与同路线基线逐项一致。录像来自连续的游戏截图，解码复核为 60 帧。
+
+## 右侧浅水倒影里的枝间亮光
+
+[目标图、同机位前后与贴水对照](Evidence/RainGardenPuddleApertureCompare.jpg) · [贴水跟随实录](Evidence/RainGardenPuddleApertureRoll.mp4)
+
+1. 固定庭院主机位与贴水机位。将 PlanarReflectionWeight、ApronCapturedSkylight 和 ApronBambooContrast 一起设为 0 时，竹竿倒影减弱。另试关闭原立方体与模拟天光补光，平面捕捉里的枝叶仍清楚，但枝叶背后偏暗。对镜像射线试烘两处靠近入口的羽化亮面，两档都压低了中段最亮的部分，因此沿用正式捕捉。
+2. 在 M_ApronReflectionView 平面倒影 Custom 节点中，从 float skyBetweenStems 到 return reflectedCourt 之前换入[枝间亮光代码](../SourceArt/GateStudy/apron_reflection_bamboo_contrast.hlsl)。加标量输入 ApronPuddleAperture，默认 0。高亮由清晰捕捉的绝对亮度及其相对模糊捕捉的亮度比共同筛选。再乘以水深、平面捕捉覆盖和沿世界 X 渐入渐出的权重，限制在近处几段浅水。
+3. 在 MI_ApronReflectionView 对照 0、2.4、5.0 和 9.0，取 9.0。1920 × 1080 的同机位实拍里，近水 x1480–1664、y825–984 的亮度第 98 百分位从约 87 升到 99，目标约 162。中段 x1350–1497、y633–719 从约 118 到 133，目标约 176。中段已有更清楚的亮底，近水仍偏灰，水面断续轮廓和目标也有差异。
+4. 用独立游戏的正常跟随镜头贴水滚过约 5.84 m。69 次地面查询均命中，位置与接触记录和同路线基线逐项一致。录像解码核对 69 帧。
