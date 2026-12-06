@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWeatheredCedarUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenOvercastBankUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -727,3 +727,12 @@
 3. 同机位试原色、轻度、中度和重度风化。统一调暗会让东侧立柱在阴影里失去细节。最终将 CedarWeathering 与 CedarTone 分别定为纵梁 (0.83, 0.86)、横檩 (0.95, 0.70)、立柱 (0.65, 1.54)。重新烘焙庭院、浅水平面以及浅水立方体反射。
 4. 1920 × 1080 主机位上方木檩选区 x605–1289、y8–41 的 8 位亮度中位值从 74 收到 53，AI 目标约为 29。东侧立柱附近选区从 32 提到 39，目标约为 60。视角抬高后仍能辨认扫描木纹。目标中的梁边积灰、漆层剥蚀和屋外天空层次仍有差距。
 5. 贴左通过的 78 次地面接触以及从出生点穿过月门进入林径的 432 次采样均与上一版逐项一致。3.9 秒实录由 78 张连续游戏截图编码并解码核对。
+
+## 檐上阴云与月门林口天光
+
+[仰视前后与林中实拍](Evidence/RainGardenOvercastBankPlay.jpg) · [目标与原主机位对比](Evidence/RainGardenOvercastBankCompare.jpg) · [林中滚动实录](Evidence/RainGardenOvercastBankRoll.mp4)
+
+1. 固定主机位、仰视、东侧与林中机位。原亮斑来自天空材质的 forestHorizon。其高度遮罩先压低亮度，超过一定仰角又逐渐恢复，仰视时在瓦脊上方形成一团亮区。
+2. 在 M_CourtyardOvercastSky 的 Emissive Custom 输出端接入[阴云片段](../SourceArt/GateStudy/courtyard_overcast_bank.hlsl)。以世界视线方向为坐标，混合三种尺度的三维噪声。用方向 Z 分量 0.086–0.257 在原林口天光与上部云层间渐变。天空地平线附近继续使用原有参数，云层无需依赖关卡内的面片。
+3. 比较暗云、中间档和较亮档。在 MI_WoodlandSkyClouds 设置 CourtyardCloudBank 0.98 和 CourtyardCloudValue 1.52。重烘焙庭院立方体、浅水立方体和两张浅水平面镜像。仰视时亮斑选区 (x430–809, y160–379) 的 8 位亮度第 95 百分位从约 195 降到 79。东侧天空选区的中位值从 26 升到 53。庭院主机位林口选区的中位值约从 200 到 197，AI 目标约为 215，当前林口仍稍暗。目标只提供低机位画面，仰视云层是基于庭院雨后的延展。
+4. 从林中 X≈41.89 m 到 46.50 m 的 57 次地面接触与同起点前版一致，2.85 秒实录按 20 帧每秒编码并解码核对。连续从出生点经过月门到 X≈48.96 m 的 432 次接触也与上一版逐项一致。
