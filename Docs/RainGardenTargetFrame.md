@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandPathEndUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandSoilContactUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1068,3 +1068,12 @@
 2. 运行[林径建模脚本](../SourceArt/GateStudy/courtyard_woodland_walk.py)。保留约 X=49.5 m 之前的石面与床底，在末端错开三列石板的终止位置，并生成独立的土坡。土坡按 Foot of far woodland 的位置、旋转和缩放，反算原林地 GLB 的高度和 UV。UE 中更新石板和床底，给土坡与原远侧林地使用三角面碰撞。两者共用 M_WoodlandDampLoam。更新环境和两张平面反射。
 3. 世界 Y=0.4 m 的测试线每 30 cm 取样。在 X=48.5–57.3 m 内，相邻采样最大高差由约 32.4 cm 降至 2.1 cm。前段石板和床底的源网格前缀逐项核对一致，三个 GLB 重建后文件指纹一致。
 4. 用跟随镜头从 X≈46.96 m 滚到 X≈57.22 m。117 次向下查询全部命中，球心至碰撞面为 25.0–25.3 cm，录像解码核对 117 帧。正常时钟从出生点也能穿门滚到土面，松开制动后球会随原林地横坡偏移，尚未验证停稳。土面上的球底阴影偏浅，近看仍有悬浮感。
+
+## 给林地上的瓷球补回接触暗部
+
+[固定机位与跟随镜头前后对比](Evidence/RainGardenWoodlandSoilContactCompare.jpg) · [林地实录](Evidence/RainGardenWoodlandSoilContactRoll.mp4)
+
+1. 在实际跟随镜头核对球心、向下碰撞查询和 MPC_MoonGateWater。117 帧里 BallCenterRadius 的 XYZ 追踪球心，第四分量实测为 50 cm，等于本地图瓷球的直径。材质使用其一半作为半径。
+2. 从 M_WoodlandDampLoam 复制 M_WoodlandLoamContact，在 Base Color 前接入[接触遮蔽节点代码](../SourceArt/GateStudy/woodland_soil_contact.hlsl)。计算沿表面法线的净空与沿地面的距离，让暗部贴着斜坡，离地后快速衰减。MI_WoodlandLoamContact 取 WoodlandContactStrength 0.61，仅给末端土坡与远侧林地两名演员使用。更新环境与两张平面反射后复拍。
+3. 固定缓坡机位的球底选区 x945–1002、y763–794，亮度中位值由约 80 到 68。在林地固定机位把球抬离接触点 16 cm 后，对同一地面选区开关该材质，亮度中位值变化小于 1。近看可辨，正常跟随镜头下暗部仍比较轻。
+4. 跟随镜头复测 X≈46.96–57.22 m。117 次碰撞查询与上版逐项一致，录像解码核对 117 帧。用独立游戏实例从保存后的地图重新拍摄庭院目标机位。
