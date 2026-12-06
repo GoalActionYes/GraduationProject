@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenPuddleApertureUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastPuddleBedsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1113,3 +1113,12 @@
 2. 在 M_ApronReflectionView 平面倒影 Custom 节点中，从 float skyBetweenStems 到 return reflectedCourt 之前换入[枝间亮光代码](../SourceArt/GateStudy/apron_reflection_bamboo_contrast.hlsl)。加标量输入 ApronPuddleAperture，默认 0。高亮由清晰捕捉的绝对亮度及其相对模糊捕捉的亮度比共同筛选。再乘以水深、平面捕捉覆盖和沿世界 X 渐入渐出的权重，限制在近处几段浅水。
 3. 在 MI_ApronReflectionView 对照 0、2.4、5.0 和 9.0，取 9.0。1920 × 1080 的同机位实拍里，近水 x1480–1664、y825–984 的亮度第 98 百分位从约 87 升到 99，目标约 162。中段 x1350–1497、y633–719 从约 118 到 133，目标约 176。中段已有更清楚的亮底，近水仍偏灰，水面断续轮廓和目标也有差异。
 4. 用独立游戏的正常跟随镜头贴水滚过约 5.84 m。69 次地面查询均命中，位置与接触记录和同路线基线逐项一致。录像解码核对 69 帧。
+
+## 把近水的小洼分开并移向东侧
+
+[AI 目标、同机位实拍和网格试拍](Evidence/RainGardenEastPuddleBedsCompare.jpg) · [贴水行进](Evidence/RainGardenEastPuddleBedsRoll.mp4)
+
+1. 在同一主机位把参考水面上的像素反投影至石路平面。参考中 x1530、y766 对应世界 X≈16.60 m、Y≈2.29 m。参考的近处湿区主要在 Y≈2.3–2.5 m，旧网格在 X<20.5 m 的水平面积加权中心约为 Y=1.96 m。
+2. 运行[石板浅洼脚本](../SourceArt/GateStudy/courtyard_east_puddle_beds.py)。脚本在原石板和灰缝上同步压出五处局部浅洼，再按实际高度栅格生成水面和濡湿边缘。石板与灰缝的拓扑一致，Y≤1.89 m 顶点位置逐项一致，最深处下压约 2 cm。在主机位、侧机位和门槛机位对比正常宽度和较窄档，选正常宽度。水面三角形的水平面积由 4.33 m² 减到 3.29 m²，近处加权中心移到 Y≈2.30 m。
+3. 用导出的三个 GLB 替换原庭院可见石板、灰缝和独立水面，沿用各自材质及禁用碰撞设置。在 M_WornSlateRain 中选择 World-space damp stone around the actual runnel mesh，换为同批生成的遮罩并关闭 sRGB，压缩设为 Masks。重烘环境及两张平面倒影。主机位的几段水迹沿右侧分开，球前腾出了更完整的石面。贴水斜看有些水边仍过于圆滑，前景最亮的倒影也比参考弱。
+4. 以同一套 Capture.json 参数复拍。独立游戏用原跟随镜头贴水滚过约 5.84 m，69 次地面查询全部命中，位置和接触记录与改前逐项一致。实录解码核对 69 帧。
