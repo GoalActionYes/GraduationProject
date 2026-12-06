@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenLayeredGladeUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenForestCanopyBounceUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -961,3 +961,12 @@
 2. 运行[远林生成脚本](../SourceArt/GateStudy/courtyard_distant_glade.py)的 `--layered`。把 9 棵远树错开，调整各棵高度与纵深，主枝总数由 90 减至 59。在 Blender 导入生成的枝干、树冠与低灌木三个 GLB，可检查叶片是否仍贴枝等。原有树冠生成器使用默认参数时，顶点、三角面、UV 和颜色与原版逐项相同。
 3. 在原三个远林演员上替换网格，保留当前位置、材质与无碰撞设置，更新环境和浅水反射。主机位中央的细枝更疏，远处有一层较低的树冠。目标图的远林还更透亮，旧林径横向暗带在实拍中仍可见。移动网格的三机位试拍中记录过一次虚拟阴影贴图队列警告，保存后的复拍和跟随实录未记录同项警告。
 4. 林中跟随镜头覆盖 X≈41.89–46.50 m，57 次地面查询均命中，录像解码复核 57 帧。一次固定步长的全程测试在到达远林前已有横向偏差，但仍滚过月门到 X≈48.98 m，405 次查询均命中。另用正常时钟从出生点滚过月门，在 X≈45.9 m 输入 S 制动，最终停在林径 X≈45.44 m。
+
+## 补上林径中远段的柔光
+
+[AI 目标与同机位前后对比](Evidence/RainGardenForestCanopyBounceCompare.jpg) · [林径跟随实录](Evidence/RainGardenForestCanopyBounceRoll.mp4)
+
+1. 从 77° 主机位将门洞中央暗处反投影到林径平面。近似高度 Z=8 cm 时，画面第 373–387 行对应世界 X≈42–50 m。围绕这一段试拍高位宽光、较弱补光和低位窄光，另在两个林中机位检查是否露出明显的光斑边界。
+2. 在 `Target frame/03 Woodland beyond the gate/Distant glade` 添加 `Soft sky return along the middle woodland walk`。矩形灯位置 (4525, −66, 526) cm，朝向 (4460, 0, 10) cm。宽高 530 × 330 cm，衰减半径 1080 cm，强度 850，镜面系数 0.04，关闭补光投影。保留两侧树影，再更新环境和两处水面反射。
+3. 同机位 x945–985、y373–387 固定选区的亮度中位值约从 76 到 97，目标约 106。靠门槛的选区仍约 172，目标约 127。更深处的石路容易辨认一些，近门的亮暗落差和门外斜向竹影仍需继续调整。
+4. 跟随相机复测 X≈41.89–46.50 m，57 次地面查询均命中，球心到碰撞面约 25 cm。录像解码核对 57 帧。另用正常时钟从出生点穿过月门，在林径制动并停在 X≈45.57 m。走进林中后，石路末端仍在林地前突然截止，目标图的远景过渡更自然。
