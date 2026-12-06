@@ -881,3 +881,12 @@
 2. 在庭院、门槛近景与东侧斜看比较 GatePatina 的 0、0.38、0.68 和 1.00。最重一档的深色块在近景偏抢眼。保留 0.68，并重新烘焙庭院、浅水立方体及两张平面镜像。
 3. 门槛近景 x240–324、y257–414 选区的亮度第 10 百分位从约 45 到 38，中位值从约 66 到 61，第 90 百分位从约 74 到 72。暗部出现更多变化，亮处仍保留原石纹。目标的细颗粒和局部崩边比当前材质更丰富。
 4. 门前慢滚 60 个地面接触、出生点穿过月洞门到林径的 432 个地面接触均与上一版逐项相同。慢滚录像按 20 帧每秒编码并解码核对。
+
+## 在月洞门两侧墙脚补上潮痕与苔簇
+
+[目标与同机位前后对比](Evidence/RainGardenGateWallfootCompare.jpg) · [左右墙脚近景](Evidence/RainGardenGateWallfootPlay.jpg) · [门前慢滚](Evidence/RainGardenGateWallfootRoll.mp4)
+
+1. 在 M_MoonGateLimePlaster 的 Base Color 后接入[墙脚材质片段](../SourceArt/GateStudy/moon_gate_wallfoot_moss.hlsl)。复用工程已有的苔石扫描贴图，以世界高度限制潮痕范围。比较 WallfootMoss 的 0、0.38、0.68 和 1.0，单调材质对剪影影响很小。最终取 0.68，保留灰泥的原表面纹理。
+2. 运行[墙根苔簇生成脚本](../SourceArt/GateStudy/courtyard_moon_gate_moss.py)。以 X=25.573 m 为灰泥前表面，沿门侧六个间断区域分布小苔簇。采样实际铺地 GLB 的高度，分别生成贴地和沿墙的小片。在 L_RainGardenTarget 以 (1550, 0, 0) cm 落位，使用 M_TroughFootMoss，关闭演员和网格碰撞。重烘立方体和两张平面镜像。
+3. 相同近机位下，墙脚与石板的直线交界被几处实体苔簇打断。参考图的苔边更细、更散，当前近看部分苔簇仍偏深、偏硬。
+4. 门前慢滚的 60 次接触与出生点经过月门至林径的 432 次接触均与上版逐项一致。慢滚录像解码核对为 60 帧。
