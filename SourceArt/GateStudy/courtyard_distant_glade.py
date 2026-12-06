@@ -1,4 +1,5 @@
 """Build staggered trees and understory beyond the moon-gate path, in metres."""
+import argparse
 from random import Random
 
 from numpy import array
@@ -27,12 +28,30 @@ UNDERSTORY = (
     (9.57, 1.89, .87), (10.04, -2.31, 1.26),
 )
 
+# Keep the tallest crowns apart and place lower foliage behind the clearing.
+# Length, lateral offset, height, crown radius, trunk radius, main branches.
+LAYERED_TREES = (
+    (.66, -1.74, 4.73, 1.27, .096, 7),
+    (1.40, 2.44, 5.31, 1.44, .095, 7),
+    (2.82, -2.70, 4.24, 1.19, .072, 6),
+    (4.16, 1.76, 4.22, 1.23, .074, 6),
+    (5.91, -1.67, 3.68, 1.40, .067, 6),
+    (7.17, 2.33, 5.08, 1.42, .079, 7),
+    (7.86, -2.39, 5.01, 1.38, .079, 7),
+    (9.64, .84, 3.44, 1.34, .062, 6),
+    (10.67, -1.17, 4.26, 1.55, .074, 7),
+)
 
-def build():
+
+def build(layered=False):
     rng = Random(503167)
     branches, leaves, shrubs = Surface(), Surface(), Surface()
-    for x, side, height, crown, radius in DISTANT_TREES:
-        tree(branches, leaves, rng, x, side, height, crown, radius)
+    if layered:
+        for *dimensions, branch_count in LAYERED_TREES:
+            tree(branches, leaves, rng, *dimensions, branch_count=branch_count)
+    else:
+        for dimensions in DISTANT_TREES:
+            tree(branches, leaves, rng, *dimensions)
     for x, side, height in UNDERSTORY:
         root = array((x, -.10, side))
         for shoot in range(7):
@@ -40,10 +59,13 @@ def build():
             tip = root+vector(heading,rng.uniform(.24,.63),height*rng.uniform(.46,1.))
             tube(branches,root,tip,.013,.003,(.112,.099,.058,1.))
             spray(shrubs,rng,tip,heading,.41,(.092,.162,.063))
-    branches.export("CourtyardGladeBranches")
-    leaves.export("CourtyardGladeCrowns")
-    shrubs.export("CourtyardGladeUnderstory")
+    prefix = "CourtyardLayeredGlade" if layered else "CourtyardGlade"
+    branches.export(prefix + "Branches")
+    leaves.export(prefix + "Crowns")
+    shrubs.export(prefix + "Understory")
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--layered", action="store_true", help="Build the varied far crowns.")
+    build(parser.parse_args().layered)

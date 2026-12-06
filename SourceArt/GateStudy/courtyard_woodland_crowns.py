@@ -42,7 +42,7 @@ def spray(leaves, rng, root, heading, spread, tint):
               rng.uniform(-.13, .11), (*[value * tone for value in tint], 1.))
 
 
-def tree(trunks, leaves, rng, x, side, height, radius, trunk_radius=.105):
+def tree(trunks, leaves, rng, x, side, height, radius, trunk_radius=.105, *, branch_count=10):
     root = np.array((x, -.23, side))
     lean = vector(rng.uniform(0, tau), rng.uniform(.17, .54), 0.)
     bark = (.118, .096, .061, 1.)
@@ -58,10 +58,11 @@ def tree(trunks, leaves, rng, x, side, height, radius, trunk_radius=.105):
              trunk_radius * (1. - .89 * a), trunk_radius * (1. - .89 * b), bark)
 
     turn = rng.uniform(0., tau)
-    for j in range(10):
-        tier = .35 + .060 * j + rng.uniform(-.027, .017)
+    for j in range(branch_count):
+        crown_level = j / (branch_count - 1)
+        tier = .35 + .54 * crown_level + rng.uniform(-.027, .017)
         a = turn + 2.39996 * j
-        reach = radius * rng.uniform(.59, 1.04) * (1. - .34 * j / 9.)
+        reach = radius * rng.uniform(.59, 1.04) * (1. - .34 * crown_level)
         root_branch = center(tier)
         elbow = root_branch + vector(a, reach * .48, .33)
         tip = root_branch + vector(a + .17, reach, .69)
