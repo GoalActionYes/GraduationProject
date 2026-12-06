@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastEaveSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApproachFlagsReturnUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1050,3 +1050,12 @@
 2. 在 [天空材质片段](../SourceArt/GateStudy/courtyard_overcast_bank.hlsl) 中，从视线的世界 Y 分量及仰角控制东侧亮云范围。MI_WoodlandSkyClouds 的 CourtyardEastSky 取 1.05。矩形灯 Soft overcast return across the east cedar posts 放在 (2080, 210, 308) cm，朝向 (2160, 538, 151) cm，发光面 470 × 225 cm，衰减半径 685 cm，强度 625，镜面系数 0.045，关闭投影。保存后更新环境反射和两张平面倒影。
 3. 同机位天空选区 x1590–1729、y164–215 的亮度中位值约从 27 到 52，目标约 60。墙面选区 x1515–1679、y325–459 从约 33 到 64，目标约 68。球前石板选区 x858–1054、y559–802 由约 82 降到 73，目标约 92。东侧层次改善，整帧曝光变化使主路偏暗。
 4. 贴水跟随实录约 5.9 m，69 次接触记录与改前逐项一致，录像解码核对 69 帧。另用正常时钟从出生点穿过月门，在林径输入 S，球最远到 X≈46.15 m，最后停在 X≈45.43 m。
+
+## 补回球前石板的漫反射
+
+[目标、同机位对比与林径实拍](Evidence/RainGardenApproachFlagsReturnCompare.jpg) · [穿月门实录](Evidence/RainGardenApproachFlagsReturnRoll.mp4)
+
+1. 固定主机位、球前低机位和东侧机位。比较低位窄光、高位宽光及只提高曝光。只提高曝光时东墙也被抬亮。宽面光配合小幅曝光调整，能提高前景中间亮度，球底仍保留阴影。
+2. 在世界大纲添加 Diffuse return above the courtyard approach flags，矩形灯位置 (1610, −95, 390) cm，朝向 (1880, 6, 3) cm，发光面 540 × 390 cm，衰减半径 820 cm，强度 850。线性 RGB (0.95, 0.98, 1.00)，漫反射系数 0.88，镜面系数 0.038，关闭投影。将 Court exposure 的 Exposure Compensation 从 −1.50 调到 −1.29 EV，更新环境反射和两张平面倒影。
+3. 同机位 x858–1054、y559–802 的亮度中位值由约 73 到 91，目标约 92。东墙同一区域中位值仍约 64。前景选区 x845–1198、y760–1068 的第 90 百分位由 93 到 109，目标约 138。中间亮度接近，目标图高光更连贯，干湿对比也更明显。
+4. 跟随镜头从庭院石路滚过月门约 11.9 m，135 次地面采样与此前同输入的记录逐项一致，录像解码核对 135 帧。另以正常时钟从出生点出发，在林径按 S 制动，球最远到 X≈46.17 m，最后停在 X≈45.54 m。
