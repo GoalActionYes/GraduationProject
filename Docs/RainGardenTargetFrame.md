@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenOvercastBankUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateGateLeafUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -736,3 +736,13 @@
 2. 在 M_CourtyardOvercastSky 的 Emissive Custom 输出端接入[阴云片段](../SourceArt/GateStudy/courtyard_overcast_bank.hlsl)。以世界视线方向为坐标，混合三种尺度的三维噪声。用方向 Z 分量 0.086–0.257 在原林口天光与上部云层间渐变。天空地平线附近继续使用原有参数，云层无需依赖关卡内的面片。
 3. 比较暗云、中间档和较亮档。在 MI_WoodlandSkyClouds 设置 CourtyardCloudBank 0.98 和 CourtyardCloudValue 1.52。重烘焙庭院立方体、浅水立方体和两张浅水平面镜像。仰视时亮斑选区 (x430–809, y160–379) 的 8 位亮度第 95 百分位从约 195 降到 79。东侧天空选区的中位值从 26 升到 53。庭院主机位林口选区的中位值约从 200 到 197，AI 目标约为 215，当前林口仍稍暗。目标只提供低机位画面，仰视云层是基于庭院雨后的延展。
 4. 从林中 X≈41.89 m 到 46.50 m 的 57 次地面接触与同起点前版一致，2.85 秒实录按 20 帧每秒编码并解码核对。连续从出生点经过月门到 X≈48.96 m 的 432 次接触也与上一版逐项一致。
+
+## 门前石板的烘焙竹影
+
+[目标与同机位前后对比](Evidence/RainGardenSlateGateLeafCompare.jpg) · [门槛与东侧斜拍](Evidence/RainGardenSlateGateLeafPlay.jpg) · [门前慢滚实录](Evidence/RainGardenSlateGateLeafRoll.mp4)
+
+1. 固定庭院、门槛、东侧三个机位试调门后两盏灯。挪灯主要改变门槛亮度，石路中线的湿膜亮带一直可见。保留正式灯位，将竹枝投影补进石板材质。
+2. 运行[遮罩烘焙脚本](../SourceArt/GateStudy/courtyard_gate_leaf_shadow.py)。分别从两盏灯的 25 个发光面位置，将已有竹竿、竹叶和门槛竹枝投影到 Z=2.5 cm 的近似地面。生成 1024 × 512 的双通道遮罩，纹理覆盖世界 X 17.4–27.4 m、Y −2.55–2.55 m。导入 T_CourtyardGateLeafShadow 时关闭 sRGB，压缩选择 Masks，寻址设为 Clamp。重复生成核对了文件哈希。
+3. 在 M_WornSlateRain 接入[世界坐标采样片段](../SourceArt/GateStudy/slate_gate_leaf_mask.hlsl)。同一取样用于石面 Base Color 和[湿膜高光分支](../SourceArt/GateStudy/slate_gate_leaf_projection.hlsl)。保留球底接触遮罩。MI_WornSlateRain 中 SlateGateLeafProjection 取 0.91，SlateGateCrosslight 取 0.63。遮罩对应当前固定灯位和竹组，改动两者后需要重烘。重新烘焙现有的庭院和水面反射。
+4. 在 1920 × 1080 同机位同一区域，遮挡较高的像素中位变化约 −4，低遮挡区域约 +1。竹影主要在门前侧面和少量石缝旁可辨。中线的实拍选区仍约 125，目标约 99，斜向长影也仍明显弱于参考。
+5. 门前慢滚从 X≈20.25 m 到 21.68 m，60 次地面接触与同起点前版逐项一致。全路线 X≈9.23–48.96 m 的 432 个采样与上一版一致。慢滚实录用 60 个运行帧编码并解码核对，共 3 秒。

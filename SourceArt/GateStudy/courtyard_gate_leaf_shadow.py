@@ -1,0 +1,81 @@
+"""Bake penumbra on the courtyard stone from the modelled gate-side bamboo."""
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+from court_paving import read_surface
+
+
+ROOT = Path(__file__).resolve().parent
+# World metres. Image row and column increase with world Y and X.
+BOUNDS = (17.4, 27.4, -2.55, 2.55)
+RESOLUTION = (1024, 512)
+SURFACE_Z = .025
+SOURCES = ((31.50, -.35, 2.58), (31.65, 1.44, 2.86))
+EMITTER_SPAN = ((.43, .32), (.68, .40))
+FOLIAGE = (
+    ("CourtyardGateSideCulms", 1.38),
+    ("CourtyardGateSideSprays", 1.38),
+    ("CourtyardGateLightSprayTwigs", 1.),
+    ("CourtyardGateLightSprayLeaves", 1.),
+)
+
+
+def points_on_ground(vertices, light):
+    travel = (light[2] - SURFACE_Z) / (light[2] - vertices[:, 2])
+    hit = light[:2] + travel[:, None] * (vertices[:, :2] - light[:2])
+    offset = np.array((BOUNDS[0], BOUNDS[2]))
+    span = np.array((BOUNDS[1] - BOUNDS[0], BOUNDS[3] - BOUNDS[2]))
+    return (hit - offset) * np.array(RESOLUTION) / span
+
+
+def foliage_meshes():
+    for name, lateral_scale in FOLIAGE:
+        pos, faces, _, _ = read_surface(ROOT / (name + ".glb"))
+        pos = pos[:, [0, 2, 1]] * (1., lateral_scale, 1.) + (27., 0., 0.)
+        yield pos, faces
+
+
+def shadow_from_source(origin, dimensions, meshes):
+    samples = np.zeros(RESOLUTION[::-1], dtype=np.float32)
+    emitter_center = np.asarray(origin)
+    offsets = (-.40, -.20, 0., .20, .40)
+    for across in offsets:
+        for vertical in offsets:
+            light = emitter_center + (0., across * dimensions[0], vertical * dimensions[1])
+            image = Image.new("L", RESOLUTION)
+            draw = ImageDraw.Draw(image)
+            for vertices, faces in meshes:
+                valid = ((vertices[:, 2] > SURFACE_Z + .01)
+                         & (vertices[:, 2] < light[2] - .055)
+                         & (vertices[:, 0] < light[0] - .01))
+                faces = faces[np.all(valid[faces], axis=1)]
+                pixel = np.zeros((len(vertices), 2))
+                pixel[valid] = points_on_ground(vertices[valid], light)
+                for face in faces:
+                    polygon = pixel[face]
+                    lo, hi = polygon.min(axis=0), polygon.max(axis=0)
+                    if np.all(hi >= 0.) and np.all(lo < RESOLUTION):
+                        draw.polygon([tuple(p) for p in polygon], fill=255)
+            samples += np.asarray(image, dtype=np.float32) / (255. * len(offsets)**2)
+    return samples
+
+
+def soften(mask):
+    pixels = Image.fromarray(np.rint(np.clip(mask, 0., 1.) * 255.).astype(np.uint8))
+    return np.asarray(pixels.filter(ImageFilter.GaussianBlur(1.45)))
+
+
+def build():
+    meshes = tuple(foliage_meshes())
+    primary, secondary = (
+        shadow_from_source(light, dimensions, meshes)
+        for light, dimensions in zip(SOURCES, EMITTER_SPAN)
+    )
+    image = np.stack((soften(primary), soften(secondary), np.zeros(primary.shape, np.uint8)), axis=-1)
+    Image.fromarray(image).save(ROOT / "CourtyardGateLeafShadow.png")
+
+
+if __name__ == "__main__":
+    build()
