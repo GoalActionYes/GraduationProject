@@ -845,3 +845,12 @@
 2. 运行脚本，重导 T_CourtyardGateLeafShadow，使用 Masks 压缩、关闭 sRGB、两轴 Clamp。沿用石板材质中连接 Base Color 和湿膜的遮罩输入，重烘庭院、浅水立方体及两张平面镜像。
 3. 第二通道遮挡值大于 30 的像素从 87,864 减至 5,650，反映了新灯处于枝条下方的情况。游戏主机位右侧石板的 x1125–1269、y490–594，约 12% 的像素亮度变化超过 5 个 8 位级别。石路中线变化更小，参考中的横跨长枝影仍缺失。
 4. 门前 X≈20.25–21.68 m 慢滚的 60 次地面接触和从出生点至林径 X≈48.96 m 的 432 次接触，均与同路线基线逐项一致。录像由实机逐帧捕捉，解码核对 60 帧。
+
+## 给门前石路加上斜跨石板的长枝影
+
+[目标与同机位前后对比](Evidence/RainGardenGateObliqueCanopyCompare.jpg) · [游戏画面差异图](Evidence/RainGardenGateObliqueCanopyDifference.png) · [门前慢滚实录](Evidence/RainGardenGateObliqueCanopyRoll.mp4)
+
+1. 用[竹影烘焙脚本](../SourceArt/GateStudy/courtyard_gate_leaf_shadow.py)读取门左侧的竹竿与枝叶网格。以左后方天空开口作为美术假设，将网格投影至 Z≈2.5 cm。高度每增加 1 m，投影向入口方向延长 2.43 m，向右移 1.41 m。选用本图蓝通道存储此投影，沿用原两盏灯的红、绿通道。
+2. 重导 T_CourtyardGateLeafShadow。在 M_WornSlateRain 的[世界坐标采样节点](../SourceArt/GateStudy/slate_gate_leaf_mask.hlsl)读出蓝通道，沿世界 X 在 18.4–20.1 m 渐入、23.85–25.5 m 渐出，和原有遮挡一起影响石面底色与湿膜。重烘庭院、浅水立方体和两份平面镜像。
+3. 1920 × 1080 主机位 x580–1339、y435–779 的像素差异图放大了亮度变化。红色表示变暗，绿色表示变亮。7,841 个像素暗了至少 5 个 8 位亮度级别。可见的新增枝影主要位于门前中右部，目标图中的背景来光仍应照得更宽。
+4. 门前慢滚 60 次地面接触和穿门至林径的 432 次接触均与各自基线逐项一致。实录按 20 帧每秒编码并解码核对。

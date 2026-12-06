@@ -75,13 +75,29 @@ def soften(mask):
     return np.asarray(pixels.filter(ImageFilter.GaussianBlur(1.45)))
 
 
+def oblique_canopy(meshes):
+    """Cast the west bamboo through a high, oblique opening in the canopy."""
+    image = Image.new("L", RESOLUTION)
+    draw = ImageDraw.Draw(image)
+    origin = np.array((BOUNDS[0], BOUNDS[2]))
+    scale = np.array(RESOLUTION) / (BOUNDS[1] - BOUNDS[0], BOUNDS[3] - BOUNDS[2])
+    for vertices, faces in meshes:
+        west = (vertices[:, 1] < -.16) & (vertices[:, 2] > SURFACE_Z)
+        hit = vertices[:, :2] + (vertices[:, 2:3] - SURFACE_Z) * (-2.43, 1.41)
+        pixels = (hit - origin) * scale
+        for polygon in pixels[faces[np.all(west[faces], axis=1)]]:
+            if np.all(polygon.max(axis=0) >= 0.) and np.all(polygon.min(axis=0) < RESOLUTION):
+                draw.polygon([tuple(p) for p in polygon], fill=255)
+    return np.asarray(image.filter(ImageFilter.GaussianBlur(2.45)))
+
+
 def build():
     meshes = tuple(foliage_meshes())
     primary, secondary = (
         shadow_from_source(origin, aim, dimensions, meshes)
         for origin, aim, dimensions in SOURCES
     )
-    image = np.stack((soften(primary), soften(secondary), np.zeros(primary.shape, np.uint8)), axis=-1)
+    image = np.stack((soften(primary), soften(secondary), oblique_canopy(meshes)), axis=-1)
     Image.fromarray(image).save(ROOT / "CourtyardGateLeafShadow.png")
 
 
