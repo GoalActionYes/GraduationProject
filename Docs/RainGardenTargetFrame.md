@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenThresholdBalanceUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenRestoredApronCrosslightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -979,3 +979,11 @@
 2. 把 `Sky opening reflected in the wet stone` 强度从 1300 调到 806，把 `Second canopy opening over the moon gate sill` 从 2380 调到 1285.2。沿用两灯原有的角度、发光面积和阴影设置，更新立方体及两张平面反射。
 3. 1920 × 1080 实拍里，门槛选区 x945–985、y426–446 的亮度中位值从约 172 降到 136，目标约 127。庭院门前的斜光也变弱，选区 x790–1209、y484–584 的第 90 百分位从约 148 降到 129，目标约 156。需要单独恢复庭院侧的斜光。
 4. 跟随相机在林中滚过约 5.1 m，62 次地面查询均命中，录像解码核对 62 帧。灯位试拍有一次虚拟阴影贴图队列警告，保存后的主机位复拍与滚动日志未出现同项警告。
+
+## 补回庭院侧的斜向湿光
+
+[同机位前后对比](Evidence/RainGardenRestoredApronCrosslightCompare.jpg) · [庭院跟随实录](Evidence/RainGardenRestoredApronCrosslightRoll.mp4)
+
+1. 在 `MI_WornSlateRain` 依次比较 `SlateGateCrosslight` 的 1.85、3.25、5.5 和 8.0。在主机位、门槛近看和庭院右侧复拍。8.0 时近看斑纹过强，采用 5.5，再重烘反射。
+2. 湿光沿用石材中受烘焙竹影和湿度限制的区域。在 x790–1209、y484–584 的主机位选区，亮度第 90 百分位约从 129 到 141，目标约 156；门槛选区的中位值约为 135。亮区里仍可读到石缝，目标图的枝影方向和亮暗分布仍有差距。
+3. 跟随相机沿庭院石路滚过约 7.7 m，91 次向下查询均命中，球心到碰撞面的距离约 25.0–25.8 cm。实录解码核对 91 帧。
