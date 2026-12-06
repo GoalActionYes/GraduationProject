@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCurvedGladeUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestPlasterLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1086,3 +1086,12 @@
 2. 运行[弯叶生成脚本](../SourceArt/GateStudy/courtyard_curved_canopies.py)加 --glade。保留所有叶柄基点，重建 3,046 片后段冠叶和 1,050 片低灌木叶。叶面用五道横截面收边、弯折，UV 继续对应叶长和叶宽。两组总三角面从 21,900 增至 87,436。已复开 Blender 检查枝干、冠叶、灌木三个网格，未单独测量本轮的渲染耗时。
 3. 在 UE 只替换上述两个演员的网格，使用已有含叶脉和透光控制的 M_CurvedWoodlandLeaf。保持演员变换和无碰撞设置，重烘环境和浅水反射。主机位远看变化较小，跟随镜头可以看到低灌木的边缘和叶面朝向变化。其他层仍有偏大的近叶，林中部分受光的叶片也仍偏亮。
 4. 沿 X≈46.96–57.22 m 复测，117 个地面采样与改前逐项相同，视频解码核对 117 帧。另用独立 UE 实例重新截取 1920 × 1080 庭院主机位。
+
+## 西墙补光与竹枝投影
+
+[AI 目标与同机位前后](Evidence/RainGardenWestPlasterLightCompare.jpg) · [从庭院左侧滚过石路](Evidence/RainGardenWestPlasterLightRoll.mp4)
+
+1. 固定主机位、低跟随机位和西墙斜侧机位。对照参考图中灰泥上的枝叶轮廓，先试从墙远端和高处向下照。几档都提高了墙面亮度，影子大多压在近处竹叶后。改从入口侧掠过已有竹丛，斜侧能看出枝干和叶片。继续把发光面放大到 26 × 22 cm 并横移后，枝影又连成大片暗部。
+2. 最后在世界大纲选中 Canopy light on the west plaster。位置为 (1395, −35, 320) cm，照向 (1820, −425, 200) cm。矩形光尺寸 12 × 11 cm，衰减半径 1150 cm，强度 1610。沿用既有的光照通道 2 和实体竹子投影。重烘环境与浅水反射，再运行 CaptureRainGardenTarget.cmd。前后 Capture.json 参数完全一致。
+3. 斜侧能读到枝叶轮廓，主机位依然只有靠竹丛的一小片灰泥能看出投影，近处竹叶也更亮。参考图的斑驳亮区在构图里更靠右，墙角的石砌与植被把它衬得更清楚。下一次对比应先看墙面在游戏机位露出了多少，再决定灯要怎么移。
+4. 用独立游戏运行左侧原跟随镜头，输入 W 滚过约 6.59 m。78 次地面查询均命中，位置和接触采样与改前记录逐项一致。录像调取的是游戏截图，解码核对 78 帧。
