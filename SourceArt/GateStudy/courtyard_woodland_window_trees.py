@@ -1,4 +1,5 @@
 """Build broadleaf trunks along the banks visible through the moon gate."""
+import argparse
 from pathlib import Path
 from random import Random
 
@@ -22,8 +23,23 @@ TREES = (
     (9.18, -1.51, 4.64, .98, .105),
 )
 
+# The narrower foreground stems overlap at different depths. The last value
+# bends the upper trunk and all attached branches together, in metres.
+STAGGERED_BANKS = (
+    (.41, -1.47, 4.82, .92, .066, -.18),
+    (1.67, -1.94, 5.11, 1.14, .086, .25),
+    (3.28, -1.39, 4.61, .86, .060, -.13),
+    (5.27, -2.18, 5.36, 1.23, .076, .16),
+    (7.74, -1.60, 4.79, .96, .067, .19),
+    (.92, 1.68, 4.97, 1.08, .075, .17),
+    (2.39, 1.96, 5.56, 1.02, .078, -.30),
+    (3.60, 1.42, 4.68, .89, .062, .17),
+    (6.24, 1.88, 5.28, 1.05, .079, -.21),
+    (8.62, 1.48, 4.73, 1.04, .064, -.15),
+)
 
-def keep_sky_open(leaves):
+
+def keep_sky_open(leaves, name):
     points = np.asarray(leaves.pos)
     groups = points.reshape(-1, 5, 3)
     columns, rows = project(groups.mean(axis=1), 30.5, 0., 1.)
@@ -38,30 +54,38 @@ def keep_sky_open(leaves):
     triangles = np.asarray(leaves.tris).reshape(-1, 4, 3)
     colors = np.asarray(leaves.color)[active].copy()
     colors[:, :3] *= (0.62, 0.59, 0.53)
-    mesh("CourtyardWindowBroadleafCanopies", points[active],
+    mesh(name, points[active],
          new_index[triangles[keep].reshape(-1, 3)], np.asarray(leaves.uv)[active], colors)
 
 
-def build():
+def build(staggered=False):
     random = Random(306144)
     branches, leaves = Surface(), Surface()
     root_dir = Path(__file__).resolve().parent
     ground = surface_lookup(root_dir / "CourtyardWoodlandBank.glb")
-    for dimensions in TREES:
-        x, lateral = dimensions[:2]
+    layout = STAGGERED_BANKS if staggered else TREES
+    prefix = "CourtyardStaggeredBank" if staggered else "CourtyardWindowBroadleaf"
+    for dimensions in layout:
+        x, lateral, tree_height = dimensions[:3]
         height = ground(x + 2.60, lateral)
         tree_branches, tree_leaves = Surface(), Surface()
-        tree(tree_branches, tree_leaves, random, *dimensions)
+        tree(tree_branches, tree_leaves, random, *dimensions[:5])
         offset = max(-.10, min(.27, height + .15)) if height is not None else 0.
+        bend = dimensions[5] if staggered else 0.
         for dest, part in ((branches, tree_branches), (leaves, tree_leaves)):
             i = len(dest.pos)
-            dest.pos.extend((x0, y0 + offset, z0) for x0, y0, z0 in part.pos)
+            dest.pos.extend(
+                (x0, y0 + offset, z0 + bend * min(1., max(0., (y0 + .23) / tree_height)) ** 1.45)
+                for x0, y0, z0 in part.pos
+            )
             dest.uv.extend(part.uv)
             dest.color.extend(part.color)
             dest.tris.extend(tuple(v+i for v in face) for face in part.tris)
-    branches.export("CourtyardWindowBroadleafTrunks")
-    keep_sky_open(leaves)
+    branches.export(prefix + "Trunks")
+    keep_sky_open(leaves, prefix + "Canopies")
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--staggered", action="store_true", help="Build the staggered bank trees.")
+    build(parser.parse_args().staggered)
