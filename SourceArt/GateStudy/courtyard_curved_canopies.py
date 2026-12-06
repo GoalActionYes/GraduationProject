@@ -1,4 +1,5 @@
-"""Refine the silhouettes of two near broadleaf canopies without moving their petioles."""
+"""Refine broadleaf silhouettes without moving their petioles."""
+import argparse
 from math import pi, sin
 from pathlib import Path
 from random import Random
@@ -15,6 +16,11 @@ CANOPIES = (
     ("CourtyardWoodlandBroadleafCrownsSkyGap", "CourtyardWoodlandCrownsCurved", 16.2),
 )
 
+
+GLADE = (
+    ("CourtyardLayeredGladeCrowns", "CourtyardLayeredGladeCrownsCurved", 8.1),
+    ("CourtyardLayeredGladeUnderstory", "CourtyardLayeredGladeUnderstoryCurved", 11.8),
+)
 
 def refine_leaf(positions, colors, rng):
     base, tip = positions[[0, 2]]
@@ -91,5 +97,8 @@ def build(original, revised, cutoff):
 
 
 if __name__ == "__main__":
-    for settings in CANOPIES:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--glade", action="store_true", help="Refine the glade canopy and understory.")
+    args = parser.parse_args()
+    for settings in GLADE if args.glade else CANOPIES:
         build(*settings)

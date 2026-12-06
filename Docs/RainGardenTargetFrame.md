@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandSoilContactUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCurvedGladeUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1077,3 +1077,12 @@
 2. 从 M_WoodlandDampLoam 复制 M_WoodlandLoamContact，在 Base Color 前接入[接触遮蔽节点代码](../SourceArt/GateStudy/woodland_soil_contact.hlsl)。计算沿表面法线的净空与沿地面的距离，让暗部贴着斜坡，离地后快速衰减。MI_WoodlandLoamContact 取 WoodlandContactStrength 0.61，仅给末端土坡与远侧林地两名演员使用。更新环境与两张平面反射后复拍。
 3. 固定缓坡机位的球底选区 x945–1002、y763–794，亮度中位值由约 80 到 68。在林地固定机位把球抬离接触点 16 cm 后，对同一地面选区开关该材质，亮度中位值变化小于 1。近看可辨，正常跟随镜头下暗部仍比较轻。
 4. 跟随镜头复测 X≈46.96–57.22 m。117 次碰撞查询与上版逐项一致，录像解码核对 117 帧。用独立游戏实例从保存后的地图重新拍摄庭院目标机位。
+
+## 重建林径后段的树冠和低灌木叶形
+
+[庭院主机位、林径前后对比与叶片近拍](Evidence/RainGardenCurvedGladeCompare.jpg) · [林中跟随实录](Evidence/RainGardenCurvedGladeRoll.mp4) · [Blender 原件](../SourceArt/GateStudy/DCC/CourtyardCurvedGlade.blend)
+
+1. 在林径中段和临近林地的两个机位分别隐藏后段树冠与低灌木、中段阔叶及其他植被。后段林地的大叶块主要来自 Glade rear canopy 和 Glade low green understory，近处个别大叶来自其他层。
+2. 运行[弯叶生成脚本](../SourceArt/GateStudy/courtyard_curved_canopies.py)加 --glade。保留所有叶柄基点，重建 3,046 片后段冠叶和 1,050 片低灌木叶。叶面用五道横截面收边、弯折，UV 继续对应叶长和叶宽。两组总三角面从 21,900 增至 87,436。已复开 Blender 检查枝干、冠叶、灌木三个网格，未单独测量本轮的渲染耗时。
+3. 在 UE 只替换上述两个演员的网格，使用已有含叶脉和透光控制的 M_CurvedWoodlandLeaf。保持演员变换和无碰撞设置，重烘环境和浅水反射。主机位远看变化较小，跟随镜头可以看到低灌木的边缘和叶面朝向变化。其他层仍有偏大的近叶，林中部分受光的叶片也仍偏亮。
+4. 沿 X≈46.96–57.22 m 复测，117 个地面采样与改前逐项相同，视频解码核对 117 帧。另用独立 UE 实例重新截取 1920 × 1080 庭院主机位。
