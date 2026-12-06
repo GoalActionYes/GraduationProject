@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateBeddingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWeatheredCedarUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -717,3 +717,13 @@
 2. 在[断石建模脚本](../SourceArt/GateStudy/courtyard_fractured_slate.py)中调整 fracture_offset 和 relief 的斜向断裂带。以不同坡度连接主石顶面两侧，在外轮廓加入缺口。将顶面与侧面第一圈对齐，避免拆分法线时露底。按约 1 微米的位置容差焊接检查 GLB 后，主石外沿的开放边从 140 条减到 0。新版主石与碎石都没有零面积三角面。
 3. 重导原 CourtyardFracturedSlate 和 CourtyardFracturedSlateSupports，沿用原演员变换。近景试了原色、偏冷和两档浅灰，MI_FracturedSlate 的 CourtyardStoneTint 取线性 RGB (1.12, 1.14, 1.18)。更新庭院反射、两张浅水平面和浅水立方体反射。主石斜面与支撑块的接缝更容易看清，目标图的石块侧面仍更厚、矿物颗粒也更粗。
 4. 贴左从 X≈14.53 m 到 21.11 m 记录 78 次地面接触，与旧版相同。改前改后的左右横向碰撞查询逐项一致。从出生点穿过月门到 X≈48.96 m 的 432 次接触同样一致。贴左实录以 20 帧每秒编码，共 3.9 秒。
+
+## 雨庭檐梁和立柱的旧木色
+
+[目标与同机位前后对比](Evidence/RainGardenWeatheredCedarCompare.jpg) · [仰视与东侧立柱](Evidence/RainGardenWeatheredCedarPlay.jpg) · [玩家跟随镜头实录](Evidence/RainGardenWeatheredCedarRoll.mp4)
+
+1. 核对 Eave beam、Pergola rafter 与 Cedar post 的材质。Cedar post 原材质也被门后的树干引用。复制原三套扫描材质到 TargetFrame/CourtyardTimber，仅为庭院中两根纵梁、八根横檩与十根柱子更换材质实例。
+2. 将[旧木颜色片段](../SourceArt/GateStudy/courtyard_weathered_cedar.hlsl)接到原 Base Color 输出后。保留扫描的纹理、法线和粗糙度输入，使用世界位置与木纹方向计算沿材拉长的褪色。粗糙度从原扫描结果向较哑光的一侧混合。纵梁、横檩、立柱的 TimberAxis 分别取世界 X、Y、Z。
+3. 同机位试原色、轻度、中度和重度风化。统一调暗会让东侧立柱在阴影里失去细节。最终将 CedarWeathering 与 CedarTone 分别定为纵梁 (0.83, 0.86)、横檩 (0.95, 0.70)、立柱 (0.65, 1.54)。重新烘焙庭院、浅水平面以及浅水立方体反射。
+4. 1920 × 1080 主机位上方木檩选区 x605–1289、y8–41 的 8 位亮度中位值从 74 收到 53，AI 目标约为 29。东侧立柱附近选区从 32 提到 39，目标约为 60。视角抬高后仍能辨认扫描木纹。目标中的梁边积灰、漆层剥蚀和屋外天空层次仍有差距。
+5. 贴左通过的 78 次地面接触以及从出生点穿过月门进入林径的 432 次采样均与上一版逐项一致。3.9 秒实录由 78 张连续游戏截图编码并解码核对。
