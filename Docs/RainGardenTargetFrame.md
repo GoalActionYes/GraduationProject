@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronReceiverUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenForegroundFilmUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -890,3 +890,12 @@
 2. 运行[墙根苔簇生成脚本](../SourceArt/GateStudy/courtyard_moon_gate_moss.py)。以 X=25.573 m 为灰泥前表面，沿门侧六个间断区域分布小苔簇。采样实际铺地 GLB 的高度，分别生成贴地和沿墙的小片。在 L_RainGardenTarget 以 (1550, 0, 0) cm 落位，使用 M_TroughFootMoss，关闭演员和网格碰撞。重烘立方体和两张平面镜像。
 3. 相同近机位下，墙脚与石板的直线交界被几处实体苔簇打断。参考图的苔边更细、更散，当前近看部分苔簇仍偏深、偏硬。
 4. 门前慢滚的 60 次接触与出生点经过月门至林径的 432 次接触均与上版逐项一致。慢滚录像解码核对为 60 帧。
+
+## 球前石面的湿光过渡
+
+[AI 目标与同机位前后对比](Evidence/RainGardenForegroundFilmCompare.jpg) · [门前慢滚实录](Evidence/RainGardenForegroundFilmRoll.mp4)
+
+1. 打开 `M_WornSlateRain`，在 Emissive Color 的湿膜 Custom 节点更新[湿膜片段](../SourceArt/GateStudy/slate_patch_glints.hlsl)，从 Scalar Parameter 节点接入 `SlateForegroundFilm`。湿光沿世界坐标渐退，由原石面纹理、湿度与石板边缘遮罩调制。石缝保留原明暗，球底继续使用接触遮蔽。
+2. 在 `MI_WornSlateRain` 分别测试 0、0.36、0.69 和 1.0。只减亮斑的试拍让石面更暗，最终取湿膜 1.0。主机位球前选区 x845–1198、y760–1068 的亮度中位值从约 77 到 83，目标约 88。第 90 百分位从约 99 到 106，目标约 138。门外来光的横向覆盖和浅水里的竹影仍有差距。
+3. 保存实例后更新环境立方体与浅水平面镜像。用 [同机位复拍入口](../CaptureRainGardenTarget.cmd) 启动 UE 单独运行实例。它读取地图里的审片相机，截取 1920 × 1080 游戏画面，在 `Saved/Screenshots/RainGardenTarget` 的独立子目录保存 PNG、相机参数和运行日志。命令行加 `/quiet` 可只输出文件路径。普通试玩仍使用跟随相机。
+4. 在游戏里从 X≈15.90 m 慢滚至 17.32 m。平均水平速度 0.48 m/s，60 次射线采样的球心到石面距离为 25.0–25.8 cm。实录为 720p、20 fps，共 60 帧。另从出生点滚过月洞门至林径 X≈48.96 m，432 次采样与上一版相同。

@@ -14,4 +14,15 @@ float wetBody = slabEdge*nearApron*litSpan*(.3+.7*Wet)*sheet;
 float hottest = pow(smoothstep(.34,.86,chip*.62+wetIslands*.38),2.);
 float shimmer = wetBody*(wetIslands*facet) * (.22+chip*1.64+SlatePatchAccent*hottest);
 float3 pooledSpark = float3(.89,.90,.85)*shimmer*(SlateRunoffStrength*.91);
+
+// A thin film sits on slab faces between the discrete specular peaks.
+float filmCenter = 27. + 21. * sin(P.x * .014);
+float filmSpan = exp(-pow((P.y - filmCenter) / 91., 2.));
+float filmNear = 1. - smoothstep(1780., 2160., P.x);
+float filmTexture = smoothstep(.19, .84, patch * .60 + fine * .40);
+float filmWeight = filmNear * filmSpan * slabEdge * sheet
+                 * lerp(.27, 1., filmTexture) * lerp(.28, 1., Wet);
+float foregroundFilm = saturate(SlateForegroundFilm);
+pooledSpark *= 1. - .17 * foregroundFilm * filmNear;
+pooledSpark += float3(.91, .90, .84) * (filmWeight * foregroundFilm * 1.15);
 rainStrip = lerp(rainStrip,.48*rainStrip+pooledSpark,saturate(SlatePatchGlints));
