@@ -80,13 +80,16 @@ def course_scale(distance):
 
 
 def stones(grade, *, name="CourtyardWornPaving", start=START, end=END,
-           inside=-HALF_WIDTH, outside=lambda x: HALF_WIDTH, seed=512614):
+           inside=-HALF_WIDTH, outside=lambda x: HALF_WIDTH, seed=512614, course_depth=None):
     rng = Random(seed)
     vertices, triangles, uv, colors = [], [], [], []
     row = start
     while row < end-.002:
         scale = course_scale(row)
-        depth = min(rng.uniform(.41+.26*scale,.68+.34*scale), end-row)
+        depth = rng.uniform(.41+.26*scale,.68+.34*scale)
+        if course_depth is not None:
+            depth *= course_depth(row)
+        depth = min(depth, end-row)
         if end-row-depth < .23:
             depth = end-row
         row_right = outside(row+depth*.5)

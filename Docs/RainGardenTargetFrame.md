@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandThresholdLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCrosslaidFlagsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1131,3 +1131,12 @@
 2. 将这盏灯从 1285.2 调到约 951。新增 Diffuse sky below the gate-side canopy，位置 (3560, 0, 446) cm，照向 (3490, 0, 5) cm，矩形光源 455 × 245 cm，衰减半径 760 cm，强度 550，镜面系数 0.037，线性 RGB (0.96, 0.98, 1.00)，关闭投影。和更近、更弱的方案对比后，保留此档。保存地图，更新环境与两张水面反射。
 3. 在 1920 × 1080 庭院主机位，门后石路选区 x932–990、y389–424 的亮度中位值约从 78 到 91，参考约 96。门槛附近从约 125 到 113，参考约 123。过门方向更连贯，深处石路和天光仍比参考暗，近竹叶也仍偏亮。
 4. 固定步长跟随镜头实测约 5.11 m，62 次地面查询全部命中。相对该路线的历史记录，球心最大纵向差约 0.62 cm。实录解码核对 62 帧。另以正常游戏时钟从出生点穿过月门，最远到 X≈50.35 m，林径 48 次地面查询均命中。
+
+## 球前石板改为横向长板
+
+[AI 目标、同机位实拍和侧机位](Evidence/RainGardenCrosslaidFlagsCompare.jpg) · [原跟随镜头慢滚](Evidence/RainGardenCrosslaidFlagsSlowRoll.mp4)
+
+1. 对照参考图里球前连续的横缝，检查主机位、贴水侧机位和门槛机位。用[横铺石板生成脚本](../SourceArt/GateStudy/courtyard_crosslaid_flags.py)的 --trial 对比两档进深。在球旁保持原扫纹的尺度和横向配料，改石板的前后进深，向门槛渐变。正式档前景进深系数最低为 0.77。世界 X=14.5–19.7 m、中心偏移小于 2.65 m 的石板，进深中位数约由 0.85 m 降到 0.63 m，横宽约由 1.15 m 到 1.17 m。
+2. 以重铺后的石面计算右侧水网格及湿边遮罩。保留原五处浅洼的轮廓与高度规则。水网格水平面积约由 3.29 m² 到 3.30 m²，近段加权中心仍约为 Y=2.30 m。用同一常量地面输入调用新旧铺石函数，省略新增的进深参数，核对近景测试段的顶点、三角面、UV 和顶点色逐项一致。
+3. 在目标关卡替换 Worn slate flags from entry to moon gate 和 Still rain on right side of gate apron 的网格，保留两者材质和无碰撞设置。将新遮罩接到 M_WornSlateRain 的 World-space damp stone around the actual runnel mesh，关闭 sRGB，压缩设为 Masks。更新环境和两张平面反射。主机位横缝更连贯，球前的石材微颗粒和碎亮高光仍比参考粗。
+4. 使用同一套 Capture.json 参数复拍。庭院中线用 W 和 S 慢滚 3.84 m，160 次地面查询均命中，实录解码核对 160 帧。贴水路线另复测 69 个采样，位置和接触记录与改前逐项一致。

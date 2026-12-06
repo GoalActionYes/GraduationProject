@@ -38,6 +38,13 @@ def pocket_fields(x, y, spread):
     return shore * clearance, depth * clearance
 
 
+def shore_weight(y, z, spread=1.):
+    x = MESH_ORIGIN_X - z
+    pockets, _ = pocket_fields(x, y, spread)
+    distant = smooth((x - 20.55) / .74) * tapered_shore(y, z, .70)
+    return np.maximum(pockets, distant)
+
+
 def build(name, spread):
     for source, suffix in ((SLATE, "Slate"), (JOINTS, "Joints")):
         positions, faces, uv, color = read_surface(ART / f"{source}.glb")
@@ -47,14 +54,8 @@ def build(name, spread):
         height -= depth
         mesh(name + suffix, positions, faces, uv, color)
 
-    def shore_weight(y, z):
-        x = MESH_ORIGIN_X - z
-        pockets, _ = pocket_fields(x, y, spread)
-        distant = smooth((x - 20.55) / .74) * tapered_shore(y, z, .70)
-        return np.maximum(pockets, distant)
-
     build_water(ART / f"{name}Slate.glb", name + "Water", near_length=5.69,
-                shore_weight=shore_weight)
+                shore_weight=lambda y, z: shore_weight(y, z, spread))
     build_damp_mask(name + "Water", name + "DampMask")
 
 
