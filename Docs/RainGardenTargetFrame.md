@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestTroughEndFaceUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestSlateMineralsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1032,3 +1032,12 @@
 2. 在世界大纲找到 Dressed stone trough with seated coping、Short weathered stone trough 和槽内土、竹。以世界 X=1760 cm 为远端锚点，槽身沿 X 缩到 59%，沿 Z 放大到 155%。原实体碰撞应用同样的缩放。槽土及槽内竹根随 X 收短，并上移约 23 cm。断石和支撑块的高度放大到 137%，根部仍贴地。用[苔藓生成脚本](../SourceArt/GateStudy/courtyard_west_moss.py)加 --trough-length 0.59 重采样槽脚苔藓，墙脚簇留在原处。保存后重新烘焙环境和两张平面倒影。
 3. 贴左正常跟随镜头滚过约 6.6 m，78 次向下检测全部命中，球心与碰撞面的距离约 25.0–25.9 cm，与改动前的采样逐项相同。横向查询确认槽前缩短后的空地可以通过，槽体和端部碎石仍命中。实录解码核对 78 帧。
 4. 槽体轮廓更接近参考，石槽端面的竖缝仍偏深，断石顶面缺少参考中的颗粒与明暗起伏。
+
+## 从扫描底色里提取断石的矿物颗粒
+
+[目标、同机位和断石近拍](Evidence/RainGardenWestSlateMineralsCompare.jpg) · [贴左实录](Evidence/RainGardenWestSlateMineralsRoll.mp4)
+
+1. 在主机位和槽脚近机位比较整体提亮与局部矿斑。整体提亮会冲淡断面和斜顶的明暗。选用让石底略暗、亮矿粒分散在斜面上的一档。
+2. 在 M_FracturedSlate 的 Base Color Custom 节点，接入[矿斑片段](../SourceArt/GateStudy/fractured_slate_minerals.hlsl)。用扫描底色的亮度与世界坐标生成矿斑分布，远处按画面覆盖衰减细颗粒。MI_FracturedSlate 取 WestSlateMineralDetail 1.36、WestSlateNormalWeight 0.91、WestSlateRoughnessFloor 0.40。三个参数分别接入矿斑强度、扫描法线混合权重和粗糙度下限。保存后更新环境反射和两张平面倒影。
+3. 1920 × 1080 同机位固定选区 x520–582、y613–652，亮度中位数由约 71 到 60，第 98 与第 10 百分位间距由约 35 到 41。近机位可见分散的亮屑。参考图的大断面更硬朗，顶面受光也更清楚。
+4. 贴左跟随镜头重跑约 6.6 m。78 个地面采样与 11 次横向碰撞查询逐项与上版一致，录像解码核对 78 帧。保存后另起 UE 游戏实例复拍，断石材质正常渲染。
