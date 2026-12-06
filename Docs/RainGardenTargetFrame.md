@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateCrosslightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronBambooContrastUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -908,3 +908,12 @@
 2. 先试单灯移位，再试两灯分开。单灯向左移时右侧变暗。两灯分开后，较强的一档在水边形成突出的亮斑，保留更平衡的灯位。调大光源后用近机位检查竹影边缘，以及接近门槛时石缝是否清楚。
 3. 重烘焙立方体反射与浅水镜像，用项目复拍入口确认同一相机和球位。主机位左侧选区 x655–909、y496–590 的亮度第 90 百分位约从 94 到 122，目标约 145。右侧 x1015–1249、y495–586 从约 115 到 134，目标约 150。门洞内中位亮度约从 82 到 95，目标约 105。门内阴影仍比目标整齐，球前湿石也比目标暗。
 4. 另用正常时钟和跟随相机，从出生点按 W 越过月门，滚到林径 X≈45.9 m 后按 S 制动。关闭相机外部转向输入后，在门前重拍慢滚，检查球底、门槛附近的石缝和随视角变化的反光。
+
+## 提亮近水中竹枝之间的天光
+
+[目标与同机位前后对比](Evidence/RainGardenApronBambooContrastCompare.jpg) · [贴水跟随实录](Evidence/RainGardenApronBambooContrastRoll.mp4)
+
+1. 打开 `M_ApronReflectionView` 的 Emissive 平面投影 Custom 节点，在最终掠射角权重前接入[亮天间隙片段](../SourceArt/GateStudy/apron_reflection_bamboo_contrast.hlsl)，把 `ApronBambooContrast` 接到同名标量参数。用清晰捕捉的亮度减去一部分局部模糊亮度来提取天光间隙。水深、投影覆盖和朝向限制补入范围。
+2. 先试直接加强局部明暗，效果很弱。再在主机位、贴水侧视和近门位置比较捕捉亮部的增益及现有天空补光。实例保留 `ApronBambooContrast` 6.5，`ApronSkyOpeningGain` 从 25 调到 17。
+3. 1920 × 1080 同机位，近水选区 x1480–1664、y866–1024 的亮度第 98 百分位从约 81 到 86，目标约 92。中段选区 x1084–1325、y520–674 从约 119 到 120，目标约 169。中段仍缺明晰的倒影形状，后续应优先检查积水轮廓和捕捉里枝叶与天空的相对位置。
+4. 用正常跟随相机沿右侧贴水从 X≈14.20 m 滚到 19.37 m，在固定仿真步长下截取 61 帧。球心到下方地面的射线距离约 25.0–25.4 cm，录像以 720p、20 帧每秒编码并解码复核。场景与捕捉源图沿用上轮版本。
