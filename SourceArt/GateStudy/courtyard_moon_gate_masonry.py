@@ -11,31 +11,35 @@ ROOT = Path(__file__).resolve().parent
 RANDOM = Random(90231)
 CENTRE_HEIGHT = 1.52
 INNER_RADIUS = 1.60
-OUTER_RADIUS = 1.99
+OUTER_RADIUS = 1.94
 START_ANGLE = -1.25
 END_ANGLE = pi + 1.25
 COURSES = 28
 
 
 def build_wedge(name, start, end, face_x, inner, outer, shade, surface, bevel):
+    profile = ((face_x, inner), (face_x, outer), (-face_x, outer), (-face_x, inner))
+    if bevel:
+        # Chamfer the dressed face and leave a narrow, recessed inner return.
+        profile = (
+            (face_x + .056, inner), (face_x + .012, inner + .026),
+            (face_x, inner + .044), (face_x, outer - .021),
+            (face_x + .026, outer), (-face_x - .026, outer),
+            (-face_x, outer - .021), (-face_x, inner + .044),
+            (-face_x - .012, inner + .026), (-face_x - .056, inner),
+        )
     verts = []
-    for depth in (face_x, -face_x):
-        for radius in (inner, outer):
-            for j in range(5):
-                theta = start + j * (end - start) / 4
-                # Break the manufactured edge without distorting the circular opening.
-                grain = 0 if bevel == 0 else RANDOM.uniform(-.005, .005)
-                verts.append((depth, (radius + grain) * cos(theta),
-                              CENTRE_HEIGHT + (radius + grain) * sin(theta)))
+    grain = [RANDOM.uniform(-.005, .005) if bevel else 0. for _ in range(5)]
+    for depth, radius in profile:
+        for j, offset in enumerate(grain):
+            theta = start + j * (end - start) / 4
+            verts.append((depth, (radius + offset) * cos(theta),
+                          CENTRE_HEIGHT + (radius + offset) * sin(theta)))
     faces = []
-    for k in range(4):
-        faces.extend((
-            (k, k + 1, k + 6, k + 5),
-            (k + 10, k + 15, k + 16, k + 11),
-            (k, k + 10, k + 11, k + 1),
-            (k + 5, k + 6, k + 16, k + 15),
-        ))
-    faces.extend(((0, 5, 15, 10), (4, 14, 19, 9)))
+    for row in range(len(profile)):
+        a, b = row * 5, ((row + 1) % len(profile)) * 5
+        faces.extend((a + k, a + k + 1, b + k + 1, b + k) for k in range(4))
+    faces.extend(tuple(range(offset, len(verts), 5)) for offset in (0, 4))
 
     geometry = bpy.data.meshes.new(name)
     geometry.from_pydata(verts, [], faces)
@@ -65,7 +69,7 @@ def build_wedge(name, start, end, face_x, inner, outer, shade, surface, bevel):
     geometry.materials.append(surface)
     if bevel:
         edge = obj.modifiers.new("Rounded chisel marks", "BEVEL")
-        edge.width = bevel
+        edge.width = bevel * .53
         edge.segments = 2
     return obj
 
@@ -144,6 +148,13 @@ def export(name, objects):
         bpy.ops.object.join()
     mesh = bpy.context.object
     mesh.name = name
+    if name == "CourtyardMoonGateAshlar":
+        # The bevel can leave zero-length edges where it meets the floor cut.
+        bm = bmesh.new()
+        bm.from_mesh(mesh.data)
+        bmesh.ops.dissolve_degenerate(bm, dist=.000015, edges=list(bm.edges))
+        bm.to_mesh(mesh.data)
+        bm.free()
     bpy.ops.export_scene.gltf(
         filepath=str(ROOT / f"{name}.glb"), use_selection=True,
         export_format="GLB", export_vertex_color="ACTIVE",
