@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateGateLeafUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateDirectSpecularUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -746,3 +746,12 @@
 3. 在 M_WornSlateRain 接入[世界坐标采样片段](../SourceArt/GateStudy/slate_gate_leaf_mask.hlsl)。同一取样用于石面 Base Color 和[湿膜高光分支](../SourceArt/GateStudy/slate_gate_leaf_projection.hlsl)。保留球底接触遮罩。MI_WornSlateRain 中 SlateGateLeafProjection 取 0.91，SlateGateCrosslight 取 0.63。遮罩对应当前固定灯位和竹组，改动两者后需要重烘。重新烘焙现有的庭院和水面反射。
 4. 在 1920 × 1080 同机位同一区域，遮挡较高的像素中位变化约 −4，低遮挡区域约 +1。竹影主要在门前侧面和少量石缝旁可辨。中线的实拍选区仍约 125，目标约 99，斜向长影也仍明显弱于参考。
 5. 门前慢滚从 X≈20.25 m 到 21.68 m，60 次地面接触与同起点前版逐项一致。全路线 X≈9.23–48.96 m 的 432 个采样与上一版一致。慢滚实录用 60 个运行帧编码并解码核对，共 3 秒。
+
+## 分离门前湿石的镜面亮带与湿膜
+
+[目标与同机位前后对比](Evidence/RainGardenSlateDirectSpecularCompare.jpg) · [门槛镜面诊断与新版效果](Evidence/RainGardenSlateDirectSpecularPlay.jpg) · [门前慢滚实录](Evidence/RainGardenSlateDirectSpecularRoll.mp4)
+
+1. 固定庭院和门槛机位。依次关闭整帧镜面、只关闭门后两盏灯的镜面、只关闭石面湿膜补光、将石板实例的 GateSpecular 试设为 0。门后两盏灯去掉镜面时，中线连续亮带明显变弱。关闭湿膜补光时，球前细碎的反光退去，中线仍在。
+2. 通过动态参数试单独降低主灯、副灯与同时降低两盏灯。将 Sky opening reflected in the wet stone 的 Specular Scale 从 0.085 改为 0.042，将 Second canopy opening over the moon gate sill 从 0.025 改为 0.012。灯位、漫反射、投影和石板湿膜参数使用原设置。重烘焙庭院、浅水平面和浅水立方体反射。
+3. 1920 × 1080 主机位的门前中线区域 (x870–1054, y501–564)，8 位亮度中位值从约 125 收到 106，目标图约 100。第 90 百分位从约 185 收到 152，目标约 158。球面中位值从约 97 到 96，球前石板的细反光仍可辨。目标中横跨石路的亮暗范围更宽，中线两侧仍偏暗。
+4. 独立游戏从 X≈20.25 m 慢滚到 21.68 m，60 次地面接触与前版一致。全路线从出生点 X≈9.23 m 经过月门到 X≈48.96 m，432 次采样也与前版逐项一致。慢滚实录由 60 个连续游戏帧编码并解码核对，共 3 秒。
