@@ -23,6 +23,8 @@ DIFFUSE_SKY_SLOTS = (
     # World position in centimetres, then scale of the engine's 100 cm plane.
     ((3170., 715., 662.), (24., 5.8, 1.)),
     ((3375., 690., 435.), (20., 4.5, 1.)),
+    # Inside the coping, behind the bamboo sampled by the middle puddle.
+    ((2550., 534., 230.), (7.8, 1.72, 1.)),
 )
 MIRROR_GROUND_ACTORS = {
     "Worn slate flags from entry to moon gate",

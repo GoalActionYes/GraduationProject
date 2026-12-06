@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastWaterMarginsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenMiddleWaterSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1014,3 +1014,12 @@
 2. 不带参数重建水面和对应湿边遮罩。给 Still rain on right side of gate apron 换网格，沿用原水材质和无碰撞设置。在 M_WornSlateRain 的 World-space damp stone around the actual runnel mesh 节点换遮罩，关闭 sRGB 并使用 Masks 压缩。保存后重烘环境和两处平面反射。
 3. 同机位下，画面右下原先连成一片的倒影在近端收短，局部能看到石纹。中段水面 x1350–1497、y633–719 的亮度第 98 百分位从约 106 降至 99，参考约 176。收边改善了近水轮廓，中段枝影和亮天仍需要从反射捕捉本身解决。
 4. 用正常跟随镜头贴水滚过约 5.9 m。69 次向下查询均命中，球心到碰撞面约 25.0–26.6 cm。按 20 帧每秒编码并解码核对 69 帧。
+
+## 从东墙内侧补出水中竹影的亮底
+
+[目标与同机位前后对比](Evidence/RainGardenMiddleWaterSkyCompare.jpg) · [贴水实录](Evidence/RainGardenMiddleWaterSkyRoll.mp4)
+
+1. 把主机位中段积水的屏幕选区映射到镜像相机，由此定位东墙压顶和竹叶遮挡。在 Y=534 cm 处，中点的反射射线约通过 (2536, 534, 228) cm。比较靠墙和更远、更高的试烘位置。靠墙位置能从竹枝之间露出亮底，较远的位置仍受墙遮挡。
+2. 在[浅水反射烘焙脚本](../SourceArt/GateStudy/bake_apron_view.py)的 DIFFUSE_SKY_SLOTS 增加中心 (2550, 534, 230) cm、尺寸 780 × 172 cm 的羽化面片。打开目标地图运行脚本，更新主机位和侧机位两张贴图。完成后核对临时面片已销毁。
+3. 同机位中段 x1350–1497、y633–719 的亮度第 90 百分位从约 80 到 99，目标约 101。第 98 百分位从约 99 到 118，目标约 176。竹影边界在中段更容易看清，最亮的天光和近处水中的倒影仍弱于目标。
+4. 贴水跟随镜头再次行进约 5.9 m。69 个地面检测和球心采样与上版逐项一致，视频解码复核 69 帧。
