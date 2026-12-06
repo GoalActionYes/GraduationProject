@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateBranchBeamUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateEastWetFlagsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -996,3 +996,12 @@
 2. 在关卡中定位 Sky opening reflected in the wet stone，强度由 806 调到 535。复制其光色和投影设置，新建 Oblique daylight from the west edge of the moon gate。矩形灯位于 (2735, −110, 185) cm，朝向 (2210, 42, 0) cm，发光面 34 × 22 cm，强度 340，衰减半径 1180 cm，漫反射系数 0.89，镜面系数 0.042。更新环境反射和两处平面反射。
 3. 锁定 77° 主机位复拍。左侧 x640–903、y475–549 选区的亮度第 90 百分位从约 128 升到 147，参考约 155。门槛亮度中位值从约 135 到 127，参考约 127。右侧湿石亮区仍偏弱，第 90 百分位约 129，参考约 168。
 4. 用正常跟随相机实录庭院到月门后的约 11.9 m 路线。135 次向下查询均命中，球心到碰撞面约 25.0–25.8 cm。视频解码核对 135 帧。
+
+## 补回门前东侧湿石的亮带
+
+[目标与同机位前后对比](Evidence/RainGardenGateEastWetFlagsCompare.jpg) · [穿过月门的跟随实录](Evidence/RainGardenGateEastWetFlagsRoll.mp4)
+
+1. 比较四组东侧灯位与参数。在主机位看右侧湿石，在东侧斜看机位和临门机位检查镜面高光。较低的灯位会照白石拱内缘，镜面系数 0.29 的一档在门前石板上形成整块高光。
+2. 添加矩形灯 Low window return along the east wet flags，位置 (2780, 119, 204) cm，朝向 (2230, 91, 0) cm，发光面 46 × 30 cm，衰减半径 1080 cm，强度 420，漫反射系数 0.53，镜面系数 0.08。开启投影，灯色线性 RGB 为 (0.99, 0.95, 0.89)。保存关卡后更新环境和两处平面反射。
+3. 同机位 x1030–1249、y477–547 的湿石选区，亮度第 90 百分位从约 129 升到 161，目标为 168。门槛中位值约 128，目标为 127。右侧石板下缘的大片深色水面仍比目标连贯，目标里的细碎倒影和薄水边界仍有差距。
+4. 用正常跟随镜头重跑庭院至门后约 11.9 m。135 次地面查询均命中，球心到碰撞面约 25.0–25.8 cm。视频解码核对 135 帧。逐帧抽看靠近和穿门画面，球与石拱轮廓清楚。
