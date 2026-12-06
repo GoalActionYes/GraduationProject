@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronBambooContrastUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastRainBasinsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -917,3 +917,12 @@
 2. 先试直接加强局部明暗，效果很弱。再在主机位、贴水侧视和近门位置比较捕捉亮部的增益及现有天空补光。实例保留 `ApronBambooContrast` 6.5，`ApronSkyOpeningGain` 从 25 调到 17。
 3. 1920 × 1080 同机位，近水选区 x1480–1664、y866–1024 的亮度第 98 百分位从约 81 到 86，目标约 92。中段选区 x1084–1325、y520–674 从约 119 到 120，目标约 169。中段仍缺明晰的倒影形状，后续应优先检查积水轮廓和捕捉里枝叶与天空的相对位置。
 4. 用正常跟随相机沿右侧贴水从 X≈14.20 m 滚到 19.37 m，在固定仿真步长下截取 61 帧。球心到下方地面的射线距离约 25.0–25.4 cm，录像以 720p、20 帧每秒编码并解码复核。场景与捕捉源图沿用上轮版本。
+
+## 让右侧积水占据石板低处
+
+[目标与同机位前后对比](Evidence/RainGardenEastRainBasinsCompare.jpg) · [贴水跟随实录](Evidence/RainGardenEastRainBasinsRoll.mp4)
+
+1. 从[积水生成脚本](../SourceArt/GateStudy/courtyard_east_rain_basins.py)的 `POOLS` 修改四个低处。脚本按世界坐标压低现有石板和填缝，最大 1.8 cm，Y≤1.87 m 的顶点高度保持原值。可以在 Blender 导入生成的石板、填缝和水面 GLB，切侧视核对高度关系。
+2. 水面仍使用同一水位，通过实际石面高度裁切。由网格顶点 Alpha 提供水深，再从水面范围烘出潮湿石边遮罩。水面三角形总面积由 3.26 增至 4.58 m²。UE 中在原演员上替换三个视觉网格，导入遮罩时关闭 sRGB，再连接到 `M_WornSlateRain` 的潮湿石边节点。原路面碰撞承担滚动，视觉凹处与碰撞表面可能存在厘米级差值。
+3. 用主审片、贴水和门槛三机位试拍。确认静态关卡后重烘立方体和两张平面镜像。中段水面比上版更靠右，斜看能辨认一段竹竿反射。主机位亮部仍偏灰蓝，中段固定选区的第 98 百分位从约 120 降到 116，目标约 169。拓宽了水形，亮度差距仍在。
+4. 以跟随相机沿两条贴水路线各滚约 5.1 m。两趟各 62 次向下检测都命中，球心到碰撞表面的距离为 25.0–26.7 cm。实录选用较靠主路的一趟，解码复核 62 帧。另从出生点沿中路穿门到林径，432 次采样与同一路线的基线逐项相同。
