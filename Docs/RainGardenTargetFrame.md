@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastPuddleBedsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandThresholdLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1122,3 +1122,12 @@
 2. 运行[石板浅洼脚本](../SourceArt/GateStudy/courtyard_east_puddle_beds.py)。脚本在原石板和灰缝上同步压出五处局部浅洼，再按实际高度栅格生成水面和濡湿边缘。石板与灰缝的拓扑一致，Y≤1.89 m 顶点位置逐项一致，最深处下压约 2 cm。在主机位、侧机位和门槛机位对比正常宽度和较窄档，选正常宽度。水面三角形的水平面积由 4.33 m² 减到 3.29 m²，近处加权中心移到 Y≈2.30 m。
 3. 用导出的三个 GLB 替换原庭院可见石板、灰缝和独立水面，沿用各自材质及禁用碰撞设置。在 M_WornSlateRain 中选择 World-space damp stone around the actual runnel mesh，换为同批生成的遮罩并关闭 sRGB，压缩设为 Masks。重烘环境及两张平面倒影。主机位的几段水迹沿右侧分开，球前腾出了更完整的石面。贴水斜看有些水边仍过于圆滑，前景最亮的倒影也比参考弱。
 4. 以同一套 Capture.json 参数复拍。独立游戏用原跟随镜头贴水滚过约 5.84 m，69 次地面查询全部命中，位置和接触记录与改前逐项一致。实录解码核对 69 帧。
+
+## 平衡月门与门后石路的光线
+
+[目标与同机位实拍](Evidence/RainGardenWoodlandThresholdLightCompare.jpg) · [过门后跟随实录](Evidence/RainGardenWoodlandThresholdLightRoll.mp4)
+
+1. 固定庭院、门槛和林径三机位。先轮流隐藏靠门竹丛和连续竹林，再试降低叶片漫反射及透光。局部叶片变暗，门槛与门后石路的明暗落差仍在。逐灯开关确认 Second canopy opening over the moon gate sill 是门槛亮区的重要来源。全关会让进门的第一段石路一起变暗。
+2. 将这盏灯从 1285.2 调到约 951。新增 Diffuse sky below the gate-side canopy，位置 (3560, 0, 446) cm，照向 (3490, 0, 5) cm，矩形光源 455 × 245 cm，衰减半径 760 cm，强度 550，镜面系数 0.037，线性 RGB (0.96, 0.98, 1.00)，关闭投影。和更近、更弱的方案对比后，保留此档。保存地图，更新环境与两张水面反射。
+3. 在 1920 × 1080 庭院主机位，门后石路选区 x932–990、y389–424 的亮度中位值约从 78 到 91，参考约 96。门槛附近从约 125 到 113，参考约 123。过门方向更连贯，深处石路和天光仍比参考暗，近竹叶也仍偏亮。
+4. 固定步长跟随镜头实测约 5.11 m，62 次地面查询全部命中。相对该路线的历史记录，球心最大纵向差约 0.62 cm。实录解码核对 62 帧。另以正常游戏时钟从出生点穿过月门，最远到 X≈50.35 m，林径 48 次地面查询均命中。
