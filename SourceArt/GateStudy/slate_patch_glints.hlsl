@@ -25,4 +25,18 @@ float filmWeight = filmNear * filmSpan * slabEdge * sheet
 float foregroundFilm = saturate(SlateForegroundFilm);
 pooledSpark *= 1. - .17 * foregroundFilm * filmNear;
 pooledSpark += float3(.91, .90, .84) * (filmWeight * foregroundFilm * 1.15);
+// A connected wet film carries the broad skylight between the sharper glints.
+// The secondary shoulder opens farther down the path and keeps the near route legible.
+float continuity = saturate(SlateFilmContinuity);
+float approach = smoothstep(1530., 1715., P.x) * (1. - smoothstep(1930., 2140., P.x));
+float filmCross = P.y - (26. + 17. * sin(P.x * .012));
+float wetSpine = exp(-pow(filmCross / 76., 2.));
+float leftShoulder = exp(-pow((filmCross + 97. + 27. * sin(P.x * .019)) / 58., 2.));
+float filterGrain = lerp(fine, .5, smoothstep(.48, 2.2, max(fwidth(P.x), fwidth(P.y))));
+float joinedFilm = wetSpine * (.18 + .54 * approach) + 1.38 * approach * leftShoulder;
+float coverage = smoothstep(.24, .72, patch * .57 + filterGrain * .43);
+float connectedWet = filmNear * joinedFilm * slabEdge * sqrt(sheet)
+                   * lerp(.42, 1., coverage) * lerp(.42, 1., Wet);
+pooledSpark *= 1. - continuity * filmNear * (.09 + .40 * chip);
+pooledSpark += float3(.93, .91, .85) * (connectedWet * continuity * 3.25);
 rainStrip = lerp(rainStrip,.48*rainStrip+pooledSpark,saturate(SlatePatchGlints));

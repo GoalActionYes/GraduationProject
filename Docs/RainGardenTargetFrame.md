@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestPlasterLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenConnectedSlateFilmUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1095,3 +1095,12 @@
 2. 最后在世界大纲选中 Canopy light on the west plaster。位置为 (1395, −35, 320) cm，照向 (1820, −425, 200) cm。矩形光尺寸 12 × 11 cm，衰减半径 1150 cm，强度 1610。沿用既有的光照通道 2 和实体竹子投影。重烘环境与浅水反射，再运行 CaptureRainGardenTarget.cmd。前后 Capture.json 参数完全一致。
 3. 斜侧能读到枝叶轮廓，主机位依然只有靠竹丛的一小片灰泥能看出投影，近处竹叶也更亮。参考图的斑驳亮区在构图里更靠右，墙角的石砌与植被把它衬得更清楚。下一次对比应先看墙面在游戏机位露出了多少，再决定灯要怎么移。
 4. 用独立游戏运行左侧原跟随镜头，输入 W 滚过约 6.59 m。78 次地面查询均命中，位置和接触采样与改前记录逐项一致。录像调取的是游戏截图，解码核对 78 帧。
+
+## 球旁的连续湿膜
+
+[AI 目标、同机位实拍和侧看](Evidence/RainGardenConnectedSlateFilmCompare.jpg) · [慢滚实录](Evidence/RainGardenConnectedSlateFilmRoll.mp4)
+
+1. 固定庭院主机位、靠地低机位和东侧斜看机位。从参考图中选出球左的斜向湿面与球前细亮反光。第一版只是拓宽中间的湿膜，前景平均变亮，球左变化很小。第二版将侧向湿膜收到球旁和球后几块石面。
+2. 在 M_WornSlateRain 的 Emissive Color 上游找到湿膜 Custom 节点。用[湿膜代码](../SourceArt/GateStudy/slate_patch_glints.hlsl)替换从 float slabTone 到 float branchOcclusion 之前的片段。增加一个默认值为 0 的 Scalar Parameter，名称为 SlateFilmContinuity，连入 Custom 同名输入。用世界坐标定位主湿带和左侧湿区，用石板边缘、原始湿度和反射方向衰减覆盖，沿用球底的接触遮罩。斜角远处用像素覆盖范围过滤细颗粒。右侧水面继续独立控制。
+3. 在 MI_WornSlateRain 试 0、0.36、0.69、1.0，选 1.0。重烘环境与浅水平面反射后，运行 CaptureRainGardenTarget.cmd。1920 × 1080 同机位球左选区 x665–872、y574–713 的亮度第 90 百分位从约 84 到 109，目标约 120。球前选区的第 90 百分位从约 109 到 116，目标约 138。石缝和接触暗部可辨，球前最亮的高光也被压低，目标图更窄、更亮的连续反光仍有差距。
+4. 独立游戏用原跟随镜头，交替输入 W 和 S 慢滚约 1.42 m。60 次向下查询均命中，位置和接触记录与同路线基线逐项一致。录像来自连续的游戏截图，解码复核为 60 帧。
