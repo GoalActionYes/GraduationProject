@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApproachFlagsReturnUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandPathEndUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1059,3 +1059,12 @@
 2. 在世界大纲添加 Diffuse return above the courtyard approach flags，矩形灯位置 (1610, −95, 390) cm，朝向 (1880, 6, 3) cm，发光面 540 × 390 cm，衰减半径 820 cm，强度 850。线性 RGB (0.95, 0.98, 1.00)，漫反射系数 0.88，镜面系数 0.038，关闭投影。将 Court exposure 的 Exposure Compensation 从 −1.50 调到 −1.29 EV，更新环境反射和两张平面倒影。
 3. 同机位 x858–1054、y559–802 的亮度中位值由约 73 到 91，目标约 92。东墙同一区域中位值仍约 64。前景选区 x845–1198、y760–1068 的第 90 百分位由 93 到 109，目标约 138。中间亮度接近，目标图高光更连贯，干湿对比也更明显。
 4. 跟随镜头从庭院石路滚过月门约 11.9 m，135 次地面采样与此前同输入的记录逐项一致，录像解码核对 135 帧。另以正常时钟从出生点出发，在林径按 S 制动，球最远到 X≈46.17 m，最后停在 X≈45.54 m。
+
+## 让林径石板逐步过渡到林地
+
+[主机位、林中前后对比与碰撞剖面](Evidence/RainGardenWoodlandPathEndCompare.jpg) · [滚过最后一块石板的实录](Evidence/RainGardenWoodlandPathEndRoll.mp4)
+
+1. 用向下射线测原石径尾部。世界 X≈52 m 处，球从石缝底床一下落到低约 32 cm 的外层地面。可见的林地由另一块网格绘制，原先未接管这里的碰撞。
+2. 运行[林径建模脚本](../SourceArt/GateStudy/courtyard_woodland_walk.py)。保留约 X=49.5 m 之前的石面与床底，在末端错开三列石板的终止位置，并生成独立的土坡。土坡按 Foot of far woodland 的位置、旋转和缩放，反算原林地 GLB 的高度和 UV。UE 中更新石板和床底，给土坡与原远侧林地使用三角面碰撞。两者共用 M_WoodlandDampLoam。更新环境和两张平面反射。
+3. 世界 Y=0.4 m 的测试线每 30 cm 取样。在 X=48.5–57.3 m 内，相邻采样最大高差由约 32.4 cm 降至 2.1 cm。前段石板和床底的源网格前缀逐项核对一致，三个 GLB 重建后文件指纹一致。
+4. 用跟随镜头从 X≈46.96 m 滚到 X≈57.22 m。117 次向下查询全部命中，球心至碰撞面为 25.0–25.3 cm，录像解码核对 117 帧。正常时钟从出生点也能穿门滚到土面，松开制动后球会随原林地横坡偏移，尚未验证停稳。土面上的球底阴影偏浅，近看仍有悬浮感。
