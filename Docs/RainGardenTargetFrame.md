@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateDirectSpecularUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenPavingSkySpreadUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -755,3 +755,12 @@
 2. 通过动态参数试单独降低主灯、副灯与同时降低两盏灯。将 Sky opening reflected in the wet stone 的 Specular Scale 从 0.085 改为 0.042，将 Second canopy opening over the moon gate sill 从 0.025 改为 0.012。灯位、漫反射、投影和石板湿膜参数使用原设置。重烘焙庭院、浅水平面和浅水立方体反射。
 3. 1920 × 1080 主机位的门前中线区域 (x870–1054, y501–564)，8 位亮度中位值从约 125 收到 106，目标图约 100。第 90 百分位从约 185 收到 152，目标约 158。球面中位值从约 97 到 96，球前石板的细反光仍可辨。目标中横跨石路的亮暗范围更宽，中线两侧仍偏暗。
 4. 独立游戏从 X≈20.25 m 慢滚到 21.68 m，60 次地面接触与前版一致。全路线从出生点 X≈9.23 m 经过月门到 X≈48.96 m，432 次采样也与前版逐项一致。慢滚实录由 60 个连续游戏帧编码并解码核对，共 3 秒。
+
+## 月门前东侧石板的回光
+
+[目标与同机位前后对比](Evidence/RainGardenPavingSkySpreadCompare.jpg) · [近处与贴水机位](Evidence/RainGardenPavingSkySpreadPlay.jpg) · [门前慢滚实录](Evidence/RainGardenPavingSkySpreadRoll.mp4)
+
+1. 用审片相机的视线和地面高程反算选区。屏幕 (1140, 533) 对应约 (2183, 149, 2.5) cm，位于门前右侧。试推前原东侧回光灯时，前景积水变暗。随后保留原东侧灯位，单独试门前的低位与高位回光。
+2. 新矩形灯 Open sky return beside the east gate apron 放在 (2260, 267, 238) cm，照向 (2140, 175, 5) cm。源尺寸 348 × 230 cm，半径 600 cm，强度 390，线性 RGB (0.90, 0.95, 1.00)。镜面系数取 0、关闭投影，使用门后原灯提供的主要石缝和球底明暗。重烘焙浅水平面与立方体反射，复拍庭院主机位、近机位和贴水侧机位。
+3. 在 1920 × 1080 主机位，右侧石面选区 x1050–1199、y499–559 的 8 位亮度中位值从约 77 到 98，目标约 101。中线从 106 到 113，仍高于目标约 100。球面中位值约为 96。东槽的一簇竹叶被额外提亮，测试三档矩形灯遮光板后仍可见。近处左右石板的高光强度和目标仍有差距。
+4. 门前 X≈20.25–21.68 m 慢滚的 60 个接触采样、贴水 X≈14.20–19.40 m 的 62 个接触采样、出生点至林中 X≈48.96 m 的 432 个接触采样，分别与同路线前版逐项一致。慢滚实录由 60 个连续游戏帧编码并解码核对，共 3 秒。
