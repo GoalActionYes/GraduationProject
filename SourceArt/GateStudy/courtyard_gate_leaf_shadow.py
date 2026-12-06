@@ -12,8 +12,11 @@ ROOT = Path(__file__).resolve().parent
 BOUNDS = (17.4, 27.4, -2.55, 2.55)
 RESOLUTION = (1024, 512)
 SURFACE_Z = .025
-SOURCES = ((31.50, -.35, 2.58), (31.65, 1.44, 2.86))
-EMITTER_SPAN = ((.43, .32), (.68, .40))
+# Match the positions, aims and aperture sizes in L_RainGardenTarget.
+SOURCES = (
+    ((31.50, -.35, 2.58), (20., .77, 0.), (.43, .32)),
+    ((30.20, .90, 1.58), (21.30, .61, 0.), (.85, .53)),
+)
 FOLIAGE = (
     ("CourtyardGateSideCulms", 1.38),
     ("CourtyardGateSideSprays", 1.38),
@@ -37,13 +40,18 @@ def foliage_meshes():
         yield pos, faces
 
 
-def shadow_from_source(origin, dimensions, meshes):
+def shadow_from_source(origin, aim, dimensions, meshes):
     samples = np.zeros(RESOLUTION[::-1], dtype=np.float32)
     emitter_center = np.asarray(origin)
+    forward = np.asarray(aim) - emitter_center
+    forward /= np.linalg.norm(forward)
+    right = np.cross((0., 0., 1.), forward)
+    right /= np.linalg.norm(right)
+    up = np.cross(forward, right)
     offsets = (-.40, -.20, 0., .20, .40)
     for across in offsets:
         for vertical in offsets:
-            light = emitter_center + (0., across * dimensions[0], vertical * dimensions[1])
+            light = emitter_center + across * dimensions[0] * right + vertical * dimensions[1] * up
             image = Image.new("L", RESOLUTION)
             draw = ImageDraw.Draw(image)
             for vertices, faces in meshes:
@@ -70,8 +78,8 @@ def soften(mask):
 def build():
     meshes = tuple(foliage_meshes())
     primary, secondary = (
-        shadow_from_source(light, dimensions, meshes)
-        for light, dimensions in zip(SOURCES, EMITTER_SPAN)
+        shadow_from_source(origin, aim, dimensions, meshes)
+        for origin, aim, dimensions in SOURCES
     )
     image = np.stack((soften(primary), soften(secondary), np.zeros(primary.shape, np.uint8)), axis=-1)
     Image.fromarray(image).save(ROOT / "CourtyardGateLeafShadow.png")
