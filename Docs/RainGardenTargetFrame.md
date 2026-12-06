@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestSlateMineralsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEastEaveSkyUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1041,3 +1041,12 @@
 2. 在 M_FracturedSlate 的 Base Color Custom 节点，接入[矿斑片段](../SourceArt/GateStudy/fractured_slate_minerals.hlsl)。用扫描底色的亮度与世界坐标生成矿斑分布，远处按画面覆盖衰减细颗粒。MI_FracturedSlate 取 WestSlateMineralDetail 1.36、WestSlateNormalWeight 0.91、WestSlateRoughnessFloor 0.40。三个参数分别接入矿斑强度、扫描法线混合权重和粗糙度下限。保存后更新环境反射和两张平面倒影。
 3. 1920 × 1080 同机位固定选区 x520–582、y613–652，亮度中位数由约 71 到 60，第 98 与第 10 百分位间距由约 35 到 41。近机位可见分散的亮屑。参考图的大断面更硬朗，顶面受光也更清楚。
 4. 贴左跟随镜头重跑约 6.6 m。78 个地面采样与 11 次横向碰撞查询逐项与上版一致，录像解码核对 78 帧。保存后另起 UE 游戏实例复拍，断石材质正常渲染。
+
+## 打开东墙外的天光，补回檐下层次
+
+[目标、同机位对比与林径实拍](Evidence/RainGardenEastEaveSkyCompare.jpg) · [贴水实录](Evidence/RainGardenEastEaveSkyRoll.mp4)
+
+1. 固定庭院主机位、东侧近机位和林中机位，比较天空本身与墙面回光。天空提亮后能读到墙外竹枝，但墙面与立柱仍暗。加入一盏宽面回光后，墙体、木柱和竹竿能分开辨认。
+2. 在 [天空材质片段](../SourceArt/GateStudy/courtyard_overcast_bank.hlsl) 中，从视线的世界 Y 分量及仰角控制东侧亮云范围。MI_WoodlandSkyClouds 的 CourtyardEastSky 取 1.05。矩形灯 Soft overcast return across the east cedar posts 放在 (2080, 210, 308) cm，朝向 (2160, 538, 151) cm，发光面 470 × 225 cm，衰减半径 685 cm，强度 625，镜面系数 0.045，关闭投影。保存后更新环境反射和两张平面倒影。
+3. 同机位天空选区 x1590–1729、y164–215 的亮度中位值约从 27 到 52，目标约 60。墙面选区 x1515–1679、y325–459 从约 33 到 64，目标约 68。球前石板选区 x858–1054、y559–802 由约 82 降到 73，目标约 92。东侧层次改善，整帧曝光变化使主路偏暗。
+4. 贴水跟随实录约 5.9 m，69 次接触记录与改前逐项一致，录像解码核对 69 帧。另用正常时钟从出生点穿过月门，在林径输入 S，球最远到 X≈46.15 m，最后停在 X≈45.43 m。
