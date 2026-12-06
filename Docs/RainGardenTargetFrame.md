@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenForegroundFilmUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenGateCrosslightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -899,3 +899,12 @@
 2. 在 `MI_WornSlateRain` 分别测试 0、0.36、0.69 和 1.0。只减亮斑的试拍让石面更暗，最终取湿膜 1.0。主机位球前选区 x845–1198、y760–1068 的亮度中位值从约 77 到 83，目标约 88。第 90 百分位从约 99 到 106，目标约 138。门外来光的横向覆盖和浅水里的竹影仍有差距。
 3. 保存实例后更新环境立方体与浅水平面镜像。用 [同机位复拍入口](../CaptureRainGardenTarget.cmd) 启动 UE 单独运行实例。它读取地图里的审片相机，截取 1920 × 1080 游戏画面，在 `Saved/Screenshots/RainGardenTarget` 的独立子目录保存 PNG、相机参数和运行日志。命令行加 `/quiet` 可只输出文件路径。普通试玩仍使用跟随相机。
 4. 在游戏里从 X≈15.90 m 慢滚至 17.32 m。平均水平速度 0.48 m/s，60 次射线采样的球心到石面距离为 25.0–25.8 cm。实录为 720p、20 fps，共 60 帧。另从出生点滚过月洞门至林径 X≈48.96 m，432 次采样与上一版相同。
+
+## 让门外来光在门槛两侧展开
+
+[AI 目标与同机位前后对比](Evidence/RainGardenGateCrosslightCompare.jpg) · [慢滚实录](Evidence/RainGardenGateCrosslightRoll.mp4) · [正常跟随相机穿门](Evidence/RainGardenGateCrosslightPlay.jpg)
+
+1. 展开 `Target frame/10 Light through the moon gate`。将 `Sky opening reflected in the wet stone` 移到 (3090, 77, 243) cm，朝向 (1960, 125, 0) cm，光源宽高 120 × 62 cm，强度 1300。将 `Second canopy opening over the moon gate sill` 移到 (3000, −97, 208) cm，朝向 (1930, −130, 0) cm，光源宽高 142 × 92 cm，强度 2380。沿用原光衰减范围、强度单位、阴影与镜面系数。
+2. 先试单灯移位，再试两灯分开。单灯向左移时右侧变暗。两灯分开后，较强的一档在水边形成突出的亮斑，保留更平衡的灯位。调大光源后用近机位检查竹影边缘，以及接近门槛时石缝是否清楚。
+3. 重烘焙立方体反射与浅水镜像，用项目复拍入口确认同一相机和球位。主机位左侧选区 x655–909、y496–590 的亮度第 90 百分位约从 94 到 122，目标约 145。右侧 x1015–1249、y495–586 从约 115 到 134，目标约 150。门洞内中位亮度约从 82 到 95，目标约 105。门内阴影仍比目标整齐，球前湿石也比目标暗。
+4. 另用正常时钟和跟随相机，从出生点按 W 越过月门，滚到林径 X≈45.9 m 后按 S 制动。关闭相机外部转向输入后，在门前重拍慢滚，检查球底、门槛附近的石缝和随视角变化的反光。
