@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSillLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSillFalloffUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1304,3 +1304,12 @@
 2. 在 `Second canopy opening over the moon gate sill` 设置位置 (3020, −124, 248) cm，朝向 (2405, 37, 2) cm。发光面 36 × 24 cm，强度 5400，镜面系数 0.013。保留投影，体积散射强度设为 0。在[竹影烘焙脚本](../SourceArt/GateStudy/courtyard_gate_leaf_shadow.py)同步第二光源位置、朝向和光口尺寸，按 `--gate-width-scale 1.42` 重建贴图。前后像素比较确认 R、B 通道逐像素一致，G 通道更新。导入 `T_CourtyardGateLeafShadow` 时关闭 sRGB，使用 Masks 压缩和 Clamp 寻址，再更新环境及两处平面反射。
 3. 同机位的门槛选区 x916–1001、y423–482，第 98 百分位亮度约从 147 到 220，目标约 225。该区中位亮度约从 105 到 162，目标约 143。门外一段的最高亮度也增加，亮面分布仍比目标平，内侧光带后缘从移动视角看仍较硬。对照图里更接近目标的是亮度上限，横跨门前的长枝影和碎亮面仍有差距。
 4. 新版 Windows 包独立启动进入庭院。正常跟随镜头检查了门前、球经过门槛和进入林内。瓷球暗轮廓与门槛亮面可分辨。全程 251 次和右侧慢滚 160 次接触采样均与上版逐项一致。两段视频按对应帧数解码核对。[试玩包](../Saved/GardenBuild/RainGardenSillLightReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenSillLightReview/RainGardenSillLightRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenSillLightReview/RainGardenSillLightSlow.mp4)
+
+## 减弱穿门后石路的横向亮暗分界
+
+[目标、同机位 UE 前后及门内试验对照](Evidence/RainGardenSillFalloffCompare.jpg)
+
+1. 在庭院、对准门槛及穿门后三个视角比较。矩形灯单独照明时，石路走到固定距离后突然暗下来。用聚光灯的内、外锥角控制光束边缘，先单灯试范围，然后用低强度矩形灯补回门下亮面。单用聚光时门槛太暗，三档混合中选用灯位较深、投向门外的一档。
+2. 将 `Second canopy opening over the moon gate sill` 矩形灯降到 1836（原强度的 34%）。沿用它的灯位和现有石面竹影遮罩。启用关卡已有的 `Soft daylight through moon gate` 聚光灯，放在 (3150, −98, 292) cm，朝向 (2185, 24, 0) cm。强度 7600 cd，内外锥角 18° 和 50°，衰减半径 1720 cm，光源半径 15 cm，软光源半径 8 cm，漫反射 0.89、镜面 0.026。启用光照通道 0 和 1，开启实体投影，体积散射为 0。重新捕捉环境及浅水反射。
+3. 门内机位的石路右侧选区中，y745–754 到 y780–789 的亮度中位值变化从约 110 减到约 67，横向亮边仍可见，跨越时变化较缓。重烘焙后，固定审片在门槛选区的第 98 百分位亮度约从 220 回落到 197，目标约 225。门外湿石选区仍约为 192。参考里断续的长影形状仍有差距。
+4. Windows 包已独立启动验证，正常跟随镜头检查了球穿门后经过亮带、进入远林的过程。全程 251 个样本和慢滚 160 个样本与上版一致，两段视频已解码核对。[试玩包](../Saved/GardenBuild/RainGardenSillFalloffReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenSillFalloffReview/RainGardenSillFalloffRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenSillFalloffReview/RainGardenSillFalloffSlow.mp4)
