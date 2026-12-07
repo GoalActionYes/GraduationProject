@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSillFalloffUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenExposedWestWallUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1313,3 +1313,12 @@
 2. 将 `Second canopy opening over the moon gate sill` 矩形灯降到 1836（原强度的 34%）。沿用它的灯位和现有石面竹影遮罩。启用关卡已有的 `Soft daylight through moon gate` 聚光灯，放在 (3150, −98, 292) cm，朝向 (2185, 24, 0) cm。强度 7600 cd，内外锥角 18° 和 50°，衰减半径 1720 cm，光源半径 15 cm，软光源半径 8 cm，漫反射 0.89、镜面 0.026。启用光照通道 0 和 1，开启实体投影，体积散射为 0。重新捕捉环境及浅水反射。
 3. 门内机位的石路右侧选区中，y745–754 到 y780–789 的亮度中位值变化从约 110 减到约 67，横向亮边仍可见，跨越时变化较缓。重烘焙后，固定审片在门槛选区的第 98 百分位亮度约从 220 回落到 197，目标约 225。门外湿石选区仍约为 192。参考里断续的长影形状仍有差距。
 4. Windows 包已独立启动验证，正常跟随镜头检查了球穿门后经过亮带、进入远林的过程。全程 251 个样本和慢滚 160 个样本与上版一致，两段视频已解码核对。[试玩包](../Saved/GardenBuild/RainGardenSillFalloffReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenSillFalloffReview/RainGardenSillFalloffRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenSillFalloffReview/RainGardenSillFalloffSlow.mp4)
+
+## 让花槽后方的灰泥断面和砌体可读
+
+[AI 目标、UE 前后与左墙放大](Evidence/RainGardenExposedWestWallCompare.jpg)
+
+1. 固定主机位放大左墙，再看贴墙视角。原露石的峰值落在花槽竹叶后。参考里花槽末端能看到一片向墙角下降的外露砌体。以原墙的坐标为基准，把剥落口最高点从约 1.23 m 抬到约 1.68 m，峰值沿墙向月门侧移动约 1.6 m。向下收出不等高的断面，让底部露石接到墙脚的土和植被。
+2. 运行[左庭建模脚本](../SourceArt/GateStudy/courtyard_left_forecourt.py)的 `--exposed-wall`。分别导入 `CourtyardExposedWestPlaster.glb`、`CourtyardExposedWestFieldstones.glb`、`CourtyardExposedWestMortar.glb`，赋给 `Plaster face with broken edge`、`Exposed fieldstone courses`、`Recessed mortar behind stone`。三个网格共用原基点，各自沿用灰泥、石材和灰浆材质与无碰撞设置。原墙体继续承担碰撞。新旧两组网格重建后均与各自基准文件逐项一致。
+3. 在侧看时保留竹影并照清石缝。将 `Canopy light on the west plaster` 放到 (1485, −68, 317) cm，照向 (2010, −424, 129) cm，发光面 22 × 15 cm，强度 2050。使用原光照通道，重新捕捉环境和水面反射。主机位前后拍照参数一致，贴墙机位能分清灰泥薄边和内层砌体。参考中的小块石形更不规则，花槽粗糙度和边缘薄苔仍有差距。
+4. 新 Windows 包独立启动进入庭院。贴左约 6.58 m，78 次地面检测命中，11 次横向检测的命中对象与之前逐项一致，仍能分别测到槽体、端部碎石和可通行的空段。全段 251 个采样与上一版一致，两段录像按 78 帧、251 帧解码核对。[试玩包](../Saved/GardenBuild/RainGardenWestWallReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenWestWallReview/RainGardenWestWallRoute.mp4) · [贴左实录](../Saved/GardenBuild/RainGardenWestWallReview/RainGardenWestWallLeftRolling.mp4)

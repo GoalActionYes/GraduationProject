@@ -1,4 +1,5 @@
-"""Build the short stone trough and the cropped mass of collapsed slate."""
+"""Build the left courtyard trough, damaged masonry, and collapsed slate."""
+import argparse
 from math import cos, sin
 from random import Random
 
@@ -110,27 +111,35 @@ SCAR_X = (0., 2.7, 4.2, 4.78, 5.16, 5.65, 6.05, 6.43, 6.86, 7.22,
           7.72, 8.18, 8.57, 8.78, 9.34, 10.2, 11.9, 13.5)
 SCAR_HEIGHT = (.085, .12, .14, .31, .70, .91, .81, 1.23, 1.09, 1.17,
                1.02, .63, .73, .48, .26, .13, .16, .08)
+EXPOSED_SCAR_X = (0., 4.2, 5.9, 6.6, 7.3, 7.65, 8.02, 8.27, 8.64, 8.98,
+                  9.25, 9.62, 9.95, 10.28, 10.69, 11.18, 12.15, 13.5)
+EXPOSED_SCAR_HEIGHT = (.085, .12, .14, .30, .65, 1.21, 1.68, 1.57, 1.42, 1.23,
+                       1.28, .83, .63, .58, .43, .33, .15, .08)
 
 
-def opening(x):
+def opening(x, *, exposed=False):
     # The plaster survives in stepped shelves rather than peeling as a dome.
-    reach = np.interp(x, SCAR_X, SCAR_HEIGHT)
+    positions, heights = (EXPOSED_SCAR_X, EXPOSED_SCAR_HEIGHT) if exposed else (SCAR_X, SCAR_HEIGHT)
+    reach = np.interp(x, positions, heights)
     ridge = .043*sin(11.7*x+.5*sin(3.5*x))+.024*cos(26.1*x)+.016*sin(43.2*x)
     return max(.06,float(reach)+ridge)
 
 
-def stone_wall(rng):
+def stone_wall(rng, *, exposed=False):
     plaster, masonry, backing = Surface(),Surface(),Surface()
+    def edge(x):
+        return opening(x, exposed=exposed)
+
     for i in range(270):
         a,b = i*.05,(i+1)*.05
-        h0,h1 = opening(a),opening(b)
+        h0,h1 = edge(a),edge(b)
         z0,z1 = .080+.012*sin(17*a),.080+.012*sin(17*b)
         face(plaster,[(a,h0,z0),(b,h1,z1),(b,h1+.12,.048),(a,h0+.12,.048)],1.)
         face(plaster,[(a,h0+.12,.048),(b,h1+.12,.048),(b,3.14,.039),(a,3.14,.039)],1.)
         bevel0,bevel1 = .017+.008*cos(28*a),.017+.008*cos(28*b)
         face(plaster,[(b,h1,z1),(a,h0,z0),(a,h0-bevel0,.031),(b,h1-bevel1,.031)],.79)
         face(backing,[(a,-.05,.026),(b,-.05,.026),(b,h1+.006,.026),(a,h0+.006,.026)],.79)
-    for row in range(10):
+    for row in range(12 if exposed else 10):
         lower = row*.158-.025
         x = .015 if row%2 else -.26
         while x < 13.48:
@@ -140,9 +149,9 @@ def stone_wall(rng):
             cut = min(rng.uniform(.016,.041),(right-left)*.25)
             lo,hi = lower+rng.uniform(-.013,.008),lower+height
             cx = (left+right)*.5
-            if right-left>.06 and lo<opening(cx):
+            if right-left>.06 and lo<edge(cx):
                 def clipped(xx,yy,zz):
-                    return xx,min(yy,opening(xx)+.013),zz
+                    return xx,min(yy,edge(xx)+.013),zz
                 upper_left = hi+rng.uniform(-.015,.027)
                 upper_right = hi+rng.uniform(-.020,.020)
                 outline = [(left+cut,lo),(right-cut,lo),(right,lo+cut),(right,upper_right-cut),
@@ -158,14 +167,19 @@ def stone_wall(rng):
                     face(masonry,[rim[i],rim[j],cap[j],cap[i]],tone*.87)
                     face(masonry,[cap[i],cap[j],center],tone)
             x += width
-    plaster.export("CourtyardWeatheredWestPlaster")
-    masonry.export("CourtyardWestWallFieldstones")
-    backing.export("CourtyardWestWallMortar")
+    plaster.export("CourtyardExposedWestPlaster" if exposed else "CourtyardWeatheredWestPlaster")
+    masonry.export("CourtyardExposedWestFieldstones" if exposed else "CourtyardWestWallFieldstones")
+    backing.export("CourtyardExposedWestMortar" if exposed else "CourtyardWestWallMortar")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exposed-wall", action="store_true", help="Build the wider exposed masonry profile only.")
     random = Random(236158)
-    trough(random)
-    fragments(random)
-    wall_bed()
-    stone_wall(random)
+    if parser.parse_args().exposed_wall:
+        stone_wall(random, exposed=True)
+    else:
+        trough(random)
+        fragments(random)
+        wall_bed()
+        stone_wall(random)
