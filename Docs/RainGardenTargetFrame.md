@@ -1,10 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApertureUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenHorizonUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenApertureReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenApertureCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenApertureReview/RainGardenApertureRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenApertureReview/RainGardenApertureSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenHorizonReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenHorizonCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenHorizonReview/RainGardenHorizonRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenHorizonReview/RainGardenHorizonSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -12,7 +12,7 @@
 
 ### 整体判断
 
-当前可玩整景覆盖近处瓷球与湿石、中段花槽和月门、门后的分层竹林与林径。左墙的灰泥断面和砌体已能从主机位辨认，右下长水洼已按石板起伏分开。主机位可读出球、门和远处小径。与目标同屏比较，门洞上方已有天光，林径尽头还缺少交叠的树干与林缘，右侧近水和石板的局部受光也有差距。总评时可先看一张整图，再看跟随镜头从庭院进林的亮度过渡。[当前实拍与目标](Evidence/RainGardenApertureCompare.jpg)
+当前可玩整景覆盖近处瓷球与湿石、中段花槽和月门、门后的分层竹林与林径。左墙的灰泥断面和砌体已能从主机位辨认，右下长水洼已按石板起伏分开。主机位可读出球、门和远处小径。林径尽头现在有交错的树干和上升的林土。与目标同屏比较，门洞深处仍偏灰，林冠的疏密和受光、右侧近水及石板的局部反光也有差距。总评时可先看一张整图，再看跟随镜头从庭院进林的亮度过渡。[当前实拍与目标](Evidence/RainGardenHorizonCompare.jpg)
 
 复做这段雨庭时，先用可玩的单层道路和月门定相机，再逐步加入真实尺度的石板、树干与叶冠、主光、湿润材质和局部水面。固定主机位和球位、自动录同一段慢滚，以及由同一份石板高程派生水面和湿边贴图，可以节省重复检查时间。选择最终强度时仍要实际看两张图和一次穿门过程。想调得更粗糙时，先判断要改变的是材质反光还是板沿形状。想让远处更亮时，先在引擎中检查挡光的枝叶，再试局部天空和雾。[石板几何对照](Evidence/RainGardenChippedCompare.jpg) · [门洞透光对照](Evidence/RainGardenSkyBreakCompare.jpg)
 
@@ -1416,3 +1416,13 @@
 3. 默认版本分别去掉幼树叶 1427 片、后排树冠叶 1884 片、低灌木叶 60 片。宽档也做了主机位、门槛、林径和穿门右望四组试拍。宽档开口只略大，露出的细枝和远景暗底更多，采用默认档。两侧树干、地貌、灯光和雾都沿用基线。
 4. 在目标地图按上述顺序替换成 `CourtyardOpenSaplingCanopy`、`CourtyardOpenGladeCanopy` 和 `CourtyardOpenGladeUnderstory`。沿用原材质与位置，演员保持无碰撞。刷新环境和浅水反射。在一致机位和球位下，门洞上部亮度中位值从约 142 到 152，目标约 148。中段高亮从约 183 到 191，目标约 226。视线更能穿过中间叶群，远层仍缺少能从中间看见的树干与林缘轮廓。
 5. 重新执行生成脚本，确认三份 GLB 均与导入版本逐字节一致。独立启动 Windows 包确认加载目标地图，退出码 0。完成中断后的补录，过门全程 251 帧及慢滚 160 帧均通过解码检查，轨迹和接地样本与上版一致。
+
+## 林径尽头的土坡和远树
+
+[目标、存盘前后及三个林径机位](Evidence/RainGardenHorizonCompare.jpg)
+
+1. 从庭院感觉门洞内缺少远树，从林径尽头则能看见低灌木和远处暗底之间断开。用[林缘生成脚本](../SourceArt/GateStudy/courtyard_woodland_horizon.py)在世界 X=52 m 之后生成一片渐起的土坡。以同一个地表高度函数放树根，保留原有林径及两侧灌木。
+2. 将 `CourtyardWoodlandHorizonSoil`、`CourtyardWoodlandHorizonInnerTrunks` 和 `CourtyardWoodlandHorizonInnerCanopy` 导入 UE。在世界 `(5200, 0, 0)` cm、无旋转、单位缩放下放置。依次沿用 `Loam slope at the end of the woodland flags`、`Glade forked trunks` 和 `Glade rear canopy` 的材质。三个演员放在 `Target frame/03 Woodland beyond the gate/Horizon grove`，关闭碰撞。
+3. 对照空底、内排、内外两排。两排遮掉了更多门洞上方的天光，定稿使用一排八株。第二次试拍把两棵树放到 X≈56.2 m、Y≈−0.77 m 和 X≈58.15 m、Y≈1.34 m，使林径尽头看得见交错的树干。保留原路面及灯光，刷新环境与浅水反射。
+4. 存盘后以相同机位和球位重拍。门洞顶部的亮度中位值约为 144，目标约 148。门洞中段的高亮略增，实际仍可见偏灰的背景，与参考的穿透感有差距。
+5. 三个正式网格从源文件重建后逐字节一致。Windows 包独立启动加载目标地图，过门全程与慢滚重录分别通过 251 帧和 160 帧解码。两段的轨迹和地面采样与上一版逐项一致。
