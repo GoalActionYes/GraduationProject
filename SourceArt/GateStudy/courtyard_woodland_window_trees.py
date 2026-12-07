@@ -39,6 +39,21 @@ STAGGERED_BANKS = (
 )
 
 
+# Near trunks frame the opening; narrower stems overlap behind them.
+FRAMED_BANKS = (
+    (.54, -1.50, 5.62, .86, .115, -.05),
+    (1.96, -2.06, 4.98, .95, .081, .11),
+    (3.14, -1.59, 5.25, .82, .095, -.08),
+    (5.43, -2.13, 5.05, .97, .064, .14),
+    (7.62, -1.58, 4.64, 1.04, .071, .21),
+    (.81, 1.63, 5.48, .88, .120, .08),
+    (2.61, 2.06, 5.47, 1.07, .082, -.12),
+    (3.81, 1.46, 4.88, .83, .103, .09),
+    (6.49, 1.89, 5.09, 1.08, .071, -.18),
+    (8.85, 1.53, 4.53, 1.11, .070, -.14),
+)
+
+
 def keep_sky_open(leaves, name):
     points = np.asarray(leaves.pos)
     groups = points.reshape(-1, 5, 3)
@@ -58,20 +73,24 @@ def keep_sky_open(leaves, name):
          new_index[triangles[keep].reshape(-1, 3)], np.asarray(leaves.uv)[active], colors)
 
 
-def build(staggered=False):
+def build(staggered=False, *, framed=False):
     random = Random(306144)
     branches, leaves = Surface(), Surface()
     root_dir = Path(__file__).resolve().parent
     ground = surface_lookup(root_dir / "CourtyardWoodlandBank.glb")
-    layout = STAGGERED_BANKS if staggered else TREES
-    prefix = "CourtyardStaggeredBank" if staggered else "CourtyardWindowBroadleaf"
+    if framed:
+        layout, prefix = FRAMED_BANKS, "CourtyardFramedBank"
+    elif staggered:
+        layout, prefix = STAGGERED_BANKS, "CourtyardStaggeredBank"
+    else:
+        layout, prefix = TREES, "CourtyardWindowBroadleaf"
     for dimensions in layout:
         x, lateral, tree_height = dimensions[:3]
         height = ground(x + 2.60, lateral)
         tree_branches, tree_leaves = Surface(), Surface()
-        tree(tree_branches, tree_leaves, random, *dimensions[:5])
+        tree(tree_branches, tree_leaves, random, *dimensions[:5], branch_count=7 if framed else 10)
         offset = max(-.10, min(.27, height + .15)) if height is not None else 0.
-        bend = dimensions[5] if staggered else 0.
+        bend = dimensions[5] if staggered or framed else 0.
         for dest, part in ((branches, tree_branches), (leaves, tree_leaves)):
             i = len(dest.pos)
             dest.pos.extend(
@@ -88,4 +107,6 @@ def build(staggered=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--staggered", action="store_true", help="Build the staggered bank trees.")
-    build(parser.parse_args().staggered)
+    parser.add_argument("--framed", action="store_true", help="Build the framed woodland entrance.")
+    args = parser.parse_args()
+    build(args.staggered, framed=args.framed)

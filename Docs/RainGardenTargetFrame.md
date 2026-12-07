@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateForegroundAlbedoUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFramingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1158,3 +1158,12 @@
 2. 在 M_WornSlateRain 的原 Base Color 输出后加入 [SlateForegroundDensity 节点](../SourceArt/GateStudy/slate_foreground_albedo.hlsl)，接入其原颜色、世界位置以及默认值为 0 的同名标量。压暗在世界 X=16.40–18.35 m 渐退。更新[原湿膜片段](../SourceArt/GateStudy/slate_patch_glints.hlsl)，把 SlateFineSheen 的反光强度范围扩到 2，原碎高光的衰减仍限制在 0–1。实例取 SlateForegroundDensity 1.0 和 SlateFineSheen 1.55。更新环境与两处平面倒影。
 3. 1920 × 1080 同机位 x845–1198、y760–1068 的选区，中位亮度从约 106 到 93，参考约 88。第 90 百分位从约 134 到 140，参考约 138。第 98 百分位约 162，参考约 184。亮暗分开后，石板起伏和接触暗部更好辨认。最亮的反光仍偏弱，画面右侧水面的形状和倒影仍有差距。
 4. 原跟随镜头中线慢滚约 3.85 m，160 次地面查询全部命中，球心到碰撞面为约 25.0–25.8 cm。与上版同输入脚本相比，采样最大横向差约 7.13 cm，纵向差约 1.81 cm。视频解码核对 160 帧。
+
+## 整场复核左侧石槽与门后树层
+
+[目标图、同机位前后和整条路线的三个节点](Evidence/RainGardenFramingCompare.jpg)
+
+1. 左侧石槽用了三机位试过的退后档。石槽和断石一起沿世界 X 向月门移 38 cm、向西移 9 cm。槽身和碰撞高度乘 0.84，石片和其对应碰撞高度乘 1.20，土和槽内植物随槽沿降低。运行[苔藓脚本](../SourceArt/GateStudy/courtyard_west_moss.py)，参数为 --trough-length 0.59 --trough-shift 0.38 -0.09 --paving SourceArt/GateStudy/CourtyardCrosslaidFlags.glb。槽脚苔藓按新地面落位，墙边苔藓使用原分布。
+2. 用[林缘模型脚本](../SourceArt/GateStudy/courtyard_woodland_window_trees.py)的 --framed 生成两侧树干和树冠。保留十棵树的前后布置，靠门几棵加粗，主枝总数从 100 降到 70。一起替换原 Window broadleaf trunks 和 Window broadleaf canopy，两者沿用原材质与无碰撞设置。整场一次更新环境反射和两份水面捕捉。
+3. 前后 Capture.json 一致。主机位左侧能看到更多墙脚，门后的前后树层更易区分。目标图里较亮的远处天光、石槽材质以及几处清晰的水面反光仍有差距。贴左路线约 6.59 m，78 次地面查询全部命中，横向射线在新位置能命中槽体与断石。
+4. 独立游戏以原跟随相机从出生点穿过月门，最远到世界 X≈51.80 m。251 次地面查询全部命中，实录以 960 × 540 采集并解码核对 251 帧。Windows 包另行启动，确认直接加载庭院地图。

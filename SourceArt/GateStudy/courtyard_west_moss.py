@@ -1,5 +1,6 @@
 """Grow irregular, low moss colonies where the west stonework meets the paving."""
 import argparse
+from pathlib import Path
 from math import cos, sin, tau
 from random import Random
 
@@ -54,10 +55,10 @@ def cluster(surface,rng,ground,x,y,length,width,count):
         tuft(surface,rng,ground,xx,yy,rng.uniform(.020,.039),rng.uniform(.003,.008))
 
 
-def build(trough_length=1.):
+def build(trough_length=1., trough_shift=(0., 0.), paving_path=PAVING):
     trough_offset_x, trough_offset_y = .95, -.26
     rng=Random(127209)
-    paving=surface_lookup(PAVING)
+    paving=surface_lookup(paving_path)
     bed=surface_lookup(ART/"CourtyardLeftWallPlantingBed.glb")
 
     def ground(x,y):
@@ -82,7 +83,7 @@ def build(trough_length=1.):
             # Match the scale about the trough's far end, before sampling the ground.
             world_x=17.6+(world_x-17.6)*trough_length
             reach*=trough_length
-        cluster(moss,rng,ground,world_x,y+trough_offset_y,reach,width,amount)
+        cluster(moss,rng,ground,world_x+trough_shift[0],y+trough_offset_y+trough_shift[1],reach,width,amount)
     for x,y,reach,width,amount in (
         (16.91,-3.53,.20,.061,37),(17.37,-3.55,.12,.052,30),(17.68,-3.58,.18,.072,38),
         (18.09,-3.57,.16,.047,25),(18.54,-3.63,.24,.082,45),
@@ -98,7 +99,9 @@ def build(trough_length=1.):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--trough-length',type=float,default=1.)
+    parser.add_argument("--trough-shift", nargs=2, type=float, default=(0., 0.))
+    parser.add_argument("--paving", type=Path, default=PAVING)
     args=parser.parse_args()
     if not 0.<args.trough_length<=1.:
         parser.error('--trough-length must be between 0 and 1.')
-    build(args.trough_length)
+    build(args.trough_length, args.trough_shift, args.paving)
