@@ -1,10 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenContactUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEdgeUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenContactReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenContactCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenContactReview/RainGardenContactRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenContactReview/RainGardenContactSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenEdgeReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenEdgeCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenEdgeReview/RainGardenEdgeRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenEdgeReview/RainGardenEdgeSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -1454,3 +1454,12 @@
 2. 导入 `T_CourtyardWestContactMask`，关闭 sRGB，使用 Masks 与 Clamp。将[石材接触节点](../SourceArt/GateStudy/west_stone_contact.hlsl)接入前景石板、花槽、断石和左墙露石材质的 Base Color，用同一个世界 XY 采样。苔色和潮痕分别随世界 Z 衰减。以此保留原石材明暗变化，让花槽下部和紧邻的铺地能接到同一处潮湿位置。
 3. 比较原样、0.68 和 1.0。保留 1.0，作用范围由遮罩和离地高度限制。改动在低位和反向看更清楚。主机位仍能看见部分规则的槽脚线条，目标图里的苔色团块更密。保留原几何、碰撞和灯光，再刷新环境与浅水反射。
 4. 重新生成遮罩与导入纹理的源 PNG 逐字节一致。同机位前后拍摄使用相同相机和球位。Windows 包独立启动进入目标地图，过门全程及慢滚分别解码 251 帧和 160 帧，路径和接地记录与上一版匹配。
+
+## 右侧浅水的倒影源和薄边
+
+[目标、存盘前后及三个近水机位](Evidence/RainGardenEdgeCompare.jpg)
+
+1. 以正式水网格的顶点为采样点，从主机位投到 1920 × 1080 游戏画面和镜像捕捉。近水采到东墙压顶、立柱附近和竹丛间的低空。向捕捉临时加两种亮区，分别在东侧 Y=548 cm 和 Y=565 cm 试拍。较宽的亮区削弱暗枝，较窄的亮区只改了少量像素，两个方案都未进正式捕捉。用[倒影烘焙脚本](../SourceArt/GateStudy/bake_apron_view.py)的可选参数另存测试纹理，正式纹理和投影参数沿用原值。
+2. 在 `M_ApronReflectionView` 中，Opacity 的原浅岸透射之后乘[薄边系数](../SourceArt/GateStudy/apron_clear_water_edge.hlsl)，Emissive 的反射合成中接[近岸反射系数](../SourceArt/GateStudy/apron_clear_water_reflection.hlsl)。水深和离岸距离来自水网格通道。浅岸减少发灰的亮层，斜俯视时逐渐降低浅水漫亮。较深处留出可辨认的枝影与亮天。
+3. 在主机位、近水、沿水面和横移四个角度试 0、0.66、1.0。给 `MI_ApronReflectionView` 设 `ApronEdgeClarity = 0.66`。最近水面附近第 90 百分位亮度约由 79 到 74，第 98 百分位从 116 到 113。变化主要在偏浅的亮层，水洼中心的反光和位置保持稳定。参考图里的水面还更宽，局部水光与湿石高光的方向也有差距。
+4. 正式素材重拍时，比较前后的相机和球位数据一致。Windows 试玩包独立加载庭院地图，新水材质在打包日志中没有编译失败。过门和慢滚分别解码 251 帧、160 帧，轨迹和接地采样与上版相同。

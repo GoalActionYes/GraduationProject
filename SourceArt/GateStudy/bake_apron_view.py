@@ -72,7 +72,7 @@ def set_projection(instance, eye, pitch, yaw, fov, prefix="Projection"):
         materials.set_material_instance_vector_parameter_value(instance, key.replace("Projection", prefix, 1), ue.LinearColor(*value))
 
 
-def spawn_diffuse_sky_slots(actors):
+def spawn_diffuse_sky_slots(actors, slots):
     """Place feathered overcast backdrops behind the reflection's east foliage."""
     material = ue.EditorAssetLibrary.load_asset(DIFFUSE_SKY_SLOT)
     if not isinstance(material, ue.MaterialInterface):
@@ -80,7 +80,7 @@ def spawn_diffuse_sky_slots(actors):
     plane = ue.load_asset("/Engine/BasicShapes/Plane.Plane")
     panels = []
     try:
-        for location, scale in DIFFUSE_SKY_SLOTS:
+        for location, scale in slots:
             panel = actors.spawn_actor_from_class(
                 ue.StaticMeshActor, ue.Vector(*location), ue.Rotator(90., 0., 0.),
                 transient=True,
@@ -99,7 +99,8 @@ def spawn_diffuse_sky_slots(actors):
         raise
     return panels
 
-def bake_view(camera_label, texture_path, prefix, on_complete=None):
+def bake_view(camera_label, texture_path, prefix, on_complete=None, *,
+              sky_slots=DIFFUSE_SKY_SLOTS, save_projection=True):
     editor = ue.get_editor_subsystem(ue.UnrealEditorSubsystem)
     world = editor.get_editor_world()
     if not world.get_path_name().startswith(MAP_PREFIX):
@@ -142,14 +143,14 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
         raise RuntimeError("The apron reflection material instance is missing.")
 
     try:
-        sky_slots = spawn_diffuse_sky_slots(actors)
+        panels = spawn_diffuse_sky_slots(actors, sky_slots)
     except Exception:
         actors.destroy_actor(probe)
         raise
     ticks = 0
 
     def cleanup():
-        for panel in sky_slots:
+        for panel in panels:
             actors.destroy_actor(panel)
         actors.destroy_actor(probe)
 
@@ -172,9 +173,10 @@ def bake_view(camera_label, texture_path, prefix, on_complete=None):
             texture.set_editor_property("srgb", True)
             if not ue.EditorAssetLibrary.save_loaded_asset(texture, False):
                 raise RuntimeError("Could not save the apron reflection texture.")
-            set_projection(instance, mirrored_eye, -rotation.pitch, rotation.yaw, capture_fov, prefix)
-            if not ue.EditorAssetLibrary.save_loaded_asset(instance, False):
-                raise RuntimeError("Could not save the apron reflection projection.")
+            if save_projection:
+                set_projection(instance, mirrored_eye, -rotation.pitch, rotation.yaw, capture_fov, prefix)
+                if not ue.EditorAssetLibrary.save_loaded_asset(instance, False):
+                    raise RuntimeError("Could not save the apron reflection projection.")
             directory = Path(ue.Paths.project_saved_dir()).resolve() / "GateStudy"
             directory.mkdir(exist_ok=True)
             rendering.export_render_target(world, target, str(directory), Path(texture_path).name.removeprefix("T_") + ".png")
