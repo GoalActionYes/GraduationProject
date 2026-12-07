@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWallFinishUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWaterCoreUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1197,3 +1197,12 @@
 2. 给世界大纲中的 `Plaster face with broken edge` 和 `Lime-plastered gate spandrel` 分别指定 `MI_WestCourtyardLime` 和 `MI_GateCourtyardLime`。在材质实例中勾选 `LimeToneBlend`，设为 0.54 和 0.62。父材质按世界高度在 Z=38–167 cm 逐步混入中性灰泥。潮痕、苔藓和原扫描法线沿用原接线。保存后统一更新环境和两张平面反射。
 3. 两次主机位的 `Capture.json` 一致。门左选区 x680–774、y240–398 的亮度第 10 到第 90 百分位跨度从约 35 降到 25，目标图约 21。这个变化对应墙面整体色差收小。右侧浅水的亮边和门后远树的剪影仍是整帧里较明显的差距。
 4. 以独立游戏的跟随镜头从出生点越过月门，最远到世界 X≈51.80 m。251 次地面查询全部命中，球心位置和地面距离与上一版逐项一致。实录解码核对 251 帧。Windows 包另行启动，直接加载 `L_RainGardenTarget`。
+
+## 让右侧浅水的枝影更清楚
+
+[AI 目标、UE 同机位与试玩对照](Evidence/RainGardenWaterCoreCompare.jpg)
+
+1. 在庭院主机位、贴水低机位和横移机位分别试三组水材质参数。保留原版捕捉图、池底和湿边。先看同一枝影的亮底与暗枝是否都能辨认，再看相机横移时相邻的浅洼是否仍能分开。
+2. 打开 `MI_ApronReflectionView`。把 `RunoffEdgeCoverage` 调到 1.18，`ApronSurfaceBreakup` 调到 0.26，`ApronCapturedSkylight` 调到 12.045，`ApronFilmEdgeLight` 调到 2.494，`ApronPlanarMip` 调到 0。材质以水深限制反射覆盖，减弱池心的噪声切分，并让亮天与薄水边缘各自使用原有权重。场景模型和光源没有变动，沿用现有反射捕捉。
+3. 同机位的中段水洼选区 x1350–1498、y633–720，亮度第 98 百分位约从 144 到 156，目标约 176。该区域的中位亮度约从 83 到 81。三机位里能同时辨认较亮的天空反射与被它衬出的枝叶。右下最近的水面选区，第 98 百分位仍约 89，目标约 136。中段和最近的反差仍有不同，需要按反射来源分别判断。
+4. 用原跟随镜头以 W 和 S 慢滚 3.50 m，160 次地面查询全部命中，球心到地面的距离为 25.0–25.8 cm，录像解码核对 160 帧。另从出生点越过月门至世界 X≈51.80 m，251 次地面查询的位置和距离与上一版逐项一致。Windows 包直接加载庭院地图。
