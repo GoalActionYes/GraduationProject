@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFramingUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenDaylightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1167,3 +1167,12 @@
 2. 用[林缘模型脚本](../SourceArt/GateStudy/courtyard_woodland_window_trees.py)的 --framed 生成两侧树干和树冠。保留十棵树的前后布置，靠门几棵加粗，主枝总数从 100 降到 70。一起替换原 Window broadleaf trunks 和 Window broadleaf canopy，两者沿用原材质与无碰撞设置。整场一次更新环境反射和两份水面捕捉。
 3. 前后 Capture.json 一致。主机位左侧能看到更多墙脚，门后的前后树层更易区分。目标图里较亮的远处天光、石槽材质以及几处清晰的水面反光仍有差距。贴左路线约 6.59 m，78 次地面查询全部命中，横向射线在新位置能命中槽体与断石。
 4. 独立游戏以原跟随相机从出生点穿过月门，最远到世界 X≈51.80 m。251 次地面查询全部命中，实录以 960 × 540 采集并解码核对 251 帧。Windows 包另行启动，确认直接加载庭院地图。
+
+## 联调林径背光和右侧浅水倒影
+
+[目标、同机位 UE 与过门实拍](Evidence/RainGardenDaylightCompare.jpg)
+
+1. 在庭院、贴水处和林径固定机位，比较林径补光、雾自发光和浅水反射的几档组合。仅提高枝间亮光时，近处水洼轮廓变化很小。选用提高平面镜像增益、减少亮部压缩的一档，保留浅水原有网格和深度遮罩。
+2. 在原关卡把 Glade rear skylight 调到 1985.6，Soft sky return along the middle woodland walk 调到 1207。Distant woodland air 的 Fog Emissive 线性 RGB 调为 (1.6125, 1.7544, 1.8834)。MI_ApronReflectionView 对应 ApronPuddleAperture 20、PlanarReflectionGain 26.112 和 ApronHighlightCompression 0.082。保存后统一更新庭院、浅水环境捕捉及两份平面倒影。
+3. 同机位深林选区 x918–1009、y290–364 的亮度中位值约从 96 到 110，目标约 116。中段水面 x1350–1497、y633–719 的亮度第 98 百分位从约 128 到 143，目标约 176。远处枝叶与雾层能分开，中段枝影下的亮底更清楚。近水的高反差仍不足，门后天光最高处也还弱于目标。
+4. 独立游戏从庭院出生点越过月门到世界 X≈51.80 m，251 次地面查询全部命中，连续游戏实录解码核对 251 帧。Windows 试玩包独立启动后直接加载 L_RainGardenTarget。
