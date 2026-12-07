@@ -1,10 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFoliageUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenTroughUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenFoliageReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenFoliageCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenFoliageReview/RainGardenFoliageRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenFoliageReview/RainGardenFoliageSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenTroughReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenTroughCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenTroughReview/RainGardenTroughRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenTroughReview/RainGardenTroughSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -1436,3 +1436,12 @@
 3. 为庭院实例设 `RainFoliageTone = 0.95`，有透射输入时设 `RainFoliageTransmission = 0.38`。门后实例使用约 0.490 和 0.723，保留林径两侧枝叶的明暗层次。共为 28 个目标地图演员替换对应槽位；保留竹株网格和原灯光。刷新主环境、檐下环境及浅水的平面倒影。
 4. 主机位左侧竹丛及背景的选区内，亮度中位值由约 104 到 87，目标约 64。绿减红的第 98 百分位由 40 到 17，目标约 5。最靠近右侧浅水选区的亮度分布基本相同，右侧环境倒影中的叶色更收敛。林径中部亮度也略有下降，保留了轮廓，门洞高亮仍低于目标。
 5. 同机位重拍后的相机和球位记录与基线一致。Windows 包独立打开目标关卡。新叶材质在打包和独立启动日志中没有编译失败或 Nanite 用途缺失。过门和慢滚分别核对解码 251 帧、160 帧，路线与接地采样和上一版一致。
+
+## 左侧花槽与断石的接地
+
+[目标、存盘前后、低机位与反向实拍](Evidence/RainGardenTroughCompare.jpg)
+
+1. 从已有的压顶、断石和支撑网格出发，用[花槽边缘脚本](../SourceArt/GateStudy/courtyard_worn_trough_corner.py)在临路压顶上做六处局部磨蚀，保留底部 10 cm 的网格。压顶最大位移约 2.47 cm。把断石靠路的低端稍往下压，再以几处楔石补出承托形状。断石最大位移约 4.54 cm，支撑件增加三个碎块。
+2. 在主机位、左侧近看、低视点和绕到后方四处，对比原样、轻度和重度。采用轻度。分别替换 `Dressed stone trough with seated coping`、`Fractured slate resting against the west trough` 和 `Knapped chips under the west slate` 的静态网格。沿用原位置、材质和独立碰撞，再烘焙反射。
+3. 三个正式 GLB 重跑后逐字节一致。存盘后的主机位和球位与基线一致。较明显的改善在反向近看时，能读到石片在下方支撑。与目标比，正面能看见的断面仍偏小，槽脚的色差和苔痕仍较弱。
+4. Windows 包独立启动加载目标地图。过门全程和慢滚重录分别解码 251 帧和 160 帧，路线和接地采样逐项匹配上一版。
