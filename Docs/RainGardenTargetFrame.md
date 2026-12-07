@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenMineralSlateUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestReturnUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1226,3 +1226,13 @@
 3. 在 `M_WornSlateRain` 的底色、法线和[湿膜高光](../SourceArt/GateStudy/slate_patch_glints.hlsl)三处接入同一张扫描细节。用[法线片段](../SourceArt/GateStudy/slate_mineral_normal.hlsl)与[底色片段](../SourceArt/GateStudy/slate_mineral_color.hlsl)将同一颗粒对齐。`MI_WornSlateRain` 的 `SlateMineralRelief` 取 1.0，`SlateFineSheen` 取 1.612，细节在世界 X=18.00–22.80 m 逐渐退出。统一更新立方体捕捉和浅水镜像。
 4. 同机位在球前 x845–1198、y760–1068 选区，以水平方向亮度二阶差分的平均绝对值记录细一级的明暗变化，UE 从 4.0 到 5.8，目标图约 11.0。最高一档湿光仍低于目标，左侧暗石的中位亮度也从约 64 到 63，目标约 74。局部表面更有颗粒，铺地明暗分布仍有差距。
 5. 以原跟随镜头慢滚 3.50 m，160 次地面查询全部命中，球心离地 25.0–25.8 cm。出生点至林径的 251 个球心位置和地面样本与上一版逐项一致。分别解码核对 160 帧、251 帧。Windows 包独立启动后直接进庭院。
+
+## 分开调整左侧暗石回光与林径天光
+
+[AI 目标、同机位前后及贴地视角](Evidence/RainGardenWestReturnCompare.jpg)
+
+1. 用 1920 × 1080 主机位，将画面上球左侧暗石选区投回地面。以 Z≈2 cm 为基准，选区约落在世界 X=14.7–15.5 m、Y=−1.17 至 −0.41 m。分别拍基准、只加地面回光、两档近远联调。结合贴地机位对照中央湿光，林中机位检查后段树干和石路的分离度。
+2. 在 `Target frame/10 Light through the moon gate/Paving return` 的 `Soft wash from the west gallery onto the entry paving`，使用位置 (1565, −194, 137) cm、目标点 (1450, −82, 4) cm、发光面 186 × 97 cm、衰减半径 320 cm、强度 166、线性 RGB (0.94, 0.97, 1.00)。仅启用光照通道 1，镜面系数设为 0，关闭投影。用石板已启用的通道 1 保留低处回光范围。
+3. 将 `Glade rear skylight` 强度设为约 2243.73，`Distant woodland air` 的 Fog Emissive 设为线性 RGB (1.7899, 1.9474, 2.0906)。`MI_WoodlandSkyClouds` 的 `CourtyardCloudValue` 取 1.824。统一更新环境立方体和两张浅水镜像。
+4. 主机位球左侧 x585–792、y889–1044 的中位亮度约从 63 到 76，目标约 74。中央湿石亮度第 98 百分位约从 167 到 168，目标约 185。门后林缘中位亮度约从 110 到 114，目标约 116。月洞门上半部的天空与高枝选区中位亮度约为 145，目标约 167，天空形状与高亮的差距仍可辨。
+5. 用正常跟随镜头慢滚 3.50 m，160 次地面检测全部命中，球心距地 25.0–25.8 cm。从出生点过月门到林径，251 个球心位置和地面样本与上一版逐项一致。两段录像分别解码核对 160 帧、251 帧。Windows 包独立启动后直接进入庭院。
