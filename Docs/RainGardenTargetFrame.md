@@ -1,14 +1,25 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenEdgeUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenDrainageUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenEdgeReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenEdgeCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenEdgeReview/RainGardenEdgeRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenEdgeReview/RainGardenEdgeSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenDrainageReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenDrainageCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenDrainageReview/RainGardenDrainageRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenDrainageReview/RainGardenDrainageSlow.mp4)
 
 ## 整景制作方案与开工验证
 
 目标是在 UE 中交出一座能从庭院滚进林径的雨后庭园。在 [AI 目标图](Evidence/RainGardenFinalArtTarget.png) 对应的主机位，瓷球贴地，连续石路把视线引向月门，右侧浅水收到门外和竹影的局部反射，门后看得出近树、中段小径和远处天光。参考原帧提供低视点、背光和地面反射关系，AI 目标图确定庭园构图。玩法视角以原跟随相机实录为准。
+
+### 制作人开工单
+
+先填目标帧、试玩起终点、强制通过的镜头、最大工时和本轮停手条件。这轮的观察点是出生、球前湿石、月门门槛、进门后林径。固定审片相机检验目标相似度，原跟随相机检验玩家是否找得到方向，侧面慢滚检验球底和铺地。三种镜头用同一张地图。在开始制作前保留基线地图、截图、路线和能启动的包。美术评审看整帧与移动画面，流程评审查进门、制动和复位，制作人决定画面取舍和是否追加工时。
+
+1. **头 45 分钟验证最危险的依赖。** 在同一张小场景用现有资源把单层铺地、球、月门和两层远景先摆到位。用真实游戏镜头滚过门槛。然后布一个门外主光，做一处包含石面低洼、湿边和反射的水样，在两种镜头下看。到点就用实拍决定继续、回退或缩小范围。若要新引入 Fab、Tripo 或其他管线，只用一件样品证明比例、材质、碰撞、导入和打包。失败即回现有资产。
+2. **第 2 小时给第一版整景和路线录像。** 顺序是尺度与通路 → 门墙和远景轮廓 → 门外受光和曝光 → 湿石及浅水 → 细节。先建立一处墙脚或湿石的材质基准，在同一束光和相同纹理尺寸下对齐同类资产。积水放在低洼，苔长在接缝，落叶和碎石沿边聚集。白模时就要能讲清台阶、花槽和墙脚为什么在这里。
+3. **第 4 小时冻结结构，第 6 小时冻结交付。** 每个主问题最多两种处理方案，用同机位和走动画面挑选。光、石、水在整景汇合后统一存盘、烘焙、打包。第 6 小时交整帧和试玩证据；确有明确差距和下一项可验证变化时，由制作人决定是否加时，单轮上限 12 小时。若基线已可玩而美术试验失败，交基线、对照和失败原因。
+4. **玩法效果使用同一套开工方法。** 电、虫群、草、水、沾染和传送各先做一处输入、一次干净触发和一种清晰反馈。原型同时规定触发条件、反馈持续时间以及重复触发或复位。原型通过后再接入主路线。这段雨庭给水和沾染提供共同测试环境，其余效果在独立样段各自验收。
+
+从现有提交能看到反射、石面与远景曾反复交替修改，并多次重新截图、烘焙和打包。记录没有逐段耗时，无法给出浪费了多少小时。以后记录目标、基线、验收证据、实际工时和停手决定，同一阶段只在整景检查点汇报。
 
 ### 整体判断
 
@@ -1457,9 +1468,18 @@
 
 ## 右侧浅水的倒影源和薄边
 
-[目标、存盘前后及三个近水机位](Evidence/RainGardenEdgeCompare.jpg)
+[目标、存盘前后及三个近水机位](Evidence/RainGardenDrainageCompare.jpg)
 
 1. 以正式水网格的顶点为采样点，从主机位投到 1920 × 1080 游戏画面和镜像捕捉。近水采到东墙压顶、立柱附近和竹丛间的低空。向捕捉临时加两种亮区，分别在东侧 Y=548 cm 和 Y=565 cm 试拍。较宽的亮区削弱暗枝，较窄的亮区只改了少量像素，两个方案都未进正式捕捉。用[倒影烘焙脚本](../SourceArt/GateStudy/bake_apron_view.py)的可选参数另存测试纹理，正式纹理和投影参数沿用原值。
 2. 在 `M_ApronReflectionView` 中，Opacity 的原浅岸透射之后乘[薄边系数](../SourceArt/GateStudy/apron_clear_water_edge.hlsl)，Emissive 的反射合成中接[近岸反射系数](../SourceArt/GateStudy/apron_clear_water_reflection.hlsl)。水深和离岸距离来自水网格通道。浅岸减少发灰的亮层，斜俯视时逐渐降低浅水漫亮。较深处留出可辨认的枝影与亮天。
 3. 在主机位、近水、沿水面和横移四个角度试 0、0.66、1.0。给 `MI_ApronReflectionView` 设 `ApronEdgeClarity = 0.66`。最近水面附近第 90 百分位亮度约由 79 到 74，第 98 百分位从 116 到 113。变化主要在偏浅的亮层，水洼中心的反光和位置保持稳定。参考图里的水面还更宽，局部水光与湿石高光的方向也有差距。
 4. 正式素材重拍时，比较前后的相机和球位数据一致。Windows 试玩包独立加载庭院地图，新水材质在打包日志中没有编译失败。过门和慢滚分别解码 251 帧、160 帧，轨迹和接地采样与上版相同。
+
+## 右侧浅洼沿排水方向连贯
+
+固定机位对照显示，旧版水面分得过散。只提亮时，零碎的反光仍像分离的贴片。沿右侧低处做浅洼后，前后几段水连起来，保留横向石脊打断水线。试了常规和加宽 30% 两档。加宽档在低视点过于抢眼，正式关卡采用常规档。和目标图相比，积水周围湿石的粗糙度变化仍偏少，部分反射发白。门内的亮部和树林疏密也仍有差距。[整图与局部对照](Evidence/RainGardenDrainageCompare.jpg)
+
+1. 在装有项目脚本依赖的 Python 环境运行 `python SourceArt/GateStudy/courtyard_east_drainage.py`。输入为已有的 `CourtyardChippedApron.glb`。沿世界 X14.72–22.02 m 设置浅洼断面，最多压低约 2.2 cm，Y ≤ 1.76 m 的顶点完全相同。传入 `--trial` 可同时生成更宽一档。输出同源石面、水面、带岸线和水深顶点色的 Shore 网格及湿边遮罩。[源脚本](../SourceArt/GateStudy/courtyard_east_drainage.py)
+2. 在 UE 导入 `CourtyardEastDrainage.glb` 和 `CourtyardEastDrainageShore.glb`。在地图中找到 `Worn slate flags from entry to moon gate` 和 `Still rain on right side of gate apron`，分别替换这两者的显示网格。保留变换与材质覆写，确认两者仍关闭碰撞，由原场景碰撞支撑球。导入 `CourtyardEastDrainageDampMask.png`，关闭 sRGB，压缩选 Masks，寻址选 Clamp。在 `M_WornSlateRain` 中找到实际水沟的世界空间湿边纹理输入，换上该遮罩。
+3. 保存地图与材质并重烘焙三组倒影。在同一机位使用 [审片脚本](../CaptureRainGardenTarget.cmd) 截图，通过默认跟随相机复查从出生穿过月门、进入林径和右侧慢滚。固定帧与跟随镜头都通过后再打包。
+4. 本版复测通过 Windows 打包与脱离编辑器启动，加载目标地图并正常退出。引擎运行态的全程录像 251 帧、慢滚 160 帧，各次向下查询均命中，采样与改前一致。另测按 R，球从 X≈14.99 m 回到出生点 X≈9.23 m。慢滚到局部亮反射时，球底暗边与倒影有时仍会分成两块，视觉上有轻微悬浮感。物理复测和这一处画面观感分别记录。

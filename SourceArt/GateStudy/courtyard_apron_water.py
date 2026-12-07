@@ -61,10 +61,10 @@ def grid_alpha(stone, x, z):
     return wet_or_gap, np.clip(alpha * breakup * 1.18, 0., 1.)
 
 
-def build_water(source, name, wet_region=None, near_length=5.05, shore_weight=None):
+def build_water(source, name, wet_region=None, near_length=5.05, shore_weight=None, lateral_limit=2.88):
     positions, triangles, _, _ = read_surface(source)
     # Local X is lateral to the right and local Z is the original road length.
-    x_axis = np.arange(.56, 2.88, STEP)
+    x_axis = np.arange(.56, lateral_limit, STEP)
     z_axis = np.arange(-4.66, near_length, STEP)
     stone = stone_grid(positions, triangles, x_axis, z_axis)
     x, z = np.meshgrid(x_axis, z_axis)
