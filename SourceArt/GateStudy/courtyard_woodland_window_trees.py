@@ -73,12 +73,14 @@ def keep_sky_open(leaves, name):
          new_index[triangles[keep].reshape(-1, 3)], np.asarray(leaves.uv)[active], colors)
 
 
-def build(staggered=False, *, framed=False):
+def build(staggered=False, *, framed=False, raised=False):
     random = Random(306144)
     branches, leaves = Surface(), Surface()
     root_dir = Path(__file__).resolve().parent
     ground = surface_lookup(root_dir / "CourtyardWoodlandBank.glb")
-    if framed:
+    if raised:
+        layout, prefix = FRAMED_BANKS, "CourtyardRaisedBank"
+    elif framed:
         layout, prefix = FRAMED_BANKS, "CourtyardFramedBank"
     elif staggered:
         layout, prefix = STAGGERED_BANKS, "CourtyardStaggeredBank"
@@ -88,9 +90,14 @@ def build(staggered=False, *, framed=False):
         x, lateral, tree_height = dimensions[:3]
         height = ground(x + 2.60, lateral)
         tree_branches, tree_leaves = Surface(), Surface()
-        tree(tree_branches, tree_leaves, random, *dimensions[:5], branch_count=7 if framed else 10)
+        branch_count = 7 if framed or raised else 10
+        first_branch = .35
+        if raised:
+            first_branch = .47 if lateral < 0 else .55
+        tree(tree_branches, tree_leaves, random, *dimensions[:5],
+             branch_count=branch_count, first_branch=first_branch)
         offset = max(-.10, min(.27, height + .15)) if height is not None else 0.
-        bend = dimensions[5] if staggered or framed else 0.
+        bend = dimensions[5] if staggered or framed or raised else 0.
         for dest, part in ((branches, tree_branches), (leaves, tree_leaves)):
             i = len(dest.pos)
             dest.pos.extend(
@@ -106,7 +113,9 @@ def build(staggered=False, *, framed=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--staggered", action="store_true", help="Build the staggered bank trees.")
-    parser.add_argument("--framed", action="store_true", help="Build the framed woodland entrance.")
+    layout = parser.add_mutually_exclusive_group()
+    layout.add_argument("--staggered", action="store_true", help="Build the staggered bank trees.")
+    layout.add_argument("--framed", action="store_true", help="Build the framed woodland entrance.")
+    layout.add_argument("--raised", action="store_true", help="Build a woodland entrance with higher branches.")
     args = parser.parse_args()
-    build(args.staggered, framed=args.framed)
+    build(args.staggered, framed=args.framed, raised=args.raised)

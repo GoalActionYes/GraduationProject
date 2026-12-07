@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenLinkedLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenRaisedBankUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1285,3 +1285,13 @@
 3. 在 `MI_ApronReflectionView` 将 `ApronPuddleAperture`、`PlanarReflectionGain`、`ApronHighlightCompression` 和 `ApronFilmEdgeLight` 分别设为 29、32、0.055、1.60。侧看时，隐藏三块 `Weathered bank stone` 后柱脚与矮墙的连接更清楚。它们的中心约位于 X=17.69、18.52、21.78 m，Y=5.71、5.95、6.13 m。三块原有碰撞均已关闭。保留演员，关闭游戏中显示。保存后更新环境立方体、浅水立方体及两张平面反射。
 4. 前后固定机位的 `Capture.json` 一致。按 1920 × 1080 对齐，同机位中段水洼选区的第 98 百分位亮度约从 153 到 165，目标约 178。最近右侧选区约从 85 到 96，目标约 125。门洞上部第 98 百分位约从 196 到 197，目标约 237。林径中央的亮度中位值已由约 113 升到 121，目标约 115。下一步要缩小林中亮底的面积，靠树干和局部透光拉出层次，同时让近水反射的形状更贴近目标。
 5. 新版 Windows 包打包成功，独立启动直接加载庭院地图。全程 251 个采样和右侧慢滚 160 个采样均与上一版逐项一致，实录分别解码核对 251 帧、160 帧。跟随镜头下能读出球和门洞；右岸仍有几块零散亮石，跟长水洼一起形成较多前景亮点。[试玩包](../Saved/GardenBuild/RainGardenLinkedLightReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenLinkedLightReview/RainGardenLinkedLightRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenLinkedLightReview/RainGardenLinkedLightSlow.mp4)
+
+## 抬高月门后两岸的树冠起点
+
+[AI 目标、UE 同机位前后和门洞放大](Evidence/RainGardenRaisedBankCompare.jpg)
+
+1. 先把门洞局部放大。目标图两侧最先读到的是直立树干，随后是高处叶冠、天光和地面投影。当前门洞中段有多层细枝横过，叶片和均匀灰雾连在一起。先试不同雾密度与补光，再分组临时隐藏竹叶和远层树冠，辨认各组网格对画面的贡献。仅压雾仍会看到横枝；整组隐藏远叶会露出过多空枝。
+2. 用[林缘脚本](../SourceArt/GateStudy/courtyard_woodland_window_trees.py)的 `--raised` 重建树干和叶冠。沿用两岸十棵树的根部、树高和主枝数量。靠近石路的每棵树从原先约 35% 树高处分枝，调整为世界 Y 负侧约 47%、正侧约 55%。根据树干取样，从相同的枝端同步生成叶片。用生成的 `CourtyardRaisedBankTrunks.glb` 和 `CourtyardRaisedBankCanopies.glb` 替换 `Window broadleaf trunks` 与 `Window broadleaf canopy` 的网格，沿用原材质、变换和无碰撞设置。
+3. 选用保留薄雾的一档。在 `Distant woodland air` 将自发光 RGB 乘 0.84，径向及高度消光分别乘 0.92 和 0.95。`Soft sky return along the middle woodland walk` 强度用 989.74，`Diffuse skylight above the woodland clearing` 用 1483.3。检查庭院、门槛和林中三个视角，再更新环境反射、浅水反射和两份平面捕捉。
+4. 两次同机位拍摄参数一致。门中段同一选区的亮度中位值约从 121 到 113，目标约 115。右侧树干的可见长度增加。门洞上部和门下石路的高亮仍低于目标，其中门下选区的第 98 百分位亮度约 147，目标约 225。跟随镜头能看到门前枝影，固定机位里的投影长度和明暗分布仍有差距。门洞中间低处的远叶仍偏密。
+5. 原 `--framed` 模式的两份网格重建后与上版一致。新 Windows 包启动后直接加载庭院地图。正常跟随视角下复核门前、门槛和林中。全程与慢滚的接触采样分别为 251 和 160 次，两组数据均与上版逐项一致，视频已按对应帧数解码核对。[试玩包](../Saved/GardenBuild/RainGardenRaisedBankReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenRaisedBankReview/RainGardenRaisedBankRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenRaisedBankReview/RainGardenRaisedBankSlow.mp4)
