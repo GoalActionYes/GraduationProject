@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenStaggeredFlagsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenShoreTransmissionUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1246,3 +1246,14 @@
 3. 在 UE 替换 `Worn slate flags from entry to moon gate` 和 `Still rain on right side of gate apron` 的网格。给 `M_WornSlateRain` 的 `World-space damp stone around the actual runnel mesh` 输入新遮罩，关闭 sRGB 并使用 Masks 压缩。重新按石面高度裁出的水面约为 3.302 m²，改前约 3.300 m²。沿用石板和水面的材质与无碰撞设置，更新立方体捕捉和两张浅水镜像。
 4. 关闭错缝参数后重建的基准 GLB 与原版哈希一致。启用后，主机位球前的纵缝在不同石板行错开，视线沿横缝移过去时更接近目标。参考里的板口更破碎，湿石亮斑也更不均匀，留待后续核对。
 5. 原跟随镜头慢滚 3.50 m，160 次地面检测全部命中。普通试玩从庭院经月门到林径，251 个球心位置和地面样本与上一版逐项一致。两段录像分别解码核对 160 帧、251 帧。Windows 包独立启动后直接进入庭院。
+
+## 用岸线距离把浅水接到湿石上
+
+[AI 目标、同机位前后及贴水视角](Evidence/RainGardenShoreTransmissionCompare.jpg)
+
+1. 对照右下的灰蓝水边和中段天光倒影。只用水深削弱浅边后，亮边仍成带。部分边缘顶点会同时拥有较高的水深值，因此加入与水深分开的岸线距离。在 `CourtyardStaggeredFlagsWater.glb` 的三角网中找只属于一个面的边，收集其顶点，再计算每个水面顶点在平面内到最近岸边顶点的距离。
+2. 运行[岸线距离生成脚本](../SourceArt/GateStudy/courtyard_apron_shore_distance.py)。在新网格 R 通道中将岸边记为 0，距岸边 22 cm 及以上记为 1。前后 7484 个顶点的位置、13646 个三角面、UV 和 GBA 通道逐项一致，A 仍代表水深。将生成的 `CourtyardShoreDistanceWater.glb` 指定给 `Still rain on right side of gate apron`，保持无碰撞。
+3. 在 `M_ApronReflectionView` 接入[透明度片段](../SourceArt/GateStudy/apron_shore_transmission.hlsl)与[底色片段](../SourceArt/GateStudy/apron_shore_color.hlsl)。透明度按岸线距离和水深过渡，岸边用石板同一张扫描图的细纹打散。随后在[反射片段](../SourceArt/GateStudy/apron_reflection_bamboo_contrast.hlsl)压低最浅处的冷色边光。现有反射捕捉继续使用。
+4. 比较 `ApronShoreTransmission` 的 0、0.62 和 1.0 三档，正式实例使用 1.0。贴水和横移时，反光池心与干石间多了一层可辨的过渡，最亮的中段倒影基本保留。右下长水洼仍偏蓝灰，倒影形状和亮度与目标有差距。
+5. 主机位中段水洼选区 x1350–1498、y633–720 的亮度第 98 百分位仍约 153，第 90 百分位从约 132 到 127。水洼的最亮部分保留，中亮过渡收淡。目标图在同区的第 98 百分位约 176，右下水洼的亮度差更大。
+6. 用 W 和 S 沿右侧浅水慢滚约 3.81 m，160 次地面检测全部命中，球心距地 25.0–26.3 cm。出生点到林径的 251 个位置和接触采样与上版逐项一致。两段录像分别解码核对 160 帧、251 帧。Windows 包独立启动后直接进入庭院。
