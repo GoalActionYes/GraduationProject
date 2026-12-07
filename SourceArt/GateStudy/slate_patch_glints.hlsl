@@ -40,7 +40,7 @@ float connectedWet = filmNear * joinedFilm * slabEdge * sqrt(sheet)
 pooledSpark *= 1. - continuity * filmNear * (.09 + .40 * chip);
 pooledSpark += float3(.93, .91, .85) * (connectedWet * continuity * 3.25);
 // Break the narrow reflected opening into sub-centimetre facets on the wet stone.
-float fineSheen = saturate(SlateFineSheen);
+float fineSheen = clamp(SlateFineSheen, 0., 2.);
 float2 micro = float2(P.x*.87+P.y*.49, P.y*.87-P.x*.49);
 float speckle = .5 + .28*sin(micro.x*6.7+sin(micro.y*8.2))
                     + .22*cos(micro.y*7.1+micro.x*3.8);
@@ -50,6 +50,6 @@ float narrowOpening = exp(-pow((filmCross - 7.*sin(P.x*.027)) / 26., 2.));
 float thinFilm = smoothstep(1450., 1555., P.x);
 float fineFilm = filmNear * thinFilm * narrowOpening * slabEdge * sheet * lerp(.22,1.,Wet);
 float grainSheen = lerp(.38, 1.35, speckle) * lerp(.31, 1., coverage);
-pooledSpark *= 1. - fineSheen * filmNear * narrowOpening * (.16 + .49 * chip);
+pooledSpark *= 1. - saturate(fineSheen) * filmNear * narrowOpening * (.16 + .49 * chip);
 pooledSpark += float3(.94,.92,.86) * (fineSheen * fineFilm * grainSheen * 8.3);
 rainStrip = lerp(rainStrip,.48*rainStrip+pooledSpark,saturate(SlatePatchGlints));

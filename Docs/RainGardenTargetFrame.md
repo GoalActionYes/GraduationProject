@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateFineSheenUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateForegroundAlbedoUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1149,3 +1149,12 @@
 2. 在 M_WornSlateRain 的 Emissive 上游，找到从 float slabTone 到 float branchOcclusion 之间的 Custom 代码，换入[湿石片段](../SourceArt/GateStudy/slate_patch_glints.hlsl)。把默认值为 0 的标量参数 SlateFineSheen 接入同名输入。用约厘米级的世界坐标细颗粒调制反光，按像素覆盖衰减细节，结合现有湿度、板缝遮罩与观察角度。MI_WornSlateRain 选 0.69。更新环境和两处浅水反射。
 3. 同机位 x845–1198、y760–1068 球前选区的亮度第 90 百分位从约 121 到 134，AI 目标约 138。球左选区在取整后数值一致。球前反光比上版连贯，典型中间亮度仍比目标高，最亮的反光又低于目标。目标图的亮暗反差还需要从石材底色、粗糙度和反射一并调整。
 4. 用独立游戏的原跟随镜头在中线慢滚 3.84 m。160 个地面查询全部命中，球心位置和接触记录与横铺石板版逐项一致。录像解码核对 160 帧。
+
+## 联调球前石板底色与湿膜
+
+[目标与 UE 同机位对比](Evidence/RainGardenSlateForegroundAlbedoCompare.jpg) · [慢滚实录](Evidence/RainGardenSlateForegroundAlbedoRoll.mp4)
+
+1. 固定主机位、贴地低机位和东侧机位。底色单独压低时，球前最亮区域也变弱。第二轮保留原 Wet、石缝和球底遮罩，分开比较底色与湿膜强度的三组组合。
+2. 在 M_WornSlateRain 的原 Base Color 输出后加入 [SlateForegroundDensity 节点](../SourceArt/GateStudy/slate_foreground_albedo.hlsl)，接入其原颜色、世界位置以及默认值为 0 的同名标量。压暗在世界 X=16.40–18.35 m 渐退。更新[原湿膜片段](../SourceArt/GateStudy/slate_patch_glints.hlsl)，把 SlateFineSheen 的反光强度范围扩到 2，原碎高光的衰减仍限制在 0–1。实例取 SlateForegroundDensity 1.0 和 SlateFineSheen 1.55。更新环境与两处平面倒影。
+3. 1920 × 1080 同机位 x845–1198、y760–1068 的选区，中位亮度从约 106 到 93，参考约 88。第 90 百分位从约 134 到 140，参考约 138。第 98 百分位约 162，参考约 184。亮暗分开后，石板起伏和接触暗部更好辨认。最亮的反光仍偏弱，画面右侧水面的形状和倒影仍有差距。
+4. 原跟随镜头中线慢滚约 3.85 m，160 次地面查询全部命中，球心到碰撞面为约 25.0–25.8 cm。与上版同输入脚本相比，采样最大横向差约 7.13 cm，纵向差约 1.81 cm。视频解码核对 160 帧。
