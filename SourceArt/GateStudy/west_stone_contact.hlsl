@@ -1,0 +1,14 @@
+float2 uv = (P.xy - float2(1380., -456.)) / float2(1100., 330.);
+float2 bound = smoothstep(0., .016, uv) * (1. - smoothstep(.984, 1., uv));
+float3 profile = Texture2DSample(WestContactMask, WestContactMaskSampler, uv).rgb;
+float aboveGround = max(P.z, 0.);
+float grownFoot = 1. - smoothstep(2., 23., aboveGround);
+float wetFace = 1. - smoothstep(8., 40., aboveGround);
+float amount = saturate(WestStoneContact) * bound.x * bound.y;
+float mineral = smoothstep(.16, .74, profile.b);
+float damp = amount * wetFace * smoothstep(.025, .55, profile.g);
+float growth = smoothstep(.10, .63, profile.r + .20 * profile.g);
+float moss = amount * grownFoot * growth * lerp(.46, .98, mineral);
+float3 olive = lerp(float3(.059, .061, .028), float3(.151, .142, .065), mineral);
+float3 weathered = Base * lerp(float3(1.,1.,1.), float3(.89,.84,.65), damp);
+return lerp(weathered, olive, moss);

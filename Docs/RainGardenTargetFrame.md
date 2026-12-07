@@ -1,10 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenTroughUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenContactUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenTroughReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenTroughCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenTroughReview/RainGardenTroughRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenTroughReview/RainGardenTroughSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenContactReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenContactCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenContactReview/RainGardenContactRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenContactReview/RainGardenContactSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -1445,3 +1445,12 @@
 2. 在主机位、左侧近看、低视点和绕到后方四处，对比原样、轻度和重度。采用轻度。分别替换 `Dressed stone trough with seated coping`、`Fractured slate resting against the west trough` 和 `Knapped chips under the west slate` 的静态网格。沿用原位置、材质和独立碰撞，再烘焙反射。
 3. 三个正式 GLB 重跑后逐字节一致。存盘后的主机位和球位与基线一致。较明显的改善在反向近看时，能读到石片在下方支撑。与目标比，正面能看见的断面仍偏小，槽脚的色差和苔痕仍较弱。
 4. Windows 包独立启动加载目标地图。过门全程和慢滚重录分别解码 251 帧和 160 帧，路线和接地采样逐项匹配上一版。
+
+## 西侧石材共用一张潮痕遮罩
+
+[目标、存盘前后和三个近看机位](Evidence/RainGardenContactCompare.jpg)
+
+1. 从已经摆好的 `CourtyardWestMossColonies.glb` 俯视烘出分布。R 通道表示靠近实体苔藓的区域，G 通道扩到周围湿石，B 通道取现有苔石扫描图的明度。在 [生成脚本](../SourceArt/GateStudy/courtyard_west_contact_mask.py) 保留实际摆放原点 X=15.50 m，输出范围 X=13.80–24.80 m、Y=−4.56–−1.26 m。
+2. 导入 `T_CourtyardWestContactMask`，关闭 sRGB，使用 Masks 与 Clamp。将[石材接触节点](../SourceArt/GateStudy/west_stone_contact.hlsl)接入前景石板、花槽、断石和左墙露石材质的 Base Color，用同一个世界 XY 采样。苔色和潮痕分别随世界 Z 衰减。以此保留原石材明暗变化，让花槽下部和紧邻的铺地能接到同一处潮湿位置。
+3. 比较原样、0.68 和 1.0。保留 1.0，作用范围由遮罩和离地高度限制。改动在低位和反向看更清楚。主机位仍能看见部分规则的槽脚线条，目标图里的苔色团块更密。保留原几何、碰撞和灯光，再刷新环境与浅水反射。
+4. 重新生成遮罩与导入纹理的源 PNG 逐字节一致。同机位前后拍摄使用相同相机和球位。Windows 包独立启动进入目标地图，过门全程及慢滚分别解码 251 帧和 160 帧，路径和接地记录与上一版匹配。
