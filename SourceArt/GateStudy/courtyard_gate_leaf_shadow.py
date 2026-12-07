@@ -1,4 +1,5 @@
 """Bake penumbra on the courtyard stone from the modelled gate-side bamboo."""
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 BOUNDS = (17.4, 27.4, -2.55, 2.55)
 RESOLUTION = (1024, 512)
 SURFACE_Z = .025
+GATE_WIDTH_SCALE = 1.42
 # Match the positions, aims and aperture sizes in L_RainGardenTarget.
 SOURCES = (
     ((30.90, .77, 2.43), (19.60, 1.25, 0.), (1.20, .62)),
@@ -33,10 +35,10 @@ def points_on_ground(vertices, light):
     return (hit - offset) * np.array(RESOLUTION) / span
 
 
-def foliage_meshes():
+def foliage_meshes(gate_width_scale):
     for name, lateral_scale in FOLIAGE:
         pos, faces, _, _ = read_surface(ROOT / (name + ".glb"))
-        pos = pos[:, [0, 2, 1]] * (1., lateral_scale, 1.) + (27., 0., 0.)
+        pos = pos[:, [0, 2, 1]] * (1., lateral_scale * gate_width_scale, 1.) + (27., 0., 0.)
         yield pos, faces
 
 
@@ -91,8 +93,8 @@ def oblique_canopy(meshes):
     return np.asarray(image.filter(ImageFilter.GaussianBlur(2.45)))
 
 
-def build():
-    meshes = tuple(foliage_meshes())
+def build(gate_width_scale=GATE_WIDTH_SCALE):
+    meshes = tuple(foliage_meshes(gate_width_scale))
     primary, secondary = (
         shadow_from_source(origin, aim, dimensions, meshes)
         for origin, aim, dimensions in SOURCES
@@ -102,4 +104,9 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gate-width-scale", type=float, default=GATE_WIDTH_SCALE)
+    args = parser.parse_args()
+    if not np.isfinite(args.gate_width_scale) or args.gate_width_scale <= 0.:
+        parser.error("--gate-width-scale must be positive and finite")
+    build(args.gate_width_scale)

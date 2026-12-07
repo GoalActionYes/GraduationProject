@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWaterCoreUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandLayersUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1206,3 +1206,13 @@
 2. 打开 `MI_ApronReflectionView`。把 `RunoffEdgeCoverage` 调到 1.18，`ApronSurfaceBreakup` 调到 0.26，`ApronCapturedSkylight` 调到 12.045，`ApronFilmEdgeLight` 调到 2.494，`ApronPlanarMip` 调到 0。材质以水深限制反射覆盖，减弱池心的噪声切分，并让亮天与薄水边缘各自使用原有权重。场景模型和光源没有变动，沿用现有反射捕捉。
 3. 同机位的中段水洼选区 x1350–1498、y633–720，亮度第 98 百分位约从 144 到 156，目标约 176。该区域的中位亮度约从 83 到 81。三机位里能同时辨认较亮的天空反射与被它衬出的枝叶。右下最近的水面选区，第 98 百分位仍约 89，目标约 136。中段和最近的反差仍有不同，需要按反射来源分别判断。
 4. 用原跟随镜头以 W 和 S 慢滚 3.50 m，160 次地面查询全部命中，球心到地面的距离为 25.0–25.8 cm，录像解码核对 160 帧。另从出生点越过月门至世界 X≈51.80 m，251 次地面查询的位置和距离与上一版逐项一致。Windows 包直接加载庭院地图。
+
+## 拉开月门内的竹林与远树层次
+
+[AI 目标、UE 同机位和门内外连续路线](Evidence/RainGardenWoodlandLayersCompare.jpg)
+
+1. 锁定庭院、门槛、林径三个视角。逐组比较门边竹和后段枝冠的横向间距。门洞左缘的亮斜竹移开后，能透出背后的直立树干。门槛处也能看见更多石路与林地的交界。
+2. 在世界大纲同时调整 `Gate bamboo culms`、`Gate bamboo leaf sprays`、`Gate light bamboo twigs`、`Gate light sparse leaf sprays`。以 Y=0 为基线，将四个演员的 Y 缩放各乘 1.42。成对改枝干和叶片以保留贴合。`Glade forked trunks`、`Glade rear canopy` 和 `Glade low green understory` 的 Y 缩放各乘 1.16。七个演员原点都在 Y=0，无需平移。
+3. 运行[竹影烘焙脚本](../SourceArt/GateStudy/courtyard_gate_leaf_shadow.py)的 `--gate-width-scale 1.42`，重导入 `T_CourtyardGateLeafShadow`，关闭 sRGB，使用 Masks 压缩和 Clamp 寻址。随后更新场景立方体捕捉和两张浅水镜像，让地面影子与倒影对应新竹位。
+4. 同机位的门洞左缘选区 x842–904、y260–363 中，第 98 百分位亮度由约 208 降到 179，目标约 175。门洞中央远树中位亮度维持约 110，目标约 116。局部亮叶减少，目标里的连续天光和远处逐层变淡的树干仍有差距。
+5. 首次终审截图发现球在拍摄前移位，旧记录仍写入预设坐标。拍摄工具现固定独立审片进程里的球，截图时校验实测坐标，复拍后再做对照。普通试玩从出生点越过月门到世界 X≈51.80 m，251 个球心和地面检测样本与上一版逐项一致。实录解码核对 251 帧，Windows 包独立启动后直接加载庭院地图。

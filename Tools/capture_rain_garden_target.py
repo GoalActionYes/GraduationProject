@@ -21,7 +21,8 @@ class ReviewCapture:
         self.deadline = time.monotonic() + 90
         self.frame = 0
         self.world = self.controller = None
-        self.camera = None
+        self.camera = self.pawn = None
+        self.captured_ball_position = None
         self.handle = ue.register_slate_post_tick_callback(self.tick)
 
     def set_pose(self):
@@ -37,12 +38,14 @@ class ReviewCapture:
         lens = review.get_component_by_class(ue.CameraComponent)
         self.camera = pawn.get_component_by_class(ue.CameraComponent)
         body = pawn.get_component_by_class(ue.StaticMeshComponent)
+        self.pawn = pawn
         self.controller.set_ignore_move_input(True)
         self.controller.set_ignore_look_input(True)
-        pawn.set_actor_location(ue.Vector(*self.ball_position), False, True)
-        pawn.set_actor_rotation(ue.Rotator(0., 15., 0.), True)
         body.set_physics_linear_velocity(ue.Vector())
         body.set_physics_angular_velocity_in_radians(ue.Vector())
+        body.set_simulate_physics(False)
+        pawn.set_actor_location(ue.Vector(*self.ball_position), False, True)
+        pawn.set_actor_rotation(ue.Rotator(0., 15., 0.), True)
         self.camera.set_absolute(True, True, True)
         self.camera.set_field_of_view(lens.field_of_view)
         self.camera.set_world_location_and_rotation(
@@ -61,6 +64,9 @@ class ReviewCapture:
                 return
             self.frame += 1
             if self.frame == 120:
+                self.captured_ball_position = tuple(round(v, 3) for v in self.pawn.get_actor_location().to_tuple())
+                if self.captured_ball_position != self.ball_position:
+                    raise RuntimeError(f'The review pawn moved before capture: {self.captured_ball_position}')
                 self.command(f'Shot filename="{self.screenshot.as_posix()}" -nosuffix')
             if self.frame <= 120 or not self.screenshot.exists():
                 return
@@ -79,7 +85,7 @@ class ReviewCapture:
                 'camera_location_cm': self.camera.get_world_location().to_tuple(),
                 'camera_rotation_deg': self.camera.get_world_rotation().to_tuple(),
                 'fov_deg': self.camera.field_of_view,
-                'ball_position_cm': self.ball_position,
+                'ball_position_cm': self.captured_ball_position,
                 'size': [width, height],
             }, indent=2), encoding='utf-8')
             self.finish()
