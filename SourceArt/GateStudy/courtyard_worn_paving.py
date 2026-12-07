@@ -79,11 +79,30 @@ def course_scale(distance):
     return float(smooth((23.25-distance)/7.30))
 
 
+def staggered_edge(x, edge, left, previous, strength):
+    """Move a dry-lane joint away from the joints in the preceding course."""
+    weight = strength * smooth((x-12.8)/.86) * (1.-smooth((x-18.5)/3.0))
+    weight *= smooth((edge+2.8)/.75) * (1.-smooth((edge-.83)/.65))
+    if weight <= 0. or not previous:
+        return edge
+
+    def separation(point):
+        return min(abs(point-other) for other in previous)
+
+    if separation(edge) >= .27:
+        return edge
+    candidates = (edge + weight*offset for offset in (0., -.19, .19, -.36, .36, -.43, .43))
+    feasible = (point for point in candidates if point-left >= .32)
+    return max(feasible, key=lambda point: (min(.29, separation(point)), -abs(point-edge)), default=edge)
+
+
 def stones(grade, *, name="CourtyardWornPaving", start=START, end=END,
-           inside=-HALF_WIDTH, outside=lambda x: HALF_WIDTH, seed=512614, course_depth=None):
+           inside=-HALF_WIDTH, outside=lambda x: HALF_WIDTH, seed=512614, course_depth=None,
+           joint_stagger=0.):
     rng = Random(seed)
     vertices, triangles, uv, colors = [], [], [], []
     row = start
+    previous_joints = ()
     while row < end-.002:
         scale = course_scale(row)
         depth = rng.uniform(.41+.26*scale,.68+.34*scale)
@@ -94,10 +113,17 @@ def stones(grade, *, name="CourtyardWornPaving", start=START, end=END,
             depth = end-row
         row_right = outside(row+depth*.5)
         left = inside
+        adjusted_left = inside
+        row_joints = []
         while left < row_right-.002:
             width = min(rng.uniform(.46+.33*scale,1.14+.44*scale), row_right-left)
             if row_right-left-width < .24:
                 width = row_right-left
+            right = left+width
+            adjusted_right = right
+            if joint_stagger and right < row_right-.002:
+                adjusted_right = staggered_edge(row+depth*.5, right, adjusted_left, previous_joints, joint_stagger)
+                row_joints.append(adjusted_right)
             longitudinal_gap = rng.uniform(.0025,.005)
             lateral_gap = rng.uniform(.003,.006)
             worn = rng.uniform(.006,.020)
@@ -117,6 +143,8 @@ def stones(grade, *, name="CourtyardWornPaving", start=START, end=END,
                     corner = max(0.,1-min(s,1-s)*depth/.13)*max(0.,1-min(t,1-t)*width/.12)
                     x += (1-2*s)*(corner*worn*.62*(1.-.60*close)-longitudinal_gap*.48*close)
                     y += (1-2*t)*(corner*worn*(1.-.60*close)-lateral_gap*.48*close)
+                    if joint_stagger:
+                        y += (1-t)*(adjusted_left-left) + t*(adjusted_right-right)
                     x,y = outline(x,y)
                     x = min(end-.001,max(start+.001,x))
                     y = min(row_right,max(inside,y))
@@ -151,7 +179,9 @@ def stones(grade, *, name="CourtyardWornPaving", start=START, end=END,
                 following = (i+1)%len(perimeter)
                 b = perimeter[following]
                 triangles.extend(((a,bottom+i,bottom+following),(a,bottom+following,b)))
-            left += width
+            left = right
+            adjusted_left = adjusted_right
+        previous_joints = row_joints
         row += depth
     mesh(name,vertices,triangles,uv,colors)
 

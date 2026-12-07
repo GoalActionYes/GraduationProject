@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWestReturnUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenStaggeredFlagsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1236,3 +1236,13 @@
 3. 将 `Glade rear skylight` 强度设为约 2243.73，`Distant woodland air` 的 Fog Emissive 设为线性 RGB (1.7899, 1.9474, 2.0906)。`MI_WoodlandSkyClouds` 的 `CourtyardCloudValue` 取 1.824。统一更新环境立方体和两张浅水镜像。
 4. 主机位球左侧 x585–792、y889–1044 的中位亮度约从 63 到 76，目标约 74。中央湿石亮度第 98 百分位约从 167 到 168，目标约 185。门后林缘中位亮度约从 110 到 114，目标约 116。月洞门上半部的天空与高枝选区中位亮度约为 145，目标约 167，天空形状与高亮的差距仍可辨。
 5. 用正常跟随镜头慢滚 3.50 m，160 次地面检测全部命中，球心距地 25.0–25.8 cm。从出生点过月门到林径，251 个球心位置和地面样本与上一版逐项一致。两段录像分别解码核对 160 帧、251 帧。Windows 包独立启动后直接进入庭院。
+
+## 错开球前几排石板的纵缝
+
+[AI 目标、同机位前后和贴水视角](Evidence/RainGardenStaggeredFlagsCompare.jpg)
+
+1. 主机位往球前看，几排石板的纵缝原先几乎沿湿光连成一线。对照目标后建立两档横向错缝，在庭院、贴水侧和门槛视角下检查接缝与水边。选位移较明显的一档，保留原横铺的行距和地形采样。
+2. 运行[横铺生成脚本](../SourceArt/GateStudy/courtyard_crosslaid_flags.py)的 `--staggered`，生成石板、水面和湿度遮罩。每排利用上一排的缝位调整当前纵缝，优先把相距不足约 27 cm 的缝错开。受影响区域在石路横向两侧及接近月门前逐步退出。选定版的近段石板横宽中位数约 1.18 m，最窄约 0.45 m，网格顶点和三角面数量与原版相同。
+3. 在 UE 替换 `Worn slate flags from entry to moon gate` 和 `Still rain on right side of gate apron` 的网格。给 `M_WornSlateRain` 的 `World-space damp stone around the actual runnel mesh` 输入新遮罩，关闭 sRGB 并使用 Masks 压缩。重新按石面高度裁出的水面约为 3.302 m²，改前约 3.300 m²。沿用石板和水面的材质与无碰撞设置，更新立方体捕捉和两张浅水镜像。
+4. 关闭错缝参数后重建的基准 GLB 与原版哈希一致。启用后，主机位球前的纵缝在不同石板行错开，视线沿横缝移过去时更接近目标。参考里的板口更破碎，湿石亮斑也更不均匀，留待后续核对。
+5. 原跟随镜头慢滚 3.50 m，160 次地面检测全部命中。普通试玩从庭院经月门到林径，251 个球心位置和地面样本与上一版逐项一致。两段录像分别解码核对 160 帧、251 帧。Windows 包独立启动后直接进入庭院。
