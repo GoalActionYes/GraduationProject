@@ -1,10 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenChippedUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSkyBreakUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenChippedReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenChippedCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenChippedReview/RainGardenChippedRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenChippedReview/RainGardenChippedSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenSkyBreakReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenSkyBreakCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenSkyBreakReview/RainGardenSkyBreakRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenSkyBreakReview/RainGardenSkyBreakSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -12,7 +12,9 @@
 
 ### 整体判断
 
-当前可玩整景覆盖近处瓷球与湿石、中段花槽和月门、门后的分层竹林与林径。左墙的灰泥断面和砌体已能从主机位辨认，右下长水洼已按石板起伏分开。主机位可读出球、门和远处小径。与目标同屏比较，门洞中最高的天光和右侧浅水亮底仍偏弱，近景的石缝、断石和苔痕也比参考规整。总评时可先看一张整图，再看跟随镜头从庭院进林的亮度过渡。[当前实拍与目标](Evidence/RainGardenWholeFrameCompare.jpg)
+当前可玩整景覆盖近处瓷球与湿石、中段花槽和月门、门后的分层竹林与林径。左墙的灰泥断面和砌体已能从主机位辨认，右下长水洼已按石板起伏分开。主机位可读出球、门和远处小径。与目标同屏比较，门洞中最高的天光和右侧浅水亮底仍偏弱，近景的石缝、断石和苔痕也比参考规整。总评时可先看一张整图，再看跟随镜头从庭院进林的亮度过渡。[当前实拍与目标](Evidence/RainGardenSkyBreakCompare.jpg)
+
+复做这段雨庭时，先用可玩的单层道路和月门定相机，再逐步加入真实尺度的石板、树干与叶冠、主光、湿润材质和局部水面。固定主机位和球位、自动录同一段慢滚，以及由同一份石板高程派生水面和湿边贴图，可以节省重复检查时间。选择最终强度时仍要实际看两张图和一次穿门过程。想调得更粗糙时，先判断要改变的是材质反光还是板沿形状。想让远处更亮时，先在引擎中检查挡光的枝叶，再试局部天空和雾。[石板几何对照](Evidence/RainGardenChippedCompare.jpg) · [门洞透光对照](Evidence/RainGardenSkyBreakCompare.jpg)
 
 ### 资产与技术路径
 
@@ -1395,3 +1397,12 @@
 3. 将新石板和 Shore 网格分别交给 `Worn slate flags from entry to moon gate` 和 `Still rain on right side of gate apron`。沿用两者已有的材质实例和独立路面碰撞。在 `M_WornSlateRain` 的湿边遮罩节点换成 `T_CourtyardChippedApronDampMask`，关闭 sRGB，使用 Masks 与 Clamp。刷新立方体和平面倒影。
 4. 存盘主机位近洼选区的第 98 百分位亮度由 56 到 79，目标约 95。亮斑更清楚，选区的中位亮度仍为 37，靠外侧的灰暗面积还较大。整块右侧选区的第 98 百分位由约 140 到 138，改善集中在最近的浅洼。
 5. 对照旧网格检查地面投影，24,514 个有投影面积的三角面均保留原朝向。重新录制过门全程和慢滚，两段视频分别核对解码 251 帧和 160 帧，路径及地面采样与上一版完全一致。Windows 包独立加载目标关卡，退出码 0。
+
+## 月门后竹冠间的低空透光
+
+[目标、UE 同机位前后和三处门内机位](Evidence/RainGardenSkyBreakCompare.jpg)
+
+1. 用庭院主机位、门槛、林径和穿门后右望四个方向比较。第一轮尝试在提亮天空的同时将远雾后移 165 cm、消光乘 0.80。门洞中段亮度中位值约由 113 降至 100，放弃该处理，保留原雾。庭院全局曝光、实体灯和树冠网格沿用基线。
+2. 在 `M_CourtyardOvercastSky` 的 Emissive Custom 中，将原输出赋给 `courtyardSky`，在后面接[低空透光](../SourceArt/GateStudy/woodland_sky_break.hlsl)。按朝林地方向和低仰角限制亮面，用原云层的密度打散其边界。天空亮面仍被实际树冠遮挡。分别观察 0、8.5、15 三档。在 `MI_WoodlandSkyClouds` 将 `WoodlandSkyBreak` 设为 15，保存后重烘焙环境与浅水反射。
+3. 以相同机位和球位重拍存盘地图。门洞顶部选区的亮度第 98 百分位由约 197 到 212，目标约 238。中段树群的中位亮度维持约 113。增强主要集中在视线穿过枝叶能看到天空的区域。目标图里的林冠更高、通光范围更宽，当前场景的中低层叶片仍偏密。
+4. 新 Windows 包独立启动进入目标地图，退出码 0。从存盘地图重录的过门全程和慢滚分别通过 251 帧和 160 帧的解码检查，路径与接地样本同上版。
