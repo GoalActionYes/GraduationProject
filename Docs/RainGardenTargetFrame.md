@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenForecourtStoneUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronRipplesUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1332,3 +1332,13 @@
 3. 花槽实例的 `StoneMicrograin` 设为 1.22，断石和支撑碎块共用的实例设为 1.05。各自原有的 `CourtyardFootMoss` 乘 1.14，苔色仍沿原有槽脚遮罩衰减。更新环境与两种水面反射后按相同机位复拍。
 4. 在 1920 × 1080 图上，花槽选区 x165–297、y580–658 的横向亮度二阶差分平均值约从 4.40 到 6.71，中位亮度约从 69 到 70。断石选区的同一指标约从 4.77 到 6.09。细颗粒更明显，槽身依然比参考平整，槽脚薄苔在远处仍不够连续，断石边线也比参考圆钝。
 5. 新 Windows 包独立启动加载庭院地图。全程 251 个采样、贴左 78 个地面采样和 11 条横向射线结果与上版逐项一致。两段视频分别解码核对 251 帧和 78 帧。[试玩包](../Saved/GardenBuild/RainGardenForecourtStoneReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenForecourtStoneReview/RainGardenForecourtStoneRoute.mp4) · [贴左实录](../Saved/GardenBuild/RainGardenForecourtStoneReview/RainGardenForecourtStoneLeftRolling.mp4)
+
+## 用小幅波纹打散右侧浅水里的直线倒影
+
+[AI 目标、同机位 UE 前后与浅水放大](Evidence/RainGardenApronRipplesCompare.jpg)
+
+1. 比较庭院主机位、右侧贴水机位和横移机位。参考中近水的枝影随细波局部错开，反射的亮天和暗枝仍有清楚的界线。旧版右侧有竹影，但线条过直，暗岸和亮底有时混成一条灰蓝色带。
+2. 在 `M_ApronReflectionView` 的镜像投影 Custom 中，在采样立方体之前加入[波纹坡度](../SourceArt/GateStudy/apron_reflection_ripples.hlsl)。将 `slope` 同时用于立方体反射方向和两张平面捕捉的 UV。主捕捉的偏移为 `float2(.78*slope.y + .22*slope.x, .48*slope.x)`；侧捕捉的水平分量取 `slope` 与相机右向量的点积。深度和岸线距离限制波纹范围，屏幕导数让远处的高频波纹淡出。
+3. 在同一节点返回反射颜色前加入[枝影与亮底的对比](../SourceArt/GateStudy/apron_reflected_canopy_range.hlsl)。用清晰捕捉和局部模糊捕捉区分亮天与暗枝，再以岸线距离限制对比。正式实例 `MI_ApronReflectionView` 中 `ApronRippleAmplitude` 为 0.0025，`ApronCanopyRange` 为 0.87。现有平面图、反射立方体和池面网格继续使用。
+4. 添加未连接的 Custom 输入时出现临时缺针警告。两条输入连好并保存后，另起游戏进程实拍，日志中没有材料编译失败。前后审片参数一致。中段水洼的第 98 百分位亮度约从 168 到 175，目标约 178。最近长水洼约从 106 到 108，目标约 125。贴水和横移仍能辨认竹影；最近水洼的宽灰带与目标的破碎亮面依然有差距。
+5. 新版 Windows 包独立启动并加载庭院地图。全程 251 个采样和贴右慢滚 160 个采样与上次对应的记录一致。两段视频按对应帧数解码核对。慢滚时球影和水面的反光各自可见。[试玩包](../Saved/GardenBuild/RainGardenApronRippleReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenApronRippleReview/RainGardenApronRippleRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenApronRippleReview/RainGardenApronRippleSlow.mp4)
