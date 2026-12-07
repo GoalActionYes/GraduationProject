@@ -1,10 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWholeFrameUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFinishUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenWholeFrameReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenWholeFrameCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenWholeFrameReview/RainGardenWholeFrameRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenWholeFrameReview/RainGardenWholeFrameSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenFinishReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenFinishCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenFinishReview/RainGardenFinishRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenFinishReview/RainGardenFinishSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -25,16 +25,22 @@
 
 本机已复验 Windows 包可以脱离编辑器启动，直接加载 `L_RainGardenTarget`，进程以退出码 0 结束。现有实录覆盖出生、月门和林径，路线有 251 个地面命中样本，右侧慢滚有 160 个地面命中样本。固定审片可重复使用实测机位和球位。这些证据支持继续用现有工程做整景收敛。目标天光与水面形状能否同时达到，仍需在 UE 做一次联动试验；Fab 或 Tripo 的新资产也须在实际导入后判断。[本机基线包](../Saved/GardenBuild/RainGardenShoreTransmissionReview/Playable/Windows/TouchAndTrigger.exe) · [实录与采样说明](#用岸线距离把浅水接到湿石上)
 
-### 一轮整景的时间与交付
+### 整景收尾计划
 
-| 时间上限 | 要拿出的结果 | 失败时的下一步 |
+基线为 `84646c1`。从 [同机位对照](Evidence/RainGardenWholeFrameCompare.jpg) 判断，当前庭院的近、中、远景已接通。最明显的差距是月门内远处天光偏灰、门前右侧水面反射亮底偏弱、球前石板起伏偏平。这三项按依赖顺序解决。先确定门外能照进来多少光，再决定水能反出多少，最后根据定下的受光判断石材变化。新素材和局部纹理样稿都要在这套照明下证明有价值。
+
+开工依据来自上一轮联调。主机位门洞高亮约从 168 升到 174，右侧湿石第 98 百分位约从 110 升到 117，且两段随球相机实录均通过复核。相同选区的目标读数约为 226 和 154。这个结果证明当前工程里的布光和反射可继续调整，目标亮度差能否在保留游戏辨识度时收敛仍需验证。本次也重新独立启动了基线包，确认加载目标地图并以退出码 0 结束。[整帧联调记录](#整帧统一墙面湿石与林径的光色) · [启动日志](../Saved/GardenBuild/RainGardenWholeFrameReview/PlanBaselineReplay.log)
+
+| 时间 | 要得到的证据 | 遇到阻碍时怎么收工 |
 | --- | --- | --- |
-| 前 45 分钟 | 保存可玩基线、同机位截图和三处游戏视角。用现有资产试一次门外光、门后轮廓和积水反射联动，拿图确认主要差距可推进。 | 先识别起因在遮挡、光源还是反射捕捉。保留可玩基线，选择能通过移动镜头验证的方案。 |
-| 到第 3 小时 | 给出结构、远景、照明一起成立的整图，以及门前到林径的连续画面。 | 已验证的部分合并出整图。卡住的外部资产或局部装饰退出本轮。 |
-| 到第 5 小时 | 定一套照明和材质，统一烘焙倒影，做主机位、贴地慢滚及穿门检查。 | 如果固定帧更像、正常镜头更难看清球或路线，回滚该组调整，保留可玩性更好的版本。 |
-| 到第 6 小时 | 交同版本 Windows 包、目标与同机位前后图、慢滚和全段实录。记录资产来源、位置、材质或光源参数、保留原因及复做步骤。 | 交当前可玩的整版与明确的剩余差距。由制作人根据三处实机画面判断是否值得再开一轮。 |
+| 0–45 分钟 | 复跑基线，固定审片相机、球位和曝光。只动门外来光与主要遮挡，做一组同机位开关对照。同步看右侧水面和穿门画面，判断是否有可能同时得到明亮门洞、可读的林径和合理的倒影。 | 找到主因。遮挡导致的暗部先调轮廓。倒影失真先验证重烘焙。若来光加强导致林径或球难读，恢复基线并记录证据。 |
+| 45 分钟–2 小时 | 把通过的门外光和浅水反射合进整图，顺序为灯光、立方体、局部水面。主机位看门和地面的亮部层级，正常镜头看水边横移，穿门看远近层次是否连续。第 2 小时给制作人一张整图和一段跟随镜头。 | 每个问题最多对照两种处理。测试后仍不能同时改善固定帧和移动镜头时，保留表现较好的可玩版本，交整图和差距。 |
+| 2–4 小时 | 在定下的亮度下比较现有铺地与局部石板起伏样稿。看缝边、石面、水边能否读成同一层铺装。慢滚时能辨认球面转动和落地，侧移时石板和水的边界保持连贯。 | 若只是放大后才成立，或抢走球到月门的视线，用原石材收工。只有实拍确认是几何轮廓问题时才改网格。 |
+| 4–6 小时 | 冻结场景，出同版本目标与 UE 前后对照、全程和慢滚实录、Windows 包。独立启动包，检查从庭院滚到林径及复位。记录资产来源、参数、操作步骤和失败方案的截图。 | 优先交可玩的整景、实拍对照和剩余差距。第 6 小时交总评，由制作人决定是否继续。 |
 
-美术验收看片和移动视角，判断球、湿石、浅水、月门和林径的画面关系。流程验收从可执行文件开始，走完路线并检查球体接地和通行。两个结果随同一份地图交总评。每次关键调整记录假设、改动项和对照证据，未过检查的局部改动回到已验证版本。
+美术评审用同机位和移动镜头判断光线、材质和空间是否可信。流程评审从 Windows 包启动，检查接地、通路和复位。制作人审的是目标与整景相似度，以及是否值得追加预算。每一步汇报带一份实拍证据和下一步决定。虫群、电荷和传送仍按 [游戏交付计划](Progress.md) 做各自原型与路线验收。
+
+前一轮的提交记录密集地交替修改反射、墙面、铺地及远景光。多次独立取证有助于定位，但整景本来共享同一套照明和倒影依赖，逐项定稿带来重复截图、烘焙和验收。已有记录能还原改动次序，无法精确区分投入和等待时长。后续只在整景关键节点汇合、重烘焙和打包。
 
 | 目标里的关系 | 当前场景实现 | 美术评审 |
 | --- | --- | --- |
@@ -1361,3 +1367,12 @@
 1. 保持曝光和相机，分别对照基线、仅改白平衡倾向、两档联调。选中间档。在 `Court exposure` 的 `Color Gain` 将 RGB 调至 (1.05074, 1.02408, 0.98716)，全局分量保持 1。将 `Diffuse return above the courtyard approach flags` 从 850 降至 620.5，`Low window return along the east wet flags` 从 420 调至 537.6，`Glade rear skylight` 从约 2804.66 调至 3169.27。更新环境和浅水反射。
 2. 原前景中段湿石选区的中位亮度约 88，改后约 85，目标约 82。左墙选区的蓝通道中位值由约 93 到 98，目标约 102。右侧湿石高亮第 98 百分位约从 110 到 117，目标约 154，区域中位亮度则从 58 降到约 55。门洞林径高亮约从 168 到 174，目标约 226。不同表面共用更一致的光色，两处高亮与目标仍有差距。
 3. Windows 包独立启动加载庭院地图。全程和右侧慢滚的采样与上版逐项相同，两段录像分别解码核对 251 帧与 160 帧。固定机位和跟随镜头均能辨认球、湿石和前进方向。
+
+## 先定门外来光，再刷新右侧浅水倒影
+
+[AI 目标、同机位前后和门内外试拍](Evidence/RainGardenFinishCompare.jpg)
+
+1. 在庭院主机位、右侧贴水、门槛和林径做基线、只改来光、来光加水材三组，共 12 张。相机、球位、曝光、石板和碰撞固定。只改来光时门洞已有改善，右侧水面的亮点基本维持原状。保留来光加水材的方案。
+2. 打开目标地图，在 `Glade rear skylight` 将强度由约 3169.27 乘 1.28 至约 4056.66。在 `Distant woodland air` 将 Fog Emissive 的 RGB 乘 1.08。打开 `MI_WoodlandSkyClouds`，`CourtyardCloudValue` 设为 3.50208，`CourtyardEastSky` 设为 1.386。近竹维持暗边，门洞远处从同一机位读得更清楚。
+3. 在 `MI_ApronReflectionView` 里将 `ApronPuddleAperture` 设为 34.51，`PlanarReflectionGain` 设为 42.24，`ApronHighlightCompression` 设为 0.0407。保存后按[立方体](../SourceArt/GateStudy/bake_reflection.py)、[平面倒影](../SourceArt/GateStudy/bake_apron_view.py)、[浅水的檐下立方体](../SourceArt/GateStudy/bake_apron_eave_cube.py)顺序重烘焙。固定机位下，右侧湿石亮度第 98 百分位从约 117 上升到 143，目标约 154。月门内林径高亮从约 174 到 186，目标约 226。近水的反射面积和石面起伏仍与目标有差距。
+4. 重新捕捉存盘地图的固定帧，确认相机与球位数据和基线一致。全程及慢滚在存盘地图中重录，路径和贴地采样逐项匹配基线，两段视频分别核对解码 251 帧和 160 帧。Windows 包独立启动加载目标地图，退出码为 0。[启动日志](../Saved/GardenBuild/RainGardenFinishReview/PackagedPlay.log)
