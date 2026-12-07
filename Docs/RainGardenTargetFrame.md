@@ -1,10 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenStoneUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenChippedUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenStoneReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenStoneCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenStoneReview/RainGardenStoneRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenStoneReview/RainGardenStoneSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenChippedReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenChippedCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenChippedReview/RainGardenChippedRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenChippedReview/RainGardenChippedSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -1385,3 +1385,13 @@
 2. 导入 `T_CourtyardSlateCleavage`，关闭 sRGB，使用 BC7 和 Linear Color。按世界 XY 每 65 cm 平铺。在 `M_WornSlateRain` 的 Base Color 和 Normal 前接对应的 [底色节点](../SourceArt/GateStudy/slate_cleavage_color.hlsl) 和 [法线节点](../SourceArt/GateStudy/slate_cleavage_normal.hlsl)。在湿膜高光混合前接 [掠射补光](../SourceArt/GateStudy/slate_cleavage_glints.hlsl)，用石板边缘、湿润程度和屏幕导数限制高光。三条支路按世界 X 从 1710 cm 到 2080 cm 渐隐。
 3. 第一轮加强法线使左前景亮度第 98 百分位由约 89 降至 85。第二轮降低法线幅度，改用同一张纹理调制局部湿光。比较 0、0.56、1.08，在 `MI_WornSlateRain` 保留 `SlateCleavage = 0.56`。高档在低机位显出较一致的斜纹。存盘对照中左前片高亮由约 88 升至 91，样区短尺度亮度变化由 7.17 升至 7.59，目标约为 113 和 12.66。效果主要在近景，参考中更明显的缺口与边缘起伏仍待通过石板轮廓解决。
 4. 保存实例后刷新反射，复用原石板网格和碰撞。水边几何和球体半径沿用基线。全程及慢滚复测分别解码 251 帧和 160 帧，与上一版的路径及接地记录逐项一致。普通跟随镜头里石面改善比贴地视角轻微，球的接触仍可辨认。Windows 包独立启动进入目标地图。使用同一源图重跑脚本，输出与导入 PNG 逐字节一致。
+
+## 石板破边与浅洼共用同一处高差
+
+[目标、存盘前后、低视点和贴水机位](Evidence/RainGardenChippedCompare.jpg)
+
+1. 从正式铺地 `CourtyardCrownedRainPockets.glb` 派生。在 [几何脚本](../SourceArt/GateStudy/courtyard_chipped_apron.py) 中，利用顶点色 B 识别板沿，沿相邻板面方向收进局部上缘并稍降高度，保留板沿下部。保留三角索引、UV 和顶点色。右侧三处低地只在 Y 大于 1.98 m 时下凹。
+2. 用同一份石板几何重裁水面，保留深度 Alpha，再打包岸线距离并重算周围湿石遮罩。默认版改变 1419 个石板顶点，位移最大约 2.85 cm。X 小于 17.2 m 的右侧水网格面积约由 0.81 增至 0.93 m²。更宽的试拍版约 1.02 m²，贴地时几个石缝显得过宽，正式版取默认值。
+3. 将新石板和 Shore 网格分别交给 `Worn slate flags from entry to moon gate` 和 `Still rain on right side of gate apron`。沿用两者已有的材质实例和独立路面碰撞。在 `M_WornSlateRain` 的湿边遮罩节点换成 `T_CourtyardChippedApronDampMask`，关闭 sRGB，使用 Masks 与 Clamp。刷新立方体和平面倒影。
+4. 存盘主机位近洼选区的第 98 百分位亮度由 56 到 79，目标约 95。亮斑更清楚，选区的中位亮度仍为 37，靠外侧的灰暗面积还较大。整块右侧选区的第 98 百分位由约 140 到 138，改善集中在最近的浅洼。
+5. 对照旧网格检查地面投影，24,514 个有投影面积的三角面均保留原朝向。重新录制过门全程和慢滚，两段视频分别核对解码 251 帧和 160 帧，路径及地面采样与上一版完全一致。Windows 包独立加载目标关卡，退出码 0。
