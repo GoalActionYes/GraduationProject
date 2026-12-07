@@ -1,8 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCrownedPocketsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWholeFrameUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
+
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenWholeFrameReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenWholeFrameCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenWholeFrameReview/RainGardenWholeFrameRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenWholeFrameReview/RainGardenWholeFrameSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -10,7 +12,7 @@
 
 ### 整体判断
 
-当前版已具备近景、中景和远景。与目标同屏比较，球、月门和远处小径这三处的构图关系接近。差距主要集中在三个相互影响的部分：墙脚构造和石材接缝是否可信，门外天光能否把视线从近景带进林径，湿石和浅水能否在同一光源下呈现不同的亮面。当前左侧花槽的板块感较重，右侧浅棕石块抢眼，门内看进去的竹层偏密，右下长水洼呈连续灰蓝带。先定墙脚、门口和林径的大形，再做全场受光，最后调水边和表面细节。[当前实拍与目标](Evidence/RainGardenShoreTransmissionCompare.jpg)
+当前可玩整景覆盖近处瓷球与湿石、中段花槽和月门、门后的分层竹林与林径。左墙的灰泥断面和砌体已能从主机位辨认，右下长水洼已按石板起伏分开。主机位可读出球、门和远处小径。与目标同屏比较，门洞中最高的天光和右侧浅水亮底仍偏弱，近景的石缝、断石和苔痕也比参考规整。总评时可先看一张整图，再看跟随镜头从庭院进林的亮度过渡。[当前实拍与目标](Evidence/RainGardenWholeFrameCompare.jpg)
 
 ### 资产与技术路径
 
@@ -1351,3 +1353,11 @@
 2. 运行[浅洼脚本](../SourceArt/GateStudy/courtyard_apron_puddle_crown.py)。导入 `CourtyardCrownedRainPockets.glb` 和 `CourtyardCrownedRainPocketsShore.glb`，分别赋给 `Worn slate flags from entry to moon gate` 与 `Still rain on right side of gate apron`。只修改 215 个石板顶点的高度，Y≤1.94 m 完全一致，两份可见网格继续使用独立碰撞底板。每块水面用同一个水位按石面高度裁切，R 重存岸线距离，A 继续表水深。
 3. 将同次输出的 `CourtyardCrownedRainPocketsDampMask.png` 接入 `M_WornSlateRain` 的 `World-space damp stone around the actual runnel mesh`。关闭 sRGB，使用 Masks 和 Clamp，盘点分界处是否还有潮湿过渡。更新环境与两份平面反射后对照主机位、贴水和横移机位。近水的连续灰带已分开，参考的倒影亮底和湿石斑驳仍更鲜明。
 4. Windows 试玩包独立启动进入庭院。全程 251 个采样与右侧慢滚 160 个采样均与改前逐项一致。另沿更靠右的路线穿过分界附近约 3.81 m，160 次向下检测均命中，球心距碰撞面约 25.0–26.3 cm。两段交付视频分别解码核对 251 帧、160 帧。[试玩包](../Saved/GardenBuild/RainGardenCrownedPocketsReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenCrownedPocketsReview/RainGardenCrownedPocketsRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenCrownedPocketsReview/RainGardenCrownedPocketsSlow.mp4)
+
+## 整帧统一墙面、湿石与林径的光色
+
+[目标、UE 同机位前后与门内外试拍](Evidence/RainGardenWholeFrameCompare.jpg)
+
+1. 保持曝光和相机，分别对照基线、仅改白平衡倾向、两档联调。选中间档。在 `Court exposure` 的 `Color Gain` 将 RGB 调至 (1.05074, 1.02408, 0.98716)，全局分量保持 1。将 `Diffuse return above the courtyard approach flags` 从 850 降至 620.5，`Low window return along the east wet flags` 从 420 调至 537.6，`Glade rear skylight` 从约 2804.66 调至 3169.27。更新环境和浅水反射。
+2. 原前景中段湿石选区的中位亮度约 88，改后约 85，目标约 82。左墙选区的蓝通道中位值由约 93 到 98，目标约 102。右侧湿石高亮第 98 百分位约从 110 到 117，目标约 154，区域中位亮度则从 58 降到约 55。门洞林径高亮约从 168 到 174，目标约 226。不同表面共用更一致的光色，两处高亮与目标仍有差距。
+3. Windows 包独立启动加载庭院地图。全程和右侧慢滚的采样与上版逐项相同，两段录像分别解码核对 251 帧与 160 帧。固定机位和跟随镜头均能辨认球、湿石和前进方向。
