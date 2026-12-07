@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCrosslaidFlagsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSlateFineSheenUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1140,3 +1140,12 @@
 2. 以重铺后的石面计算右侧水网格及湿边遮罩。保留原五处浅洼的轮廓与高度规则。水网格水平面积约由 3.29 m² 到 3.30 m²，近段加权中心仍约为 Y=2.30 m。用同一常量地面输入调用新旧铺石函数，省略新增的进深参数，核对近景测试段的顶点、三角面、UV 和顶点色逐项一致。
 3. 在目标关卡替换 Worn slate flags from entry to moon gate 和 Still rain on right side of gate apron 的网格，保留两者材质和无碰撞设置。将新遮罩接到 M_WornSlateRain 的 World-space damp stone around the actual runnel mesh，关闭 sRGB，压缩设为 Masks。更新环境和两张平面反射。主机位横缝更连贯，球前的石材微颗粒和碎亮高光仍比参考粗。
 4. 使用同一套 Capture.json 参数复拍。庭院中线用 W 和 S 慢滚 3.84 m，160 次地面查询均命中，实录解码核对 160 帧。贴水路线另复测 69 个采样，位置和接触记录与改前逐项一致。
+
+## 收细瓷球前的湿石反光
+
+[目标图、同机位实拍和低机位细节](Evidence/RainGardenSlateFineSheenCompare.jpg) · [跟随镜头慢滚](Evidence/RainGardenSlateFineSheenRoll.mp4)
+
+1. 在主机位、低机位与东侧机位，把湿膜试拍强度设为 0、0.36、0.69 和 1.0。第一轮较宽的反光让紧邻相机的板面亮度偏高。第二轮收窄湿光带，在世界 X=14.50–15.55 m 按距离渐入，再让它沿原有湿膜范围退去。两轮都保留原来的接触暗部。
+2. 在 M_WornSlateRain 的 Emissive 上游，找到从 float slabTone 到 float branchOcclusion 之间的 Custom 代码，换入[湿石片段](../SourceArt/GateStudy/slate_patch_glints.hlsl)。把默认值为 0 的标量参数 SlateFineSheen 接入同名输入。用约厘米级的世界坐标细颗粒调制反光，按像素覆盖衰减细节，结合现有湿度、板缝遮罩与观察角度。MI_WornSlateRain 选 0.69。更新环境和两处浅水反射。
+3. 同机位 x845–1198、y760–1068 球前选区的亮度第 90 百分位从约 121 到 134，AI 目标约 138。球左选区在取整后数值一致。球前反光比上版连贯，典型中间亮度仍比目标高，最亮的反光又低于目标。目标图的亮暗反差还需要从石材底色、粗糙度和反射一并调整。
+4. 用独立游戏的原跟随镜头在中线慢滚 3.84 m。160 个地面查询全部命中，球心位置和接触记录与横铺石板版逐项一致。录像解码核对 160 帧。
