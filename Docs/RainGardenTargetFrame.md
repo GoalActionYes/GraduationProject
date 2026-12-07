@@ -1,10 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenHorizonUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFoliageUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenHorizonReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenHorizonCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenHorizonReview/RainGardenHorizonRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenHorizonReview/RainGardenHorizonSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenFoliageReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenFoliageCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenFoliageReview/RainGardenFoliageRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenFoliageReview/RainGardenFoliageSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -1426,3 +1426,13 @@
 3. 对照空底、内排、内外两排。两排遮掉了更多门洞上方的天光，定稿使用一排八株。第二次试拍把两棵树放到 X≈56.2 m、Y≈−0.77 m 和 X≈58.15 m、Y≈1.34 m，使林径尽头看得见交错的树干。保留原路面及灯光，刷新环境与浅水反射。
 4. 存盘后以相同机位和球位重拍。门洞顶部的亮度中位值约为 144，目标约 148。门洞中段的高亮略增，实际仍可见偏灰的背景，与参考的穿透感有差距。
 5. 三个正式网格从源文件重建后逐字节一致。Windows 包独立启动加载目标地图，过门全程与慢滚重录分别通过 251 帧和 160 帧解码。两段的轨迹和地面采样与上一版逐项一致。
+
+## 雨后竹叶的亮度和综合色
+
+[目标、UE 整帧与左庭院细节](Evidence/RainGardenFoliageCompare.jpg)
+
+1. 锁定原曝光和灯光，在庭院主机位、左侧竹丛、门槛和林径试拍。先比较只压绿色倾向的处理，再把明度减幅限定到本身明显偏绿的部分。后一种能同时减弱左侧亮绿和叶丛与灰泥之间的跳变。
+2. 在 `TargetFrame/FoliageTone` 的四个材质副本中，Base Color 接[叶色节点](../SourceArt/GateStudy/rain_foliage_tone.hlsl)，从原颜色计算绿通道对红蓝的差值。已有 Subsurface Color 和 Emissive 连线乘 `RainFoliageTransmission`。启用 Nanite 用途，并在独立游戏中复查新材质编译结果。
+3. 为庭院实例设 `RainFoliageTone = 0.95`，有透射输入时设 `RainFoliageTransmission = 0.38`。门后实例使用约 0.490 和 0.723，保留林径两侧枝叶的明暗层次。共为 28 个目标地图演员替换对应槽位；保留竹株网格和原灯光。刷新主环境、檐下环境及浅水的平面倒影。
+4. 主机位左侧竹丛及背景的选区内，亮度中位值由约 104 到 87，目标约 64。绿减红的第 98 百分位由 40 到 17，目标约 5。最靠近右侧浅水选区的亮度分布基本相同，右侧环境倒影中的叶色更收敛。林径中部亮度也略有下降，保留了轮廓，门洞高亮仍低于目标。
+5. 同机位重拍后的相机和球位记录与基线一致。Windows 包独立打开目标关卡。新叶材质在打包和独立启动日志中没有编译失败或 Nanite 用途缺失。过门和慢滚分别核对解码 251 帧、160 帧，路线与接地采样和上一版一致。
