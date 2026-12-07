@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenWoodlandLayersUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenMineralSlateUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1216,3 +1216,13 @@
 3. 运行[竹影烘焙脚本](../SourceArt/GateStudy/courtyard_gate_leaf_shadow.py)的 `--gate-width-scale 1.42`，重导入 `T_CourtyardGateLeafShadow`，关闭 sRGB，使用 Masks 压缩和 Clamp 寻址。随后更新场景立方体捕捉和两张浅水镜像，让地面影子与倒影对应新竹位。
 4. 同机位的门洞左缘选区 x842–904、y260–363 中，第 98 百分位亮度由约 208 降到 179，目标约 175。门洞中央远树中位亮度维持约 110，目标约 116。局部亮叶减少，目标里的连续天光和远处逐层变淡的树干仍有差距。
 5. 首次终审截图发现球在拍摄前移位，旧记录仍写入预设坐标。拍摄工具现固定独立审片进程里的球，截图时校验实测坐标，复拍后再做对照。普通试玩从出生点越过月门到世界 X≈51.80 m，251 个球心和地面检测样本与上一版逐项一致。实录解码核对 251 帧，Windows 包独立启动后直接加载庭院地图。
+
+## 让近景湿石保留扫描的细颗粒
+
+[目标、同机位前后和贴地试拍](Evidence/RainGardenMineralSlateCompare.jpg)
+
+1. 在相同机位放大球前石面。旧版高光由较大的斑块组成，细颗粒主要出现在暗处。测试了两组扫描纹理强度与取样尺度。第一组放大图里亮部细节反而减少。第二组把扫描在世界坐标中的平铺边长从 75 cm 增至 115 cm，并加强扫描坡度在湿亮区域的作用，再检查贴地镜头和东侧斜看。
+2. 运行[纹理生成脚本](../SourceArt/GateStudy/slate_mineral_relief_texture.py)，复用 Rock 01 的 `StoneGrain.jpg` 和 `StoneAlbedo.jpg`。生成的 `CourtyardSlateMineralRelief.png` 用 R、G 保存重置中值后的法线侧向分量，B 保存去掉大尺度亮度后的细纹。导入时关闭 sRGB，使用 BC7。原始扫描和几何仍可独立调整。
+3. 在 `M_WornSlateRain` 的底色、法线和[湿膜高光](../SourceArt/GateStudy/slate_patch_glints.hlsl)三处接入同一张扫描细节。用[法线片段](../SourceArt/GateStudy/slate_mineral_normal.hlsl)与[底色片段](../SourceArt/GateStudy/slate_mineral_color.hlsl)将同一颗粒对齐。`MI_WornSlateRain` 的 `SlateMineralRelief` 取 1.0，`SlateFineSheen` 取 1.612，细节在世界 X=18.00–22.80 m 逐渐退出。统一更新立方体捕捉和浅水镜像。
+4. 同机位在球前 x845–1198、y760–1068 选区，以水平方向亮度二阶差分的平均绝对值记录细一级的明暗变化，UE 从 4.0 到 5.8，目标图约 11.0。最高一档湿光仍低于目标，左侧暗石的中位亮度也从约 64 到 63，目标约 74。局部表面更有颗粒，铺地明暗分布仍有差距。
+5. 以原跟随镜头慢滚 3.50 m，160 次地面查询全部命中，球心离地 25.0–25.8 cm。出生点至林径的 251 个球心位置和地面样本与上一版逐项一致。分别解码核对 160 帧、251 帧。Windows 包独立启动后直接进庭院。

@@ -50,6 +50,15 @@ float narrowOpening = exp(-pow((filmCross - 7.*sin(P.x*.027)) / 26., 2.));
 float thinFilm = smoothstep(1450., 1555., P.x);
 float fineFilm = filmNear * thinFilm * narrowOpening * slabEdge * sheet * lerp(.22,1.,Wet);
 float grainSheen = lerp(.38, 1.35, speckle) * lerp(.31, 1., coverage);
+// Read the same mineral grain as the normal and base color under broad rain light.
+float mineralStrength = saturate(SlateMineralRelief) * (1. - smoothstep(1800., 2280., P.x));
+float2 mineralSlope = (SlateMineralScan.rg - 128. / 255.) * 2.;
+float2 slopeToLight = normalize(float2(.58, -.31) + (ray - flatRay).xy);
+float facetResponse = clamp(dot(mineralSlope, slopeToLight) * 3.1, -.75, 1.4);
+float pores = (SlateMineralScan.b - 128. / 255.) * 2.;
+float mineralSheen = clamp(.83 + facetResponse + .42 * pores, .16, 2.2);
+grainSheen = lerp(grainSheen, mineralSheen * lerp(.65, 1.16, coverage), mineralStrength);
+pooledSpark *= lerp(1., mineralSheen, .43 * mineralStrength);
 pooledSpark *= 1. - saturate(fineSheen) * filmNear * narrowOpening * (.16 + .49 * chip);
 pooledSpark += float3(.94,.92,.86) * (fineSheen * fineFilm * grainSheen * 8.3);
 rainStrip = lerp(rainStrip,.48*rainStrip+pooledSpark,saturate(SlatePatchGlints));
