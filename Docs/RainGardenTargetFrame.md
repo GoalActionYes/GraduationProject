@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenApronRipplesUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenCrownedPocketsUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1342,3 +1342,12 @@
 3. 在同一节点返回反射颜色前加入[枝影与亮底的对比](../SourceArt/GateStudy/apron_reflected_canopy_range.hlsl)。用清晰捕捉和局部模糊捕捉区分亮天与暗枝，再以岸线距离限制对比。正式实例 `MI_ApronReflectionView` 中 `ApronRippleAmplitude` 为 0.0025，`ApronCanopyRange` 为 0.87。现有平面图、反射立方体和池面网格继续使用。
 4. 添加未连接的 Custom 输入时出现临时缺针警告。两条输入连好并保存后，另起游戏进程实拍，日志中没有材料编译失败。前后审片参数一致。中段水洼的第 98 百分位亮度约从 168 到 175，目标约 178。最近长水洼约从 106 到 108，目标约 125。贴水和横移仍能辨认竹影；最近水洼的宽灰带与目标的破碎亮面依然有差距。
 5. 新版 Windows 包独立启动并加载庭院地图。全程 251 个采样和贴右慢滚 160 个采样与上次对应的记录一致。两段视频按对应帧数解码核对。慢滚时球影和水面的反光各自可见。[试玩包](../Saved/GardenBuild/RainGardenApronRippleReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenApronRippleReview/RainGardenApronRippleRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenApronRippleReview/RainGardenApronRippleSlow.mp4)
+
+## 让右侧石板露出自然分段的浅洼
+
+[目标图、同机位前后与近水放大](Evidence/RainGardenCrownedPocketsCompare.jpg)
+
+1. 先从水网格的连通面确认，右下灰带对应世界 X≈14.53–16.40 m 的同一块水洼。从当前石板网格读取高度，在世界 X≈15.46 m 形成一道顺着铺地的浅起伏，在 X≈14.76 m 稍微抬高近端。试拍 1.4 cm 和 2.3 cm 两档。低档仍连成一块，2.3 cm 档分成约 X=14.84–15.39 m 和 15.43–16.40 m 两块。
+2. 运行[浅洼脚本](../SourceArt/GateStudy/courtyard_apron_puddle_crown.py)。导入 `CourtyardCrownedRainPockets.glb` 和 `CourtyardCrownedRainPocketsShore.glb`，分别赋给 `Worn slate flags from entry to moon gate` 与 `Still rain on right side of gate apron`。只修改 215 个石板顶点的高度，Y≤1.94 m 完全一致，两份可见网格继续使用独立碰撞底板。每块水面用同一个水位按石面高度裁切，R 重存岸线距离，A 继续表水深。
+3. 将同次输出的 `CourtyardCrownedRainPocketsDampMask.png` 接入 `M_WornSlateRain` 的 `World-space damp stone around the actual runnel mesh`。关闭 sRGB，使用 Masks 和 Clamp，盘点分界处是否还有潮湿过渡。更新环境与两份平面反射后对照主机位、贴水和横移机位。近水的连续灰带已分开，参考的倒影亮底和湿石斑驳仍更鲜明。
+4. Windows 试玩包独立启动进入庭院。全程 251 个采样与右侧慢滚 160 个采样均与改前逐项一致。另沿更靠右的路线穿过分界附近约 3.81 m，160 次向下检测均命中，球心距碰撞面约 25.0–26.3 cm。两段交付视频分别解码核对 251 帧、160 帧。[试玩包](../Saved/GardenBuild/RainGardenCrownedPocketsReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenCrownedPocketsReview/RainGardenCrownedPocketsRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenCrownedPocketsReview/RainGardenCrownedPocketsSlow.mp4)

@@ -7,8 +7,8 @@ from build import mesh
 from court_paving import read_surface
 
 
-def build(directory):
-    positions, faces, uv, color = read_surface(directory / 'CourtyardStaggeredFlagsWater.glb')
+def build(directory, source='CourtyardStaggeredFlagsWater', name='CourtyardShoreDistanceWater'):
+    positions, faces, uv, color = read_surface(directory / (source + '.glb'))
     edges = np.sort(np.concatenate((faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]])), axis=1)
     edges, instances = np.unique(edges, axis=0, return_counts=True)
     boundary = np.unique(edges[instances == 1])
@@ -21,7 +21,6 @@ def build(directory):
         distance[start:start + 256] = np.sqrt(np.min(np.sum(offset**2, axis=-1), axis=1))
     packed = color.copy()
     packed[:, 0] = np.clip(distance / .22, 0., 1.)
-    name = 'CourtyardShoreDistanceWater'
     mesh(name, positions, faces, uv, packed, destination=directory / (name + '.glb'))
 
 
