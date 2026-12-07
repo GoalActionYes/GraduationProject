@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenExposedWestWallUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenForecourtStoneUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1322,3 +1322,13 @@
 2. 运行[左庭建模脚本](../SourceArt/GateStudy/courtyard_left_forecourt.py)的 `--exposed-wall`。分别导入 `CourtyardExposedWestPlaster.glb`、`CourtyardExposedWestFieldstones.glb`、`CourtyardExposedWestMortar.glb`，赋给 `Plaster face with broken edge`、`Exposed fieldstone courses`、`Recessed mortar behind stone`。三个网格共用原基点，各自沿用灰泥、石材和灰浆材质与无碰撞设置。原墙体继续承担碰撞。新旧两组网格重建后均与各自基准文件逐项一致。
 3. 在侧看时保留竹影并照清石缝。将 `Canopy light on the west plaster` 放到 (1485, −68, 317) cm，照向 (2010, −424, 129) cm，发光面 22 × 15 cm，强度 2050。使用原光照通道，重新捕捉环境和水面反射。主机位前后拍照参数一致，贴墙机位能分清灰泥薄边和内层砌体。参考中的小块石形更不规则，花槽粗糙度和边缘薄苔仍有差距。
 4. 新 Windows 包独立启动进入庭院。贴左约 6.58 m，78 次地面检测命中，11 次横向检测的命中对象与之前逐项一致，仍能分别测到槽体、端部碎石和可通行的空段。全段 251 个采样与上一版一致，两段录像按 78 帧、251 帧解码核对。[试玩包](../Saved/GardenBuild/RainGardenWestWallReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenWestWallReview/RainGardenWestWallRoute.mp4) · [贴左实录](../Saved/GardenBuild/RainGardenWestWallReview/RainGardenWestWallLeftRolling.mp4)
+
+## 统一西侧花槽和断石的扫描颗粒
+
+[AI 目标、UE 同机位前后与近景放大](Evidence/RainGardenForecourtStoneCompare.jpg)
+
+1. 在庭院主机位、花槽侧面和槽脚低机位比较四档。参考的石槽和倒伏碎石都有矿粒与孔隙，靠低处的苔痕更集中。Fab 的 Quixel 花岗岩面条目提供 Base Color、Normal 和 Roughness，可用于查看扫描资产的通道配置。本轮的花槽和碎石继续用工程内已有扫描和几何。[Fab 花岗岩面](https://www.fab.com/listings/6896fe23-db5a-427b-acd1-c826b38d43d3)
+2. 在 `M_WeatheredWestTrough` 和 `M_FracturedSlate` 内共用 `T_CourtyardSlateMineralRelief`，让 UV0 在两个方向各乘 1.4。R、G 是去掉通道中值后的法线分量，B 是高通底色。把原有 Base Color、Normal 和 Roughness 分别接到三个 Custom 节点的 `Base` 输入。扫描 RGB 接 `Scan`，同一强度参数 `StoneMicrograin` 接三处。对应片段为[底色](../SourceArt/GateStudy/forecourt_mineral_color.hlsl)、[法线](../SourceArt/GateStudy/forecourt_mineral_normal.hlsl)和[粗糙度](../SourceArt/GateStudy/forecourt_mineral_roughness.hlsl)。
+3. 花槽实例的 `StoneMicrograin` 设为 1.22，断石和支撑碎块共用的实例设为 1.05。各自原有的 `CourtyardFootMoss` 乘 1.14，苔色仍沿原有槽脚遮罩衰减。更新环境与两种水面反射后按相同机位复拍。
+4. 在 1920 × 1080 图上，花槽选区 x165–297、y580–658 的横向亮度二阶差分平均值约从 4.40 到 6.71，中位亮度约从 69 到 70。断石选区的同一指标约从 4.77 到 6.09。细颗粒更明显，槽身依然比参考平整，槽脚薄苔在远处仍不够连续，断石边线也比参考圆钝。
+5. 新 Windows 包独立启动加载庭院地图。全程 251 个采样、贴左 78 个地面采样和 11 条横向射线结果与上版逐项一致。两段视频分别解码核对 251 帧和 78 帧。[试玩包](../Saved/GardenBuild/RainGardenForecourtStoneReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenForecourtStoneReview/RainGardenForecourtStoneRoute.mp4) · [贴左实录](../Saved/GardenBuild/RainGardenForecourtStoneReview/RainGardenForecourtStoneLeftRolling.mp4)
