@@ -1,10 +1,10 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenFinishUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenStoneUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
-本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenFinishReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenFinishCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenFinishReview/RainGardenFinishRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenFinishReview/RainGardenFinishSlow.mp4)
+本机总评入口。[Windows 试玩包](../Saved/GardenBuild/RainGardenStoneReview/Playable/Windows/TouchAndTrigger.exe) · [整景对照](Evidence/RainGardenStoneCompare.jpg) · [过门全程](../Saved/GardenBuild/RainGardenStoneReview/RainGardenStoneRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenStoneReview/RainGardenStoneSlow.mp4)
 
 ## 整景制作方案与开工验证
 
@@ -1376,3 +1376,12 @@
 2. 打开目标地图，在 `Glade rear skylight` 将强度由约 3169.27 乘 1.28 至约 4056.66。在 `Distant woodland air` 将 Fog Emissive 的 RGB 乘 1.08。打开 `MI_WoodlandSkyClouds`，`CourtyardCloudValue` 设为 3.50208，`CourtyardEastSky` 设为 1.386。近竹维持暗边，门洞远处从同一机位读得更清楚。
 3. 在 `MI_ApronReflectionView` 里将 `ApronPuddleAperture` 设为 34.51，`PlanarReflectionGain` 设为 42.24，`ApronHighlightCompression` 设为 0.0407。保存后按[立方体](../SourceArt/GateStudy/bake_reflection.py)、[平面倒影](../SourceArt/GateStudy/bake_apron_view.py)、[浅水的檐下立方体](../SourceArt/GateStudy/bake_apron_eave_cube.py)顺序重烘焙。固定机位下，右侧湿石亮度第 98 百分位从约 117 上升到 143，目标约 154。月门内林径高亮从约 174 到 186，目标约 226。近水的反射面积和石面起伏仍与目标有差距。
 4. 重新捕捉存盘地图的固定帧，确认相机与球位数据和基线一致。全程及慢滚在存盘地图中重录，路径和贴地采样逐项匹配基线，两段视频分别核对解码 251 帧和 160 帧。Windows 包独立启动加载目标地图，退出码为 0。[启动日志](../Saved/GardenBuild/RainGardenFinishReview/PackagedPlay.log)
+
+## 前景石板的细小起伏
+
+[目标、存盘前后和低视点对照](Evidence/RainGardenStoneCompare.jpg)
+
+1. 放大主机位球前的石板，同时用 108 cm 高度的审片镜头和贴水镜头检查。参考图的湿光沿石面小起伏破碎，现有版同一范围的石面更平。用 [纹理处理脚本](../SourceArt/GateStudy/courtyard_slate_cleavage_texture.py) 从 `StoneHeight.png` 提取中尺度高差。两档模糊相减得局部高度，RG 存水平斜率，B 存局部高度。
+2. 导入 `T_CourtyardSlateCleavage`，关闭 sRGB，使用 BC7 和 Linear Color。按世界 XY 每 65 cm 平铺。在 `M_WornSlateRain` 的 Base Color 和 Normal 前接对应的 [底色节点](../SourceArt/GateStudy/slate_cleavage_color.hlsl) 和 [法线节点](../SourceArt/GateStudy/slate_cleavage_normal.hlsl)。在湿膜高光混合前接 [掠射补光](../SourceArt/GateStudy/slate_cleavage_glints.hlsl)，用石板边缘、湿润程度和屏幕导数限制高光。三条支路按世界 X 从 1710 cm 到 2080 cm 渐隐。
+3. 第一轮加强法线使左前景亮度第 98 百分位由约 89 降至 85。第二轮降低法线幅度，改用同一张纹理调制局部湿光。比较 0、0.56、1.08，在 `MI_WornSlateRain` 保留 `SlateCleavage = 0.56`。高档在低机位显出较一致的斜纹。存盘对照中左前片高亮由约 88 升至 91，样区短尺度亮度变化由 7.17 升至 7.59，目标约为 113 和 12.66。效果主要在近景，参考中更明显的缺口与边缘起伏仍待通过石板轮廓解决。
+4. 保存实例后刷新反射，复用原石板网格和碰撞。水边几何和球体半径沿用基线。全程及慢滚复测分别解码 251 帧和 160 帧，与上一版的路径及接地记录逐项一致。普通跟随镜头里石面改善比贴地视角轻微，球的接触仍可辨认。Windows 包独立启动进入目标地图。使用同一源图重跑脚本，输出与导入 PNG 逐字节一致。
