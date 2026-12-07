@@ -1,6 +1,6 @@
 # 雨庭目标帧 · UE 复刻记录
 
-[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenRaisedBankUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
+[最初确认的参考](Evidence/RainGardenTargetReference.png) · [AI 最终效果目标](Evidence/RainGardenFinalArtTarget.png) · [当前 UE 实拍](Evidence/RainGardenSillLightUE.png) · [本机试玩](../PlayRainGardenTarget.cmd)
 
 地图是 `/Game/Game/Maps/L_RainGardenTarget`，从已验证路线图 L_RainGardenRealism 派生。世界大纲 `Target frame/04 Review` 下，主审片相机 `Target frame review camera` 位于 (1200, 0, 177) cm，Pitch −10.4°，水平 FOV 77°。对应 1920 × 1080 实拍的球心为 (1735, 0, 26.2) cm。前后对照保留了旧机位的参数。普通试玩沿用原滚动相机与控制。
 
@@ -1295,3 +1295,12 @@
 3. 选用保留薄雾的一档。在 `Distant woodland air` 将自发光 RGB 乘 0.84，径向及高度消光分别乘 0.92 和 0.95。`Soft sky return along the middle woodland walk` 强度用 989.74，`Diffuse skylight above the woodland clearing` 用 1483.3。检查庭院、门槛和林中三个视角，再更新环境反射、浅水反射和两份平面捕捉。
 4. 两次同机位拍摄参数一致。门中段同一选区的亮度中位值约从 121 到 113，目标约 115。右侧树干的可见长度增加。门洞上部和门下石路的高亮仍低于目标，其中门下选区的第 98 百分位亮度约 147，目标约 225。跟随镜头能看到门前枝影，固定机位里的投影长度和明暗分布仍有差距。门洞中间低处的远叶仍偏密。
 5. 原 `--framed` 模式的两份网格重建后与上版一致。新 Windows 包启动后直接加载庭院地图。正常跟随视角下复核门前、门槛和林中。全程与慢滚的接触采样分别为 251 和 160 次，两组数据均与上版逐项一致，视频已按对应帧数解码核对。[试玩包](../Saved/GardenBuild/RainGardenRaisedBankReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenRaisedBankReview/RainGardenRaisedBankRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenRaisedBankReview/RainGardenRaisedBankSlow.mp4)
+
+## 把门外来光带到月门门槛
+
+[AI 目标、UE 同机位前后与门槛放大](Evidence/RainGardenSillLightCompare.jpg)
+
+1. 在庭院、门前和门内分别比较原位增亮、东侧来光及西侧来光。原位增亮主要让门内一小段石路变亮。西侧窄光口让门槛亮面与庭院的湿石高光更连贯。强光初试在竹林里出现明显的体积亮团。关掉该灯的体积散射后，保留地面光斑和球影。
+2. 在 `Second canopy opening over the moon gate sill` 设置位置 (3020, −124, 248) cm，朝向 (2405, 37, 2) cm。发光面 36 × 24 cm，强度 5400，镜面系数 0.013。保留投影，体积散射强度设为 0。在[竹影烘焙脚本](../SourceArt/GateStudy/courtyard_gate_leaf_shadow.py)同步第二光源位置、朝向和光口尺寸，按 `--gate-width-scale 1.42` 重建贴图。前后像素比较确认 R、B 通道逐像素一致，G 通道更新。导入 `T_CourtyardGateLeafShadow` 时关闭 sRGB，使用 Masks 压缩和 Clamp 寻址，再更新环境及两处平面反射。
+3. 同机位的门槛选区 x916–1001、y423–482，第 98 百分位亮度约从 147 到 220，目标约 225。该区中位亮度约从 105 到 162，目标约 143。门外一段的最高亮度也增加，亮面分布仍比目标平，内侧光带后缘从移动视角看仍较硬。对照图里更接近目标的是亮度上限，横跨门前的长枝影和碎亮面仍有差距。
+4. 新版 Windows 包独立启动进入庭院。正常跟随镜头检查了门前、球经过门槛和进入林内。瓷球暗轮廓与门槛亮面可分辨。全程 251 次和右侧慢滚 160 次接触采样均与上版逐项一致。两段视频按对应帧数解码核对。[试玩包](../Saved/GardenBuild/RainGardenSillLightReview/Playable/Windows/TouchAndTrigger.exe) · [全程实录](../Saved/GardenBuild/RainGardenSillLightReview/RainGardenSillLightRoute.mp4) · [右侧慢滚](../Saved/GardenBuild/RainGardenSillLightReview/RainGardenSillLightSlow.mp4)

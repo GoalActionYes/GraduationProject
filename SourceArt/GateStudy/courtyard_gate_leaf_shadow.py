@@ -17,7 +17,7 @@ GATE_WIDTH_SCALE = 1.42
 # Match the positions, aims and aperture sizes in L_RainGardenTarget.
 SOURCES = (
     ((30.90, .77, 2.43), (19.60, 1.25, 0.), (1.20, .62)),
-    ((30.00, -.97, 2.08), (19.30, -1.30, 0.), (1.42, .92)),
+    ((30.20, -1.24, 2.48), (24.05, .37, .02), (.36, .24)),
 )
 FOLIAGE = (
     ("CourtyardGateSideCulms", 1.38),
